@@ -4,32 +4,47 @@ Configs: {
 
 		Enabled: {
 			Label: Enable legacy interface
-			Tooltip: Turns every legacy console interface change on or off
+			Tooltip: Turns every legacy console interface part on or off
 		}
 
 		LegacyHotbar: {
 			Label: Legacy hotbar
-			Tooltip: Replaces the vanilla hotbar with the top-left ten slot Xbox 360 style hotbar
+			Tooltip: Replaces the vanilla hotbar with a ten slot bar at the top left
+		}
+
+		CenterHotbar: {
+			Label: Centre hotbar
+			Tooltip: Moves the hotbar from the top left to the top centre
 		}
 
 		LegacyHealthMana: {
 			Label: Legacy health and mana
-			Tooltip: Draws hearts in two rows at the top right with vertical mana stars below them
+			Tooltip: Draws two rows of hearts and vertical mana stars at the top right
+		}
+
+		HealthManaScalePercent: {
+			Label: Health and mana scale (percent)
+			Tooltip: Scales the hearts and mana stars from 75 to 125 percent
 		}
 
 		LegacyInventoryPanel: {
 			Label: Legacy inventory panel
-			Tooltip: Wraps the inventory screen in the blue and gold legacy console frame
+			Tooltip: Frames the inventory with the blue and gold legacy console panel
 		}
 
 		SelectedItemBanner: {
 			Label: Selected item banner
-			Tooltip: Briefly shows the selected item name below the hotbar after you change slots
+			Tooltip: Shows the selected item name below the hotbar after you change slots
 		}
 
 		AlwaysShowSelectedItemName: {
 			Label: Always show selected item name
-			Tooltip: Keeps the selected item banner visible instead of fading it out
+			Tooltip: Keeps the selected item name visible instead of fading it out
+		}
+
+		BannerSeconds: {
+			Label: Selected item banner duration (seconds)
+			Tooltip: Sets how long the selected item name stays visible, from 1 to 6 seconds
 		}
 
 		ShowHealthNumbers: {
@@ -39,9 +54,19 @@ Configs: {
 
 		HotbarScalePercent: {
 			Label: Hotbar scale (percent)
-			Tooltip: Scales the legacy hotbar from 75 to 125 percent
+			Tooltip: Scales the hotbar from 75 to 125 percent
+		}
+
+		HotbarOpacityPercent: {
+			Label: Hotbar opacity (percent)
+			Tooltip: Sets how opaque the hotbar is, from 50 to 100 percent
 		}
 	}
+}
+
+UI: {
+	InventoryTitle: LEGACY CONSOLE
+	InventoryFooter: Legacy Console Interface  |  Esc closes inventory
 }
 
 ResourceDisplaySets.LegacyConsoleResourceSet.DisplayName: Legacy Console

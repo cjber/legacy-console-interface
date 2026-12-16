@@ -4,7 +4,23 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
-## [1.0] - 2026-12-16
+### Added
+
+- Centre hotbar option, allowing the ten slot hotbar to sit at the top centre.
+- Health and mana scale option, allowing the hearts, mana stars and health text to scale from 75 to 125 percent.
+- Selected item banner duration option, from 1 to 6 seconds.
+- Hotbar opacity option, from 50 to 100 percent.
+
+### Changed
+
+- Turning off the legacy health and mana option now restores the health style you had selected before instead of always switching to Fancy.
+- Reworded the mod description and configuration text.
+
+### Fixed
+
+- Partially eaten Life Fruit now turns the matching number of hearts gold instead of waiting for maximum life.
+
+## [1.0.0] - 2026-12-16
 
 ### Added
 

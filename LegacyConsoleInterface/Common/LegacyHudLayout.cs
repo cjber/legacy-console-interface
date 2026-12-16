@@ -23,7 +23,7 @@ public enum ResourceHover
 }
 
 /// <summary>
-/// Pure layout and fill rules for the legacy console HUD: the top-left ten slot hotbar,
+/// Pure layout and fill rules for the legacy console HUD: the ten slot hotbar,
 /// the two row heart display, the vertical mana stars and the selected item banner.
 /// </summary>
 public static class LegacyHudLayout
@@ -34,6 +34,9 @@ public static class LegacyHudLayout
     public const float HotbarOriginX = 12f;
     public const float HotbarOriginY = 14f;
     public const float SelectPadding = 3f;
+
+    public const int HotbarMinOpacityPercent = 50;
+    public const int HotbarMaxOpacityPercent = 100;
 
     public const float HeartPitch = 20f;
     public const float ResourceIconSize = 18f;
@@ -47,7 +50,11 @@ public static class LegacyHudLayout
     public const int StarRows = 10;
     public const int MaxStars = 20;
 
-    public const int BannerDuration = 150;
+    public const int TicksPerSecond = 60;
+    public const int BannerMinSeconds = 1;
+    public const int BannerMaxSeconds = 6;
+    public const int DefaultBannerSeconds = 3;
+    public const int BannerDuration = DefaultBannerSeconds * TicksPerSecond;
 
     public static float EffectiveScale(float scale)
     {
@@ -55,6 +62,24 @@ public static class LegacyHudLayout
             return 1f;
         return Math.Clamp(scale, 0.75f, 1.25f);
     }
+
+    public static string HotbarKeyLabel(int index)
+    {
+        if (index < 0 || index >= HotbarSlotCount)
+            return "";
+        return index == HotbarSlotCount - 1 ? "0" : (index + 1).ToString();
+    }
+
+    public static float HotbarStartX(bool centered, float scale, float screenWidth)
+    {
+        if (!centered)
+            return HotbarOriginX;
+        float width = HotbarBounds(HotbarSlotCount, scale, 0f, 0f).Width;
+        return Math.Max(HotbarOriginX, (screenWidth - width) * 0.5f);
+    }
+
+    public static float HotbarOpacity(int percent) =>
+        Math.Clamp(percent, HotbarMinOpacityPercent, HotbarMaxOpacityPercent) / 100f;
 
     public static HudRect HotbarSlotRect(int index, float scale) =>
         HotbarSlotRect(index, scale, HotbarOriginX, HotbarOriginY);
@@ -84,6 +109,9 @@ public static class LegacyHudLayout
     public static HudRect HotbarSelectedFrameRect(int index, float scale) =>
         HotbarSlotRect(index, scale).Inflate(SelectPadding);
 
+    public static HudRect HotbarSelectedFrameRect(int index, float scale, float originX, float originY) =>
+        HotbarSlotRect(index, scale, originX, originY).Inflate(SelectPadding);
+
     public static int HotbarSlotAt(float mouseX, float mouseY, int count, float scale, float originX = HotbarOriginX, float originY = HotbarOriginY)
     {
         for (int index = 0; index < count; index++)
@@ -110,65 +138,77 @@ public static class LegacyHudLayout
         return Math.Min(HeartColumns, count);
     }
 
-    public static HudRect LifeBlockRect(int heartCount, float screenWidth)
+    private static float ResourcePitch(float scale) => HeartPitch * EffectiveScale(scale);
+
+    private static float ScaledResourceIconSize(float scale) => ResourceIconSize * EffectiveScale(scale);
+
+    private static float ScaledLifeTextHeight(float scale) => LifeTextHeight * EffectiveScale(scale);
+
+    public static HudRect LifeBlockRect(int heartCount, float screenWidth, float scale = 1f)
     {
         int count = HeartCount(heartCount);
         if (count == 0)
             return new HudRect(Math.Max(ResourceMargin, screenWidth - ResourceMargin), ResourceTop, 0f, 0f);
-        float width = LifeColumns(count) * HeartPitch;
-        float height = LifeRows(count) * HeartPitch;
+        float pitch = ResourcePitch(scale);
+        float width = LifeColumns(count) * pitch;
+        float height = LifeRows(count) * pitch;
         float x = Math.Max(ResourceMargin, screenWidth - ResourceMargin - width);
         return new HudRect(x, ResourceTop, width, height);
     }
 
-    public static HudRect ManaBlockRect(int starCount, int heartCount, float screenWidth, bool reserveLifeText)
+    public static HudRect ManaBlockRect(int starCount, int heartCount, float screenWidth, bool reserveLifeText, float scale = 1f)
     {
         int count = StarCount(starCount);
         float lifeBottom = HeartCount(heartCount) > 0
-            ? LifeBlockRect(heartCount, screenWidth).Bottom
+            ? LifeBlockRect(heartCount, screenWidth, scale).Bottom
             : ResourceTop;
         float top = lifeBottom + ElementGap;
         if (reserveLifeText && HeartCount(heartCount) > 0)
-            top += LifeTextHeight;
+            top += ScaledLifeTextHeight(scale);
         if (count == 0)
             return new HudRect(Math.Max(ResourceMargin, screenWidth - ResourceMargin), top, 0f, 0f);
+        float pitch = ResourcePitch(scale);
         int columns = (count + StarRows - 1) / StarRows;
-        float width = columns * HeartPitch;
-        float height = Math.Min(count, StarRows) * HeartPitch;
+        float width = columns * pitch;
+        float height = Math.Min(count, StarRows) * pitch;
         float x = Math.Max(ResourceMargin, screenWidth - ResourceMargin - width);
         return new HudRect(x, top, width, height);
     }
 
-    public static HudRect HeartRect(int index, int heartCount, float screenWidth)
+    public static HudRect HeartRect(int index, int heartCount, float screenWidth, float scale = 1f)
     {
         int count = HeartCount(heartCount);
         if (index < 0 || index >= count)
             return default;
-        HudRect block = LifeBlockRect(count, screenWidth);
+        HudRect block = LifeBlockRect(count, screenWidth, scale);
+        float pitch = ResourcePitch(scale);
+        float iconSize = ScaledResourceIconSize(scale);
         int column = index % HeartColumns;
         int row = index / HeartColumns;
-        float pad = (HeartPitch - ResourceIconSize) * 0.5f;
+        float pad = (pitch - iconSize) * 0.5f;
         return new HudRect(
-            block.X + column * HeartPitch + pad,
-            block.Y + row * HeartPitch + pad,
-            ResourceIconSize,
-            ResourceIconSize);
+            block.X + column * pitch + pad,
+            block.Y + row * pitch + pad,
+            iconSize,
+            iconSize);
     }
 
-    public static HudRect ManaStarRect(int index, int starCount, int heartCount, float screenWidth, bool reserveLifeText)
+    public static HudRect ManaStarRect(int index, int starCount, int heartCount, float screenWidth, bool reserveLifeText, float scale = 1f)
     {
         int count = StarCount(starCount);
         if (index < 0 || index >= count)
             return default;
-        HudRect block = ManaBlockRect(count, heartCount, screenWidth, reserveLifeText);
+        HudRect block = ManaBlockRect(count, heartCount, screenWidth, reserveLifeText, scale);
+        float pitch = ResourcePitch(scale);
+        float iconSize = ScaledResourceIconSize(scale);
         int column = index / StarRows;
         int row = index % StarRows;
-        float pad = (HeartPitch - ResourceIconSize) * 0.5f;
+        float pad = (pitch - iconSize) * 0.5f;
         return new HudRect(
-            block.X + column * HeartPitch + pad,
-            block.Y + row * HeartPitch + pad,
-            ResourceIconSize,
-            ResourceIconSize);
+            block.X + column * pitch + pad,
+            block.Y + row * pitch + pad,
+            iconSize,
+            iconSize);
     }
 
     public static float SegmentFill(int current, int maximum, int segments, int index)
@@ -192,8 +232,8 @@ public static class LegacyHudLayout
         int count = HeartCount(heartCount);
         if (index < 0 || index >= count || lifeMax <= 0)
             return false;
-        double baseHealth = index * (double)lifeMax / count;
-        return baseHealth >= 400.0;
+        double topHealth = (index + 1) * (double)lifeMax / count;
+        return topHealth > 400.0;
     }
 
     public static ResourceHover ResourceHitTest(
@@ -202,16 +242,20 @@ public static class LegacyHudLayout
         int heartCount,
         int starCount,
         float screenWidth,
-        bool reserveLifeText)
+        bool reserveLifeText,
+        float scale = 1f)
     {
-        HudRect life = LifeBlockRect(heartCount, screenWidth).Inflate(2f);
+        HudRect life = LifeBlockRect(heartCount, screenWidth, scale).Inflate(2f);
         if (HeartCount(heartCount) > 0 && life.Contains(mouseX, mouseY))
             return ResourceHover.Life;
-        HudRect mana = ManaBlockRect(starCount, heartCount, screenWidth, reserveLifeText).Inflate(2f);
+        HudRect mana = ManaBlockRect(starCount, heartCount, screenWidth, reserveLifeText, scale).Inflate(2f);
         if (StarCount(starCount) > 0 && mana.Contains(mouseX, mouseY))
             return ResourceHover.Mana;
         return ResourceHover.None;
     }
+
+    public static int BannerDurationTicks(int seconds) =>
+        Math.Clamp(seconds, BannerMinSeconds, BannerMaxSeconds) * TicksPerSecond;
 
     public static float BannerAlpha(int ticksLeft, int duration = BannerDuration)
     {

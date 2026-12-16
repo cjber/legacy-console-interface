@@ -53,10 +53,11 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         int heartCount = LegacyHudLayout.HeartCount(current.AmountOfLifeHearts);
         if (heartCount <= 0)
             return;
+        float scale = LegacyHudLayout.EffectiveScale(config.HealthManaScalePercent / 100f);
 
         for (int index = 0; index < heartCount; index++)
         {
-            HudRect rect = LegacyHudLayout.HeartRect(index, heartCount, Main.screenWidth);
+            HudRect rect = LegacyHudLayout.HeartRect(index, heartCount, Main.screenWidth, scale);
             var destination = ToRectangle(rect);
             spriteBatch.Draw(heartEmpty.Value, destination, Color.White);
 
@@ -68,9 +69,9 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
 
         if (config.ShowHealthNumbers)
         {
-            HudRect block = LegacyHudLayout.LifeBlockRect(heartCount, Main.screenWidth);
+            HudRect block = LegacyHudLayout.LifeBlockRect(heartCount, Main.screenWidth, scale);
             string text = current.Life + "/" + current.LifeMax;
-            const float textScale = 0.78f;
+            float textScale = 0.78f * scale;
             Vector2 size = FontAssets.MouseText.Value.MeasureString(text) * textScale;
             Vector2 position = new(block.Right - size.X, block.Bottom);
             ChatManager.DrawColorCodedStringWithShadow(
@@ -98,11 +99,12 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         int starCount = LegacyHudLayout.StarCount(current.AmountOfManaStars);
         if (starCount <= 0)
             return;
+        float scale = LegacyHudLayout.EffectiveScale(config.HealthManaScalePercent / 100f);
 
         int heartCount = LegacyHudLayout.HeartCount(current.AmountOfLifeHearts);
         for (int index = 0; index < starCount; index++)
         {
-            HudRect rect = LegacyHudLayout.ManaStarRect(index, starCount, heartCount, Main.screenWidth, config.ShowHealthNumbers);
+            HudRect rect = LegacyHudLayout.ManaStarRect(index, starCount, heartCount, Main.screenWidth, config.ShowHealthNumbers, scale);
             var destination = ToRectangle(rect);
             spriteBatch.Draw(starEmpty.Value, destination, Color.White);
 
@@ -121,13 +123,15 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
             return false;
 
         PlayerStatsSnapshot snapshot = PlayerStats;
+        float scale = LegacyHudLayout.EffectiveScale(config.HealthManaScalePercent / 100f);
         ResourceHover hover = LegacyHudLayout.ResourceHitTest(
             Main.mouseX,
             Main.mouseY,
             snapshot.AmountOfLifeHearts,
             snapshot.AmountOfManaStars,
             Main.screenWidth,
-            config.ShowHealthNumbers);
+            config.ShowHealthNumbers,
+            scale);
         if (hover == ResourceHover.None)
             return false;
         hoveringLife = hover == ResourceHover.Life;

@@ -1,0 +1,6 @@
+{
+  "name": "Legacy Console Interface",
+  "summary": "Brings the Xbox 360 Terraria interface to tModLoader 1.4.4: a top-left ten slot hotbar, hearts and mana stars at the top right, a selected item banner and a blue and gold inventory panel.",
+  "categories": ["Interface", "Utility"],
+  "game_versions": ["1.4.4"]
+}

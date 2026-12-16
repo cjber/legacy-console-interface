@@ -8,6 +8,7 @@ using Terraria;
 using Terraria.GameContent;
 using Terraria.GameContent.UI.ResourceSets;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
 using Terraria.UI.Chat;
@@ -26,6 +27,7 @@ public class LegacyHudSystem : ModSystem
     private const string FrameLayerName = "LegacyConsole: Inventory Frame";
     private const string LegacyHotbarLayerName = "LegacyConsole: Hotbar";
 
+    private readonly ResourceSetTracker resourceSetTracker = new();
     private Asset<Texture2D> slotBack;
     private Asset<Texture2D> slotSelected;
     private int bannerTimer;
@@ -38,6 +40,7 @@ public class LegacyHudSystem : ModSystem
     {
         slotBack = null;
         slotSelected = null;
+        resourceSetTracker.Reset();
     }
 
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
@@ -103,6 +106,7 @@ public class LegacyHudSystem : ModSystem
         if (player == null || player.inventory == null || player.inventory.Length == 0)
             return;
 
+        int duration = LegacyHudLayout.BannerDurationTicks(config.BannerSeconds);
         int selected = Math.Clamp(player.selectedItem, 0, player.inventory.Length - 1);
         Item item = player.inventory[selected];
         int type = item?.type ?? 0;
@@ -110,7 +114,7 @@ public class LegacyHudSystem : ModSystem
         {
             lastSelectedSlot = selected;
             lastSelectedType = type;
-            bannerTimer = LegacyHudLayout.BannerDuration;
+            bannerTimer = duration;
             bannerText = "";
             if (item != null && !item.IsAir)
             {
@@ -121,7 +125,7 @@ public class LegacyHudSystem : ModSystem
         }
         else if (bannerTimer > 0)
         {
-            bannerTimer--;
+            bannerTimer = Math.Min(bannerTimer - 1, duration);
         }
     }
 
@@ -135,6 +139,9 @@ public class LegacyHudSystem : ModSystem
         if (legacy == null)
             return;
 
+        // tModLoader has no public API to choose a resource display set: PlayerResourceSetsManager.SetActive
+        // is private, and the public CycleResourceSet steps one entry and writes the client config. Reflection
+        // is the least invasive way to switch sets without changing the player's saved vanilla choice.
         MethodInfo setter = typeof(PlayerResourceSetsManager).GetMethod(
             "SetActive",
             BindingFlags.Instance | BindingFlags.NonPublic,
@@ -152,20 +159,13 @@ public class LegacyHudSystem : ModSystem
             return;
         }
 
+        string desiredKey = resourceSetTracker.NextKey(manager.ActiveSetKeyName, wantLegacy, legacy.ConfigKey);
+        if (string.IsNullOrEmpty(desiredKey))
+            return;
+
         try
         {
-            if (wantLegacy)
-            {
-                if (manager.ActiveSet != legacy)
-                    setter.Invoke(manager, new object[] { legacy.ConfigKey });
-            }
-            else if (manager.ActiveSet == legacy)
-            {
-                setter.Invoke(manager, new object[] { "New" });
-            }
-            else
-            {
-            }
+            setter.Invoke(manager, new object[] { desiredKey });
         }
         catch (Exception exception)
         {
@@ -203,9 +203,11 @@ public class LegacyHudSystem : ModSystem
 
         SpriteBatch spriteBatch = Main.spriteBatch;
         float scale = LegacyHudLayout.EffectiveScale(config.HotbarScalePercent / 100f);
+        float opacity = LegacyHudLayout.HotbarOpacity(config.HotbarOpacityPercent);
+        float originX = LegacyHudLayout.HotbarStartX(config.CenterHotbar, scale, Main.screenWidth);
         bool canHover = !player.hbLocked;
         int hovered = canHover
-            ? LegacyHudLayout.HotbarSlotAt(Main.mouseX, Main.mouseY, LegacyHudLayout.HotbarSlotCount, scale)
+            ? LegacyHudLayout.HotbarSlotAt(Main.mouseX, Main.mouseY, LegacyHudLayout.HotbarSlotCount, scale, originX, LegacyHudLayout.HotbarOriginY)
             : -1;
 
         for (int index = 0; index < LegacyHudLayout.HotbarSlotCount; index++)
@@ -230,41 +232,43 @@ public class LegacyHudSystem : ModSystem
                 index,
                 index == player.selectedItem,
                 index == hovered,
-                scale);
+                scale,
+                originX,
+                opacity);
         }
 
         int selectedItem = player.selectedItem;
         if (selectedItem >= 10 && (selectedItem != 58 || Main.mouseItem.type != ItemID.None))
         {
-            DrawSlot(spriteBatch, player, selectedItem, true, false, scale);
+            DrawSlot(spriteBatch, player, selectedItem, true, false, scale, originX, opacity);
         }
 
-        DrawSelectedBanner(spriteBatch, config, scale);
+        DrawSelectedBanner(spriteBatch, config, scale, originX);
         return true;
     }
 
-    private void DrawSlot(SpriteBatch spriteBatch, Player player, int index, bool selected, bool hovered, float scale)
+    private void DrawSlot(SpriteBatch spriteBatch, Player player, int index, bool selected, bool hovered, float scale, float originX, float opacity)
     {
-        HudRect rect = LegacyHudLayout.HotbarSlotRect(index, scale);
+        HudRect rect = LegacyHudLayout.HotbarSlotRect(index, scale, originX, LegacyHudLayout.HotbarOriginY);
         Rectangle destination = ToRectangle(rect);
-        spriteBatch.Draw(slotBack.Value, destination, Color.White * (selected || hovered ? 1f : 0.94f));
+        spriteBatch.Draw(slotBack.Value, destination, Color.White * ((selected || hovered ? 1f : 0.94f) * opacity));
 
         if (selected)
         {
             Rectangle frame = ToRectangle(rect.Inflate(LegacyHudLayout.SelectPadding));
-            spriteBatch.Draw(slotSelected.Value, frame, Color.White);
+            spriteBatch.Draw(slotSelected.Value, frame, Color.White * opacity);
         }
         else if (hovered)
         {
             Rectangle frame = ToRectangle(rect.Inflate(LegacyHudLayout.SelectPadding));
-            spriteBatch.Draw(slotSelected.Value, frame, Color.White * 0.5f);
+            spriteBatch.Draw(slotSelected.Value, frame, Color.White * (0.5f * opacity));
         }
 
         Item item = player.inventory[index];
         if (item != null && !item.IsAir)
         {
             Vector2 center = new(rect.X + rect.Width * 0.5f, rect.Y + rect.Height * 0.5f);
-            Color environment = Color.White * (selected || hovered ? 1f : 0.9f);
+            Color environment = Color.White * ((selected || hovered ? 1f : 0.9f) * opacity);
             ItemSlot.DrawItemIcon(item, 13, spriteBatch, center, 0.88f * scale, 32f, environment);
 
             if (item.stack > 1)
@@ -278,7 +282,7 @@ public class LegacyHudSystem : ModSystem
                     FontAssets.ItemStack.Value,
                     stackText,
                     stackPosition,
-                    Color.White,
+                    Color.White * opacity,
                     0f,
                     Vector2.Zero,
                     new Vector2(stackScale));
@@ -287,21 +291,21 @@ public class LegacyHudSystem : ModSystem
 
         if (index < LegacyHudLayout.HotbarSlotCount)
         {
-            string label = index == 9 ? "0" : (index + 1).ToString();
+            string label = LegacyHudLayout.HotbarKeyLabel(index);
             float labelScale = 0.56f * scale;
             ChatManager.DrawColorCodedStringWithShadow(
                 spriteBatch,
                 FontAssets.ItemStack.Value,
                 label,
                 new Vector2(rect.X + 3f * scale, rect.Y + scale),
-                selected ? new Color(255, 232, 150) : new Color(205, 224, 255),
+                (selected ? new Color(255, 232, 150) : new Color(205, 224, 255)) * opacity,
                 0f,
                 Vector2.Zero,
                 new Vector2(labelScale));
         }
     }
 
-    private void DrawSelectedBanner(SpriteBatch spriteBatch, LegacyUiConfig config, float scale)
+    private void DrawSelectedBanner(SpriteBatch spriteBatch, LegacyUiConfig config, float scale, float originX)
     {
         if (!LegacyHudLayout.ShouldShowBanner(
                 config.Enabled && config.SelectedItemBanner && config.LegacyHotbar,
@@ -314,7 +318,8 @@ public class LegacyHudSystem : ModSystem
         if (string.IsNullOrEmpty(text) && config.AlwaysShowSelectedItemName)
         {
             Player player = Main.LocalPlayer;
-            Item item = player.inventory[player.selectedItem];
+            int selected = Math.Clamp(player.selectedItem, 0, player.inventory.Length - 1);
+            Item item = player.inventory[selected];
             if (item != null && !item.IsAir)
             {
                 text = item.AffixName();
@@ -333,7 +338,7 @@ public class LegacyHudSystem : ModSystem
 
         const float textScale = 0.86f;
         Vector2 textSize = FontAssets.MouseText.Value.MeasureString(text) * textScale;
-        HudRect bounds = LegacyHudLayout.HotbarBounds(LegacyHudLayout.HotbarSlotCount, scale);
+        HudRect bounds = LegacyHudLayout.HotbarBounds(LegacyHudLayout.HotbarSlotCount, scale, originX, LegacyHudLayout.HotbarOriginY);
         float boxWidth = textSize.X + 24f;
         float boxHeight = 26f;
         float boxX = Math.Max(6f, bounds.X + (bounds.Width - boxWidth) * 0.5f);
@@ -409,7 +414,7 @@ public class LegacyHudSystem : ModSystem
             return true;
 
         float headerHeight = 30f;
-        const string title = "LEGACY CONSOLE";
+        string title = Language.GetTextValue("Mods.LegacyConsoleInterface.UI.InventoryTitle");
         const float titleScale = 0.82f;
         Vector2 titleSize = FontAssets.MouseText.Value.MeasureString(title) * titleScale;
         Vector2 titlePosition = new(
@@ -426,7 +431,7 @@ public class LegacyHudSystem : ModSystem
             new Vector2(titleScale));
 
         float footerHeight = 26f;
-        const string footer = "Legacy Console Interface  |  Esc closes inventory";
+        string footer = Language.GetTextValue("Mods.LegacyConsoleInterface.UI.InventoryFooter");
         const float footerScale = 0.68f;
         Vector2 footerSize = FontAssets.MouseText.Value.MeasureString(footer) * footerScale;
         Vector2 footerPosition = new(

@@ -13,8 +13,17 @@ public class LegacyUiConfig : ModConfig
     [DefaultValue(true)]
     public bool LegacyHotbar { get; set; } = true;
 
+    [DefaultValue(false)]
+    public bool CenterHotbar { get; set; } = false;
+
     [DefaultValue(true)]
     public bool LegacyHealthMana { get; set; } = true;
+
+    [Range(75, 125)]
+    [Increment(5)]
+    [Slider]
+    [DefaultValue(100)]
+    public int HealthManaScalePercent { get; set; } = 100;
 
     [DefaultValue(true)]
     public bool LegacyInventoryPanel { get; set; } = true;
@@ -25,6 +34,12 @@ public class LegacyUiConfig : ModConfig
     [DefaultValue(false)]
     public bool AlwaysShowSelectedItemName { get; set; } = false;
 
+    [Range(1, 6)]
+    [Increment(1)]
+    [Slider]
+    [DefaultValue(3)]
+    public int BannerSeconds { get; set; } = 3;
+
     [DefaultValue(false)]
     public bool ShowHealthNumbers { get; set; } = false;
 
@@ -33,4 +48,10 @@ public class LegacyUiConfig : ModConfig
     [Slider]
     [DefaultValue(100)]
     public int HotbarScalePercent { get; set; } = 100;
+
+    [Range(50, 100)]
+    [Increment(5)]
+    [Slider]
+    [DefaultValue(100)]
+    public int HotbarOpacityPercent { get; set; } = 100;
 }

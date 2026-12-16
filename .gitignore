@@ -4,6 +4,7 @@ dist/
 .tml-save/
 .run/
 .build/
+.dotnet-home/
 *.tmod
 .vs/
 .idea/
