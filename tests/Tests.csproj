@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../LegacyConsoleInterface/Common/LegacyHudLayout.cs" Link="LegacyHudLayout.cs" />
+    <Compile Include="../LegacyConsoleInterface/Common/ResourceSetTracker.cs" Link="ResourceSetTracker.cs" />
   </ItemGroup>
 </Project>

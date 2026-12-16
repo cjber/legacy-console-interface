@@ -110,6 +110,9 @@ Check("life under 400 has only red hearts", !LegacyHudLayout.IsGoldHeart(19, 400
 Check("life fruit turns the last hearts gold", LegacyHudLayout.IsGoldHeart(16, 500, 20));
 Check("first heart stays red at 500 life", !LegacyHudLayout.IsGoldHeart(15, 500, 20));
 Check("last heart is gold at 500 life", LegacyHudLayout.IsGoldHeart(19, 500, 20));
+Check("life at 420 turns the last heart gold", LegacyHudLayout.IsGoldHeart(19, 420, 20) && !LegacyHudLayout.IsGoldHeart(18, 420, 20));
+Check("life at 460 turns three hearts gold", LegacyHudLayout.IsGoldHeart(17, 460, 20) && !LegacyHudLayout.IsGoldHeart(16, 460, 20));
+Check("life at 500 turns four hearts gold", LegacyHudLayout.IsGoldHeart(16, 500, 20) && !LegacyHudLayout.IsGoldHeart(15, 500, 20));
 Check("invalid heart is never gold", !LegacyHudLayout.IsGoldHeart(-1, 500, 20));
 
 // Hover hit test.
@@ -158,6 +161,81 @@ HudRect panel = LegacyHudLayout.PanelBounds(800f, 600f);
 Check("panel leaves an eight pixel margin", panel == new HudRect(8f, 8f, 784f, 584f));
 Check("tiny screens have no panel", LegacyHudLayout.PanelBounds(10f, 10f) == default);
 Check("zero margin uses the full screen", LegacyHudLayout.PanelBounds(800f, 600f, 0f) == new HudRect(0f, 0f, 800f, 600f));
+
+// Hotbar labels, placement and opacity.
+Check("slot key labels run from one to zero", LegacyHudLayout.HotbarKeyLabel(0) == "1" && LegacyHudLayout.HotbarKeyLabel(8) == "9" && LegacyHudLayout.HotbarKeyLabel(9) == "0");
+Check("slot key labels are empty outside the hotbar", LegacyHudLayout.HotbarKeyLabel(-1) == "" && LegacyHudLayout.HotbarKeyLabel(10) == "");
+CheckNear("left aligned hotbar starts at the left margin", LegacyHudLayout.HotbarStartX(false, 1f, 800f), 12f);
+CheckNear("centred hotbar sits in the middle", LegacyHudLayout.HotbarStartX(true, 1f, 800f), 201f);
+CheckNear("centred hotbar scales with the slots", LegacyHudLayout.HotbarStartX(true, 1.25f, 800f), 151.25f);
+CheckNear("centred hotbar keeps the left margin on narrow screens", LegacyHudLayout.HotbarStartX(true, 1f, 300f), 12f);
+Check("centred hotbar hit test finds the first slot", LegacyHudLayout.HotbarSlotAt(210f, 20f, 10, 1f, 201f) == 0);
+Check("centred hotbar hit test finds the last slot", LegacyHudLayout.HotbarSlotAt(580f, 20f, 10, 1f, 201f) == 9);
+Check("centred hotbar hit test ignores the old left position", LegacyHudLayout.HotbarSlotAt(20f, 20f, 10, 1f, 201f) == -1);
+Check("centred selected frame follows the slot", LegacyHudLayout.HotbarSelectedFrameRect(0, 1f, 201f, 14f) == new HudRect(198f, 11f, 44f, 44f));
+CheckNear("hotbar opacity defaults to fully opaque", LegacyHudLayout.HotbarOpacity(100), 1f);
+CheckNear("hotbar opacity clamps below the minimum", LegacyHudLayout.HotbarOpacity(10), 0.5f);
+CheckNear("hotbar opacity clamps above the maximum", LegacyHudLayout.HotbarOpacity(200), 1f);
+CheckNear("hotbar opacity accepts a middle value", LegacyHudLayout.HotbarOpacity(75), 0.75f);
+
+// Resource display scaling.
+HudRect scaledFiveHearts = LegacyHudLayout.LifeBlockRect(5, 800f, 1.25f);
+Check("scaled heart block uses the scaled pitch", scaledFiveHearts == new HudRect(663f, 12f, 125f, 25f));
+HudRect scaledTwentyHearts = LegacyHudLayout.LifeBlockRect(20, 800f, 1.25f);
+Check("scaled twenty heart block uses two rows", scaledTwentyHearts == new HudRect(538f, 12f, 250f, 50f));
+HudRect lowHearts = LegacyHudLayout.LifeBlockRect(20, 800f, 0.1f);
+Check("resource scale clamps below the minimum", lowHearts == new HudRect(638f, 12f, 150f, 30f));
+HudRect scaledStars = LegacyHudLayout.ManaBlockRect(10, 20, 800f, false, 1.25f);
+Check("scaled mana block sits below the scaled hearts", scaledStars == new HudRect(763f, 68f, 25f, 250f));
+HudRect scaledStarsWithText = LegacyHudLayout.ManaBlockRect(10, 20, 800f, true, 1.25f);
+Check("scaled health numbers push mana down further", scaledStarsWithText == new HudRect(763f, 88f, 25f, 250f));
+HudRect scaledHeart = LegacyHudLayout.HeartRect(0, 20, 800f, 1.25f);
+Check("scaled heart fits the scaled pitch", scaledHeart == new HudRect(539.25f, 13.25f, 22.5f, 22.5f));
+HudRect scaledHeartRow = LegacyHudLayout.HeartRect(10, 20, 800f, 1.25f);
+Check("scaled second row heart starts below the first", scaledHeartRow == new HudRect(539.25f, 38.25f, 22.5f, 22.5f));
+HudRect scaledStar = LegacyHudLayout.ManaStarRect(0, 10, 20, 800f, false, 1.25f);
+Check("scaled star sits at the top of the scaled mana block", scaledStar == new HudRect(764.25f, 69.25f, 22.5f, 22.5f));
+Check("scaled hit test finds the hearts",
+    LegacyHudLayout.ResourceHitTest(700f, 40f, 20, 10, 800f, false, 1.25f) == ResourceHover.Life);
+Check("scaled hit test finds the mana stars",
+    LegacyHudLayout.ResourceHitTest(775f, 100f, 20, 10, 800f, false, 1.25f) == ResourceHover.Mana);
+Check("scaled hit test finds the taller hearts at the old mana height",
+    LegacyHudLayout.ResourceHitTest(775f, 58f, 20, 10, 800f, false, 1.25f) == ResourceHover.Life);
+
+// Banner duration.
+Check("banner duration converts seconds to ticks", LegacyHudLayout.BannerDurationTicks(3) == 180);
+Check("banner duration accepts one second", LegacyHudLayout.BannerDurationTicks(1) == 60);
+Check("banner duration accepts six seconds", LegacyHudLayout.BannerDurationTicks(6) == 360);
+Check("banner duration clamps below one second", LegacyHudLayout.BannerDurationTicks(0) == 60);
+Check("banner duration clamps above six seconds", LegacyHudLayout.BannerDurationTicks(99) == 360);
+CheckNear("long banner holds before fading", LegacyHudLayout.BannerAlpha(60, 180), 1f);
+CheckNear("long banner fades at the end", LegacyHudLayout.BannerAlpha(15, 180), 0.5f);
+
+// Health style restore.
+ResourceSetTracker tracker = new();
+Check("tracker selects the legacy style", tracker.NextKey("New", true, "Legacy") == "Legacy");
+Check("tracker remembers the style before legacy", tracker.PreviousKey == "New");
+Check("tracker leaves an active legacy style alone", tracker.NextKey("Legacy", true, "Legacy") == "");
+Check("tracker keeps the remembered style while active", tracker.PreviousKey == "New");
+Check("tracker restores the style before legacy", tracker.NextKey("Legacy", false, "Legacy") == "New");
+Check("tracker clears the remembered style after restore", tracker.PreviousKey == "");
+Check("tracker ignores other styles when the option is off", tracker.NextKey("Classic", false, "Legacy") == "");
+ResourceSetTracker moddedTracker = new();
+Check("tracker remembers a modded style", moddedTracker.NextKey("Mods.Other.Fancy", true, "Legacy") == "Legacy" && moddedTracker.PreviousKey == "Mods.Other.Fancy");
+Check("tracker restores a modded style", moddedTracker.NextKey("Legacy", false, "Legacy") == "Mods.Other.Fancy");
+ResourceSetTracker cycleTracker = new();
+cycleTracker.NextKey("New", true, "Legacy");
+cycleTracker.NextKey("Legacy", true, "Legacy");
+Check("tracker follows a style change while enabled", cycleTracker.NextKey("Classic", true, "Legacy") == "Legacy" && cycleTracker.PreviousKey == "Classic");
+Check("tracker restores the latest style", cycleTracker.NextKey("Legacy", false, "Legacy") == "Classic");
+ResourceSetTracker freshTracker = new();
+Check("tracker falls back when legacy was active at load", freshTracker.NextKey("Legacy", false, "Legacy") == ResourceSetTracker.FallbackKey);
+ResourceSetTracker emptyTracker = new();
+Check("tracker ignores an empty legacy key", emptyTracker.NextKey("New", true, "") == "" && emptyTracker.PreviousKey == "");
+ResourceSetTracker resetTracker = new();
+resetTracker.NextKey("New", true, "Legacy");
+resetTracker.Reset();
+Check("tracker reset clears the remembered style", resetTracker.PreviousKey == "");
 
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
 return failures == 0 ? 0 : 1;

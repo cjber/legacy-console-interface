@@ -1,5 +1,5 @@
 author = cjber
-version = 1.0
+version = 1.0.0
 displayName = Legacy Console Interface
 homepage = https://github.com/cjber/legacy-console-interface
-side = Client
+side = NoSync
