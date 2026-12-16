@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+.tml-save/
+.run/
+.build/
+*.tmod
+.vs/
+.idea/
+*.user
