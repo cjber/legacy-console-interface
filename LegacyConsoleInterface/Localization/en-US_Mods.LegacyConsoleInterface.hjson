@@ -1,0 +1,47 @@
+Configs: {
+	LegacyUiConfig: {
+		DisplayName: Interface Settings
+
+		Enabled: {
+			Label: Enable legacy interface
+			Tooltip: Turns every legacy console interface change on or off
+		}
+
+		LegacyHotbar: {
+			Label: Legacy hotbar
+			Tooltip: Replaces the vanilla hotbar with the top-left ten slot Xbox 360 style hotbar
+		}
+
+		LegacyHealthMana: {
+			Label: Legacy health and mana
+			Tooltip: Draws hearts in two rows at the top right with vertical mana stars below them
+		}
+
+		LegacyInventoryPanel: {
+			Label: Legacy inventory panel
+			Tooltip: Wraps the inventory screen in the blue and gold legacy console frame
+		}
+
+		SelectedItemBanner: {
+			Label: Selected item banner
+			Tooltip: Briefly shows the selected item name below the hotbar after you change slots
+		}
+
+		AlwaysShowSelectedItemName: {
+			Label: Always show selected item name
+			Tooltip: Keeps the selected item banner visible instead of fading it out
+		}
+
+		ShowHealthNumbers: {
+			Label: Show health numbers
+			Tooltip: Shows current and maximum life below the hearts
+		}
+
+		HotbarScalePercent: {
+			Label: Hotbar scale (percent)
+			Tooltip: Scales the legacy hotbar from 75 to 125 percent
+		}
+	}
+}
+
+ResourceDisplaySets.LegacyConsoleResourceSet.DisplayName: Legacy Console

@@ -1,0 +1,3 @@
+Brings back the Xbox 360 style legacy console interface: a top-left ten slot hotbar, two row hearts and vertical mana stars at the top right, a fading selected item banner, and a framed legacy inventory panel.
+
+Everything is client side and can be toggled or scaled in Settings > Mod Configuration > Legacy Console Interface.

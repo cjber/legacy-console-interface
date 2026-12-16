@@ -1,0 +1,36 @@
+using System.ComponentModel;
+using Terraria.ModLoader.Config;
+
+namespace LegacyConsoleInterface.Common;
+
+public class LegacyUiConfig : ModConfig
+{
+    public override ConfigScope Mode => ConfigScope.ClientSide;
+
+    [DefaultValue(true)]
+    public bool Enabled { get; set; } = true;
+
+    [DefaultValue(true)]
+    public bool LegacyHotbar { get; set; } = true;
+
+    [DefaultValue(true)]
+    public bool LegacyHealthMana { get; set; } = true;
+
+    [DefaultValue(true)]
+    public bool LegacyInventoryPanel { get; set; } = true;
+
+    [DefaultValue(true)]
+    public bool SelectedItemBanner { get; set; } = true;
+
+    [DefaultValue(false)]
+    public bool AlwaysShowSelectedItemName { get; set; } = false;
+
+    [DefaultValue(false)]
+    public bool ShowHealthNumbers { get; set; } = false;
+
+    [Range(75, 125)]
+    [Increment(5)]
+    [Slider]
+    [DefaultValue(100)]
+    public int HotbarScalePercent { get; set; } = 100;
+}
