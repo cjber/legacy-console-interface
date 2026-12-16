@@ -18,7 +18,7 @@ The panel frames the vanilla inventory, so crafting, chests, shops and equipment
 - Selected item banner: shows the selected item name below the hotbar and fades it out. You can change how long it stays or keep it visible.
 - Legacy health and mana: two rows of hearts at the top right with gold hearts for Life Fruit upgrades, vertical blue mana stars below them, and optional health numbers.
 - Legacy inventory panel: a full-screen blue and gold frame, header and footer around the vanilla inventory.
-- Settings: turn each part on or off, centre the hotbar, show health numbers, and scale the hotbar and resource display from 75 to 125 percent.
+- Settings: turn each part on or off, centre the hotbar, set its opacity, change the banner duration, show health numbers, and scale the hotbar and resource display from 75 to 125 percent.
 
 ## Usage
 
