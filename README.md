@@ -25,8 +25,7 @@ A client-side [tModLoader](https://tmodloader.net) mod for Terraria players who 
 
 Requires tModLoader for Terraria 1.4.4 (built and tested with tModLoader 2026.10.3.1) and works in single player and on multiplayer clients.
 
-- **Prebuilt:** copy `dist/legacy-console-interface.tmod` into your tModLoader `Mods` folder, open tModLoader and enable **Legacy Console Interface** in Workshop > Manage Mods.
-- **From source:** clone this repo, install the .NET 8 SDK and tModLoader, then run `bash scripts/gate.sh`. It writes `dist/legacy-console-interface.tmod`.
+- **From source:** clone this repo, install the .NET 8 SDK and tModLoader, then run `bash scripts/gate.sh`. Copy `dist/legacy-console-interface.tmod` into your tModLoader `Mods` folder, open tModLoader and enable **Legacy Console Interface** in Workshop > Manage Mods.
 - **In tModLoader:** copy the repository contents into a `ModSources/LegacyConsoleInterface` folder and build from Workshop > Develop Mods.
 
 ## Quickstart

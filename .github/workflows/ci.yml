@@ -22,7 +22,7 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - name: Format check
-        run: dotnet format whitespace . --folder --verify-no-changes --exclude .run .tml-save .build dist
+        run: dotnet format whitespace . --folder --verify-no-changes
       - name: Tests
         run: dotnet run --project tests
 

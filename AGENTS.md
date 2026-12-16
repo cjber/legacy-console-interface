@@ -8,7 +8,7 @@ tModLoader (Terraria) mod. Mod sources live in `LegacyConsoleInterface/`; pure l
 - Setup: .NET 8 SDK; tModLoader installed through Steam for the mod build (`TML_DIR` overrides its path).
 - Gate: `scripts/gate.sh` (whitespace format check, `dotnet run --project tests`, mod build and package to `dist/`).
 - Tests only: `dotnet run --project tests`.
-- Format check: `dotnet format whitespace . --folder --verify-no-changes --exclude .run .tml-save .build dist`.
+- Format check: `dotnet format whitespace . --folder --verify-no-changes`.
 - Release: none yet; the packaged mod is `dist/legacy-console-interface.tmod`.
 
 ## Conventions

@@ -27,11 +27,11 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
     {
         if (heartRed != null)
             return;
-        heartRed = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/HeartRed", AssetRequestMode.ImmediateLoad);
-        heartGold = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/HeartGold", AssetRequestMode.ImmediateLoad);
-        heartEmpty = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/HeartEmpty", AssetRequestMode.ImmediateLoad);
-        starBlue = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/StarBlue", AssetRequestMode.ImmediateLoad);
-        starEmpty = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/StarEmpty", AssetRequestMode.ImmediateLoad);
+        heartRed = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/HeartRed");
+        heartGold = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/HeartGold");
+        heartEmpty = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/HeartEmpty");
+        starBlue = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/StarBlue");
+        starEmpty = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/StarEmpty");
     }
 
     public override void PreDrawResources(PlayerStatsSnapshot snapshot)
@@ -46,6 +46,8 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         if (config == null || !LegacyHudLayout.ShouldDrawResources(config.Enabled, config.LegacyHealthMana))
             return;
         if (Main.LocalPlayer == null || Main.LocalPlayer.dead || Main.LocalPlayer.ghost)
+            return;
+        if (heartRed == null || heartGold == null || heartEmpty == null || !heartRed.IsLoaded || !heartGold.IsLoaded || !heartEmpty.IsLoaded)
             return;
 
         int heartCount = LegacyHudLayout.HeartCount(current.AmountOfLifeHearts);
@@ -89,6 +91,8 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         if (config == null || !LegacyHudLayout.ShouldDrawResources(config.Enabled, config.LegacyHealthMana))
             return;
         if (Main.LocalPlayer == null || Main.LocalPlayer.dead || Main.LocalPlayer.ghost)
+            return;
+        if (starBlue == null || starEmpty == null || !starBlue.IsLoaded || !starEmpty.IsLoaded)
             return;
 
         int starCount = LegacyHudLayout.StarCount(current.AmountOfManaStars);

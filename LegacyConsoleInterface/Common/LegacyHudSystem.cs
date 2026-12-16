@@ -34,14 +34,6 @@ public class LegacyHudSystem : ModSystem
     private int lastSelectedType = -1;
     private bool warnedMissingResourceSetter;
 
-    public override void Load()
-    {
-        if (Main.dedServ)
-            return;
-        slotBack = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacySlot", AssetRequestMode.ImmediateLoad);
-        slotSelected = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacySlotSelected", AssetRequestMode.ImmediateLoad);
-    }
-
     public override void Unload()
     {
         slotBack = null;
@@ -189,7 +181,15 @@ public class LegacyHudSystem : ModSystem
     private bool DrawHotbar()
     {
         LegacyUiConfig config = ModContent.GetInstance<LegacyUiConfig>();
-        if (config == null || slotBack == null || slotSelected == null)
+        if (config == null)
+            return true;
+        if (Main.dedServ)
+            return true;
+        if (slotBack == null)
+            slotBack = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacySlot");
+        if (slotSelected == null)
+            slotSelected = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacySlotSelected");
+        if (!slotBack.IsLoaded || !slotSelected.IsLoaded)
             return true;
 
         Player player = Main.LocalPlayer;

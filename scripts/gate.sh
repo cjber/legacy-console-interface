@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
 export PATH="$DOTNET_ROOT:$PATH"
 
-dotnet format whitespace . --folder --verify-no-changes --exclude .run .tml-save .build dist
+dotnet format whitespace . --folder --verify-no-changes
 dotnet run --project tests
 
 tml=${TML_DIR:-$HOME/.local/share/Steam/steamapps/common/tModLoader}
