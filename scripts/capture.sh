@@ -64,7 +64,6 @@ cat > "$save/config.json" <<'JSON'
   "WindowBorderless": true,
   "DisplayWidth": 1600,
   "DisplayHeight": 900,
-  "UIScale": 1.5,
   "Zoom": 1.0,
   "MapEnabled": false,
   "AutoSave": false,
@@ -89,6 +88,7 @@ gen_pid=
 client_pid=
 cleanup() {
   set +e
+  trap '' INT TERM
   trap - EXIT
   if [[ -n ${gen_pid:-} ]] && kill -0 "$gen_pid" 2>/dev/null; then
     printf 'exit\n' >&3 2>/dev/null

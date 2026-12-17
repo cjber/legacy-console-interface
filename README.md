@@ -45,7 +45,7 @@ The footer lists the keys for the current tab, read from your own key bindings, 
 
 ![The Crafting tab with category icons, a recipe grid and the selected item's ingredients](docs/screenshots/crafting.png)
 
-The Crafting tab next to a furnace, work bench and anvil. Blue Torch is selected: it needs a Torch and a Sapphire and no crafting station.
+The Crafting tab next to a furnace, work bench and anvil. Green Torch is selected: ten of them need ten Torches and an Emerald and no crafting station.
 
 The Crafting tab replaces the vanilla crafting column with a console style screen. A row of category icons sits at the top: All, Tools, Weapons, Armour, Accessories, Potions and food, Building and furniture, and Materials. Below it is a grid of everything you can craft right now in that category, using the same rules as vanilla crafting: your inventory, an open chest or bank and the Void Bag count, and you need to stand near the right crafting stations.
 

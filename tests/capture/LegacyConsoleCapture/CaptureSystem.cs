@@ -55,6 +55,7 @@ public class CaptureSystem : ModSystem
     // the black underground. The camera zoom matches Main.GameZoomTarget in ApplyAmbientState.
     private const float GroundLine = 0.86f;
     private const float WorldZoom = 1.5f;
+    private const float InterfaceScale = 1.5f;
 
     public override void Load()
     {
@@ -193,6 +194,8 @@ public class CaptureSystem : ModSystem
         phase = 0;
         timer = 0;
         waitingForSave = false;
+        // On a fresh profile the game picks its own interface scale and ignores the one in config.json.
+        Main.UIScale = InterfaceScale;
         Main.HoverItem = new Item();
         Main.hoverItemName = "";
         Main.mouseText = false;
