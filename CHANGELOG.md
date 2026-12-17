@@ -4,14 +4,16 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-17
+
 ### Added
 
-- Inventory and Crafting tabs on the inventory panel. Switch with a click, LT and RT on a controller, or the Next and Previous menu tab keys (suggested X and Z).
-- Console crafting tab: category icons, a grid of everything you can craft right now, and a panel showing the ingredients you have against what is needed, the crafting station and other requirements. It works with the D-pad, the movement keys or the mouse; hold the craft button to keep crafting.
-- Crafted items go straight into your inventory, with an option to keep them on the cursor as in vanilla.
-- Radial hotbar: hold the Radial hotbar key (suggested V) to pick a hotbar slot from a ring with the mouse or the left stick.
-- Footer hints that list the keys for the current tab from your own key bindings and switch to controller buttons on a gamepad.
-- Options for the crafting tab, crafting into the inventory, remembering the last tab and the radial hotbar.
+- Inventory and Crafting tabs on the inventory panel: switch with a click, LT and RT on a controller, or the Next and Previous menu tab keys (suggested X and Z, set them under Settings > Controls).
+- Console crafting tab: category icons, a grid of what you can craft now, and a panel showing ingredients you have against what is needed. Works with the D-pad, movement keys or mouse; hold the craft button to keep crafting a stackable item.
+- Crafted items go straight into your inventory, with an option to keep them on the cursor.
+- Radial hotbar: hold the Radial hotbar key (suggested V) to pick a slot from a ring with the mouse or left stick.
+- Footer hints list the keys for the current tab from your own bindings, and switch to controller buttons on a gamepad.
+- New options for the crafting tab, crafting into the inventory, remembering the last tab and the radial hotbar.
 
 ### Changed
 
