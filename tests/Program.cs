@@ -158,9 +158,10 @@ Check("inventory panel hides in menus", !LegacyHudLayout.ShouldDrawInventoryPane
 Check("inventory panel hides when disabled", !LegacyHudLayout.ShouldDrawInventoryPanel(true, false, true, false));
 
 HudRect panel = LegacyHudLayout.PanelBounds(800f, 600f);
-Check("panel leaves an eight pixel margin", panel == new HudRect(8f, 8f, 784f, 584f));
-Check("tiny screens have no panel", LegacyHudLayout.PanelBounds(10f, 10f) == default);
-Check("zero margin uses the full screen", LegacyHudLayout.PanelBounds(800f, 600f, 0f) == new HudRect(0f, 0f, 800f, 600f));
+Check("panel fills the screen", panel == new HudRect(0f, 0f, 800f, 600f));
+Check("zero screens have no panel", LegacyHudLayout.PanelBounds(0f, 0f) == default);
+Check("a margin insets the panel", LegacyHudLayout.PanelBounds(800f, 600f, 8f) == new HudRect(8f, 8f, 784f, 584f));
+Check("panel and banner borders match the sprites", LegacyHudLayout.PanelBorder == 8 && LegacyHudLayout.BannerBorder == 4);
 
 // Hotbar labels, placement and opacity.
 Check("slot key labels run from one to zero", LegacyHudLayout.HotbarKeyLabel(0) == "1" && LegacyHudLayout.HotbarKeyLabel(8) == "9" && LegacyHudLayout.HotbarKeyLabel(9) == "0");

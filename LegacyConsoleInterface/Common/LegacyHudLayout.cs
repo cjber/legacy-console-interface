@@ -281,7 +281,10 @@ public static class LegacyHudLayout
     public static bool ShouldDrawInventoryPanel(bool modEnabled, bool panelEnabled, bool inventoryOpen, bool gameMenu) =>
         modEnabled && panelEnabled && inventoryOpen && !gameMenu;
 
-    public static HudRect PanelBounds(float screenWidth, float screenHeight, float margin = 8f)
+    public const int PanelBorder = 8;
+    public const int BannerBorder = 4;
+
+    public static HudRect PanelBounds(float screenWidth, float screenHeight, float margin = 0f)
     {
         if (screenWidth <= margin * 2f || screenHeight <= margin * 2f)
             return default;

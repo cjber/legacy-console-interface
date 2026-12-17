@@ -1,296 +1,362 @@
 #!/usr/bin/env python3
-"""Draws the mod's own interface textures, logo and mod icons. Needs Pillow."""
+"""Draw the Legacy Console Interface pixel art: slots, hearts, mana stars, panel, banner and icons.
+
+Every sprite is placed pixel by pixel at the game's native UI resolution with a small flat palette:
+no gradients, no anti-aliasing and no glow. The icon is the mod's own slot and heart sprite on a
+plain background, scaled with nearest-neighbour so the pixels stay crisp.
+"""
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "LegacyConsoleInterface"
 COMMON = MOD / "Common"
 MEDIA = ROOT / "media"
 
+HEART_RED = {
+    "o": (59, 13, 24, 255),
+    "s": (142, 31, 49, 255),
+    "m": (214, 50, 70, 255),
+    "l": (244, 91, 106, 255),
+    "h": (255, 154, 160, 255),
+}
+HEART_GOLD = {
+    "o": (63, 36, 8, 255),
+    "s": (164, 93, 16, 255),
+    "m": (232, 162, 30, 255),
+    "l": (255, 210, 74, 255),
+    "h": (255, 240, 160, 255),
+}
+HEART_EMPTY = {
+    "o": (12, 19, 34, 255),
+    "s": (27, 39, 64, 255),
+    "m": (37, 56, 87, 255),
+    "l": (53, 80, 122, 255),
+    "h": (71, 106, 154, 255),
+}
+STAR_BLUE = {
+    "o": (10, 31, 68, 255),
+    "s": (18, 69, 143, 255),
+    "m": (31, 122, 214, 255),
+    "l": (86, 200, 255, 255),
+    "h": (200, 244, 255, 255),
+}
+STAR_EMPTY = {
+    "o": (12, 19, 34, 255),
+    "s": (26, 41, 68, 255),
+    "m": (35, 57, 92, 255),
+    "l": (49, 80, 126, 255),
+    "h": (66, 101, 150, 255),
+}
 
-def vertical_gradient(size: tuple[int, int], top: tuple[int, int, int, int], bottom: tuple[int, int, int, int]) -> Image.Image:
-    width, height = size
-    image = Image.new("RGBA", size)
+SLOT = {
+    "o": (10, 14, 26, 255),
+    "D": (84, 60, 26, 255),
+    "M": (146, 102, 44, 255),
+    "L": (208, 156, 70, 255),
+    "H": (240, 202, 110, 255),
+    "s": (18, 25, 44, 255),
+    "a": (27, 42, 78, 255),
+    "b": (42, 63, 112, 255),
+    "c": (54, 80, 138, 255),
+    "d": (70, 99, 164, 255),
+}
+
+PANEL = {
+    "o": (11, 16, 32, 255),
+    "H": (242, 204, 104, 255),
+    "L": (208, 156, 70, 255),
+    "M": (146, 102, 44, 255),
+    "D": (84, 60, 26, 255),
+    "s": (20, 26, 44, 255),
+    "l": (109, 144, 208, 255),
+    "m": (72, 106, 168, 255),
+    "d": (46, 74, 124, 255),
+    "k": (36, 58, 100, 255),
+    "i": (16, 26, 48, 255),
+    "f": (20, 35, 63, 242),
+    "g": (22, 38, 68, 242),
+}
+
+# Hand placed 18 by 18 star mask for clean five point symmetry.
+STAR_ROWS = [
+    "..................",
+    "..................",
+    "........##........",
+    "........##........",
+    "........##........",
+    ".......####.......",
+    ".......####.......",
+    ".################.",
+    "..##############..",
+    "...############...",
+    ".....########.....",
+    ".....########.....",
+    ".....########.....",
+    ".....########.....",
+    "....####..####....",
+    "....##......##....",
+    "....#........#....",
+    "..................",
+]
+
+HEART_EXTENTS = {
+    1: [(4, 6), (11, 13)],
+    2: [(3, 14)],
+    3: [(2, 15)],
+    4: [(1, 16)],
+    5: [(1, 16)],
+    6: [(1, 16)],
+    7: [(1, 16)],
+    8: [(1, 16)],
+    9: [(2, 15)],
+    10: [(2, 15)],
+    11: [(3, 14)],
+    12: [(4, 13)],
+    13: [(5, 12)],
+    14: [(6, 11)],
+    15: [(7, 10)],
+    16: [(8, 9)],
+}
+
+
+def outline_of(mask: set[tuple[int, int]], size: int = 18) -> set[tuple[int, int]]:
+    outline: set[tuple[int, int]] = set()
+    for x, y in mask:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < size and 0 <= ny < size and (nx, ny) not in mask:
+                outline.add((nx, ny))
+    return outline
+
+
+def heart_image(palette: dict[str, tuple[int, int, int, int]]) -> Image.Image:
+    mask: set[tuple[int, int]] = set()
+    for y, ranges in HEART_EXTENTS.items():
+        for start, end in ranges:
+            for x in range(start, end + 1):
+                mask.add((x, y))
+    image = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
     pixels = image.load()
-    for y in range(height):
-        t = y / max(1, height - 1)
-        color = tuple(int(round(top[i] + (bottom[i] - top[i]) * t)) for i in range(4))
-        for x in range(width):
-            pixels[x, y] = color
+    for x, y in outline_of(mask):
+        pixels[x, y] = palette["o"]
+    for x, y in mask:
+        if (y <= 5 and 2 <= x <= 7) or (y <= 4 and x <= 14):
+            color = "h" if (y <= 3 and x <= 6) else "l"
+        elif x + y <= 15:
+            color = "l"
+        elif x + y >= 23 or y >= 13:
+            color = "s"
+        else:
+            color = "m"
+        pixels[x, y] = palette[color]
     return image
 
 
-def rounded_mask(size: tuple[int, int], box: tuple[float, float, float, float], radius: float, scale: int = 1) -> Image.Image:
-    mask = Image.new("L", size, 0)
-    draw = ImageDraw.Draw(mask)
-    draw.rounded_rectangle(
-        tuple(int(round(value * scale)) for value in box),
-        radius=int(round(radius * scale)),
-        fill=255,
-    )
-    return mask
-
-
-def slot_texture(size: int = 48, selected: bool = False) -> Image.Image:
-    s = 4
-    n = size * s
-    image = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    if selected:
-        glow = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-        glow_draw = ImageDraw.Draw(glow)
-        inset = 3 * s
-        glow_draw.rounded_rectangle(
-            (inset, inset, n - inset, n - inset),
-            radius=11 * s,
-            outline=(255, 196, 62, 150),
-            width=5 * s,
-        )
-        glow = glow.filter(ImageFilter.GaussianBlur(3 * s))
-        image.alpha_composite(glow)
-        draw = ImageDraw.Draw(image)
-        outer = (3 * s, 3 * s, n - 3 * s, n - 3 * s)
-        draw.rounded_rectangle(outer, radius=11 * s, outline=(107, 57, 8, 255), width=4 * s)
-        draw.rounded_rectangle(
-            (5 * s, 5 * s, n - 5 * s, n - 5 * s),
-            radius=9 * s,
-            outline=(255, 214, 88, 255),
-            width=3 * s,
-        )
-        draw.rounded_rectangle(
-            (7 * s, 7 * s, n - 7 * s, n - 7 * s),
-            radius=8 * s,
-            outline=(255, 244, 176, 220),
-            width=s,
-        )
-        return image.resize((size, size), Image.LANCZOS)
-
-    outer = (s, s, n - s, n - s)
-    radius = 9 * s
-    outer_mask = rounded_mask((n, n), (1, 1, size - 1, size - 1), 9, s)
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle(outer, radius=radius, fill=(8, 15, 30, 250))
-    fill_mask = rounded_mask((n, n), (3, 3, size - 3, size - 3), 7, s)
-    gradient = vertical_gradient((n, n), (96, 136, 190, 255), (35, 58, 100, 255))
-    layer = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    layer.paste(gradient, (0, 0), fill_mask)
-    image.alpha_composite(layer)
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle(
-        (5 * s, 5 * s, n - 5 * s, n - 5 * s),
-        radius=6 * s,
-        outline=(172, 208, 255, 95),
-        width=s,
-    )
-    draw.line((9 * s, 41 * s, n - 9 * s, 41 * s), fill=(10, 22, 46, 110), width=s)
-    return image.resize((size, size), Image.LANCZOS)
-
-
-def heart_points(cx: float, cy: float, scale: float, count: int = 160) -> list[tuple[float, float]]:
-    points: list[tuple[float, float]] = []
-    for index in range(count):
-        t = 2 * math.pi * index / count
-        x = 16 * math.sin(t) ** 3
-        y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
-        points.append((cx + x * scale, cy - y * scale))
-    return points
-
-
-def star_points(cx: float, cy: float, outer: float, inner: float, count: int = 10) -> list[tuple[float, float]]:
-    points: list[tuple[float, float]] = []
-    for index in range(count * 2):
-        radius = outer if index % 2 == 0 else inner
-        angle = -math.pi / 2 + index * math.pi / count
-        points.append((cx + math.cos(angle) * radius, cy + math.sin(angle) * radius))
-    return points
-
-
-def draw_resource_icon(size: int, kind: str, empty: bool = False) -> Image.Image:
-    s = 8
-    n = size * s
-    image = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    if kind == "heart":
-        if empty:
-            outer_color = (7, 13, 26, 255)
-            inner_top, inner_bottom = (32, 52, 84, 255), (14, 25, 45, 255)
-            highlight = (71, 102, 150, 130)
+def star_image(palette: dict[str, tuple[int, int, int, int]]) -> Image.Image:
+    mask = {
+        (x, y)
+        for y, row in enumerate(STAR_ROWS)
+        for x, value in enumerate(row)
+        if value == "#"
+    }
+    image = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+    pixels = image.load()
+    for x, y in outline_of(mask):
+        pixels[x, y] = palette["o"]
+    for x, y in mask:
+        if y <= 5 or (x <= 7 and y <= 9):
+            color = "h" if (y <= 4 and x <= 9) else "l"
+        elif x + y >= 21 or y >= 13:
+            color = "s"
+        elif x + y <= 16:
+            color = "l"
         else:
-            outer_color = (86, 18, 27, 255)
-            inner_top, inner_bottom = (255, 107, 112, 255), (211, 47, 67, 255)
-            highlight = (255, 194, 194, 150)
-        outer = heart_points(n * 0.5, n * 0.45, n / 47.0)
-        draw.polygon(outer, fill=outer_color)
-        inner = heart_points(n * 0.5, n * 0.45, n / 52.0)
-        mask = Image.new("L", (n, n), 0)
-        ImageDraw.Draw(mask).polygon(inner, fill=255)
-        gradient = vertical_gradient((n, n), inner_top, inner_bottom)
-        layer = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-        layer.paste(gradient, (0, 0), mask)
-        image.alpha_composite(layer)
-        gloss = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-        gloss_draw = ImageDraw.Draw(gloss)
-        gloss_draw.ellipse((n * 0.24, n * 0.23, n * 0.44, n * 0.38), fill=highlight)
-        gloss.putalpha(Image.composite(gloss.getchannel("A"), Image.new("L", (n, n), 0), mask))
-        image.alpha_composite(gloss)
-    else:
-        if empty:
-            outer_color = (7, 13, 26, 255)
-            inner_top, inner_bottom = (30, 50, 82, 255), (13, 24, 44, 255)
-            highlight = (74, 108, 156, 120)
-        else:
-            outer_color = (9, 37, 80, 255)
-            inner_top, inner_bottom = (147, 220, 255, 255), (48, 126, 226, 255)
-            highlight = (224, 244, 255, 170)
-        outer = star_points(n * 0.5, n * 0.5, n * 0.49, n * 0.235)
-        draw.polygon(outer, fill=outer_color)
-        inner = star_points(n * 0.5, n * 0.5, n * 0.425, n * 0.2)
-        mask = Image.new("L", (n, n), 0)
-        ImageDraw.Draw(mask).polygon(inner, fill=255)
-        gradient = vertical_gradient((n, n), inner_top, inner_bottom)
-        layer = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-        layer.paste(gradient, (0, 0), mask)
-        image.alpha_composite(layer)
-        gloss = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-        ImageDraw.Draw(gloss).ellipse((n * 0.35, n * 0.26, n * 0.5, n * 0.42), fill=highlight)
-        gloss.putalpha(Image.composite(gloss.getchannel("A"), Image.new("L", (n, n), 0), mask))
-        image.alpha_composite(gloss)
-    return image.resize((size, size), Image.LANCZOS)
+            color = "m"
+        pixels[x, y] = palette[color]
+    return image
 
 
-def make_icons() -> None:
-    s = 2
-    size = 400
-    n = size * s
-    image = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
+def slot_image() -> Image.Image:
+    size = 38
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pixels = image.load()
+    for y in range(size):
+        for x in range(size):
+            edge_x = min(x, size - 1 - x)
+            edge_y = min(y, size - 1 - y)
+            depth = min(edge_x, edge_y)
+            if edge_x + edge_y < 2:
+                continue
+            if depth == 0:
+                color = "o"
+            elif depth == 1:
+                if (y == 1 or x == 1) and x < size - 2 and y < size - 2:
+                    color = "H"
+                elif y == size - 2 or x == size - 2:
+                    color = "D" if (x > y or y == size - 2) else "M"
+                else:
+                    color = "L"
+            elif depth == 2:
+                color = "M" if x + y < size - 1 else "D"
+            elif depth == 3:
+                color = "s"
+            elif depth == 4:
+                color = "a" if (y == 4 or x == 4) else "d"
+            else:
+                if y == 5 or x == 5:
+                    color = "a"
+                elif y == size - 6 or x == size - 6:
+                    color = "c"
+                else:
+                    color = "b"
+            pixels[x, y] = SLOT[color]
+    return image
 
-    # Rounded background with vertical gradient.
-    bg_mask = rounded_mask((n, n), (0, 0, size, size), 72, s)
-    gradient = vertical_gradient((n, n), (38, 75, 132, 255), (9, 20, 42, 255))
-    image.paste(gradient, (0, 0), bg_mask)
 
-    # Side light streaks for depth.
-    streaks = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    streak_draw = ImageDraw.Draw(streaks)
-    streak_draw.polygon([(0, 0), (n * 0.55, 0), (0, n * 0.72)], fill=(150, 200, 255, 18))
-    streak_draw.polygon([(n, n * 0.25), (n, n), (n * 0.35, n)], fill=(120, 170, 255, 12))
-    streaks.putalpha(Image.composite(streaks.getchannel("A"), Image.new("L", (n, n), 0), bg_mask))
-    image.alpha_composite(streaks)
+def selected_frame_image() -> Image.Image:
+    size = 44
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pixels = image.load()
+    for y in range(size):
+        for x in range(size):
+            edge_x = min(x, size - 1 - x)
+            edge_y = min(y, size - 1 - y)
+            depth = min(edge_x, edge_y)
+            if edge_x + edge_y < 3 or depth >= 4:
+                continue
+            if depth == 0:
+                color = "o"
+            elif depth == 1:
+                color = "H" if (x < size / 2 and y <= 2) or (y < size / 2 and x <= 2) else ("L" if x < size / 2 or y < size / 2 else "M")
+            elif depth == 2:
+                color = "L" if (x < size / 2 and y <= 3) or (y < size / 2 and x <= 3) else "M"
+            else:
+                color = "D"
+            pixels[x, y] = SLOT[color]
+    return image
 
-    # Scanline pattern.
-    scan = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    scan_draw = ImageDraw.Draw(scan)
-    for y in range(20, size, 22):
-        scan_draw.line((0, y * s, n, y * s), fill=(255, 255, 255, 11), width=s)
-    scan.putalpha(Image.composite(scan.getchannel("A"), Image.new("L", (n, n), 0), bg_mask))
-    image.alpha_composite(scan)
 
-    # Outer panel border and gold line.
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((6 * s, 6 * s, (size - 6) * s, (size - 6) * s), radius=66 * s, outline=(96, 145, 214, 255), width=3 * s)
-    draw.rounded_rectangle((14 * s, 14 * s, (size - 14) * s, (size - 14) * s), radius=58 * s, outline=(255, 206, 84, 130), width=1 * s)
+def panel_image() -> Image.Image:
+    size = 32
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pixels = image.load()
+    for y in range(size):
+        for x in range(size):
+            edge_x = min(x, size - 1 - x)
+            edge_y = min(y, size - 1 - y)
+            depth = min(edge_x, edge_y)
+            if edge_x + edge_y < 2:
+                continue
+            if depth == 0:
+                color = "o"
+            elif depth == 1:
+                color = "H" if (y == 1 or x == 1) else "L"
+            elif depth == 2:
+                color = "L" if (y == 2 or x == 2) else "M"
+            elif depth == 3:
+                color = "M" if (y == 3 or x == 3) else "D"
+            elif depth == 4:
+                color = "D" if (y == 4 or x == 4) else "s"
+            elif depth == 5:
+                color = "l" if (y == 5 or x == 5) else "d"
+            elif depth == 6:
+                color = "m" if (y == 6 or x == 6) else "k"
+            elif depth == 7:
+                color = "s"
+            else:
+                color = "f" if ((x + y) // 2) % 2 == 0 else "g"
+            pixels[x, y] = PANEL[color]
+    return image
 
-    # Legacy hotbar slots along the middle left.
-    slot = 58
-    gap = 8
-    count = 4
-    start_x = 34
-    slot_y = 168
-    items = ["pickaxe", "sword", "dirt", "torch"]
-    for index in range(count):
-        x = start_x + index * (slot + gap)
-        tile = slot_texture(slot).resize((slot * s, slot * s), Image.LANCZOS)
-        image.alpha_composite(tile, (x * s, slot_y * s))
-        draw = ImageDraw.Draw(image)
-        cx = (x + slot / 2) * s
-        cy = (slot_y + slot / 2) * s
-        if items[index] == "pickaxe":
-            draw.line((cx - 12 * s, cy + 12 * s, cx + 10 * s, cy - 10 * s), fill=(150, 96, 54, 255), width=4 * s)
-            draw.arc((cx - 4 * s, cy - 20 * s, cx + 24 * s, cy + 8 * s), 190, 330, fill=(103, 196, 226, 255), width=4 * s)
-            draw.line((cx - 12 * s, cy + 12 * s, cx - 15 * s, cy + 15 * s), fill=(96, 60, 34, 255), width=4 * s)
-        elif items[index] == "sword":
-            draw.line((cx, cy + 14 * s, cx, cy - 14 * s), fill=(222, 233, 246, 255), width=4 * s)
-            draw.polygon([(cx, cy - 19 * s), (cx - 4 * s, cy - 10 * s), (cx + 4 * s, cy - 10 * s)], fill=(245, 250, 255, 255))
-            draw.line((cx - 9 * s, cy + 5 * s, cx + 9 * s, cy + 5 * s), fill=(215, 176, 92, 255), width=3 * s)
-            draw.line((cx, cy + 5 * s, cx, cy + 16 * s), fill=(116, 72, 40, 255), width=3 * s)
-        elif items[index] == "dirt":
-            draw.rounded_rectangle((cx - 13 * s, cy - 9 * s, cx + 13 * s, cy + 13 * s), radius=2 * s, fill=(129, 88, 56, 255), outline=(68, 44, 28, 255), width=2 * s)
-            draw.rectangle((cx - 12 * s, cy - 9 * s, cx + 12 * s, cy - 4 * s), fill=(91, 173, 76, 255))
-        else:
-            draw.line((cx, cy + 15 * s, cx, cy - 2 * s), fill=(122, 80, 46, 255), width=4 * s)
-            draw.polygon([(cx, cy - 19 * s), (cx - 7 * s, cy - 6 * s), (cx, cy + 1 * s), (cx + 7 * s, cy - 6 * s)], fill=(255, 154, 54, 255))
-            draw.polygon([(cx, cy - 14 * s), (cx - 3 * s, cy - 6 * s), (cx, cy - 2 * s), (cx + 3 * s, cy - 6 * s)], fill=(255, 235, 130, 255))
 
-    # Gold selected frame around the second slot.
-    selected_x = start_x + (slot + gap)
-    selected = slot_texture(64, selected=True).resize((76 * s, 76 * s), Image.LANCZOS)
-    image.alpha_composite(selected, ((selected_x - 9) * s, (slot_y - 9) * s))
+def banner_image() -> Image.Image:
+    size = 16
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pixels = image.load()
+    for y in range(size):
+        for x in range(size):
+            edge_x = min(x, size - 1 - x)
+            edge_y = min(y, size - 1 - y)
+            depth = min(edge_x, edge_y)
+            if edge_x + edge_y < 2:
+                continue
+            if depth == 0:
+                color = "o"
+            elif depth == 1:
+                color = "H" if (y == 1 or x == 1) else "L"
+            elif depth == 2:
+                color = "M" if (y == 2 or x == 2) else "D"
+            else:
+                color = "s"
+            pixels[x, y] = PANEL[color]
+    return image
 
-    # Right side health heart and mana stars.
-    heart = draw_resource_icon(72, "heart").resize((72 * s, 72 * s), Image.LANCZOS)
-    image.alpha_composite(heart, (298 * s, 58 * s))
-    star1 = draw_resource_icon(52, "star").resize((52 * s, 52 * s), Image.LANCZOS)
-    image.alpha_composite(star1, (296 * s, 146 * s))
-    star2 = draw_resource_icon(40, "star", empty=True).resize((40 * s, 40 * s), Image.LANCZOS)
-    image.alpha_composite(star2, (334 * s, 204 * s))
 
-    # Bottom title bar hint.
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((32 * s, 306 * s, 368 * s, 308 * s), fill=(255, 206, 84, 200))
-    for dot in range(5):
-        x = 150 + dot * 22
-        fill = (255, 214, 100, 255) if dot == 1 else (128, 170, 226, 150)
-        draw.rounded_rectangle((x * s, 328 * s, (x + 14) * s, 338 * s), radius=3 * s, fill=fill)
+def trim_image() -> Image.Image:
+    image = Image.new("RGBA", (16, 4), (0, 0, 0, 0))
+    pixels = image.load()
+    for x in range(16):
+        pixels[x, 0] = PANEL["o"]
+        pixels[x, 1] = PANEL["H"]
+        pixels[x, 2] = PANEL["M"]
+        pixels[x, 3] = PANEL["s"]
+    return image
 
-    # Gold corner brackets.
-    inset = 24
-    length = 30
-    width = 4
-    for (cx, cy, dx, dy) in [
-        (inset, inset, 1, 1),
-        (size - inset, inset, -1, 1),
-        (inset, size - inset, 1, -1),
-        (size - inset, size - inset, -1, -1),
-    ]:
-        draw.rectangle((min(cx * s, (cx + dx * length) * s), min(cy * s, (cy + dy * width) * s), max(cx * s, (cx + dx * length) * s), max(cy * s, (cy + dy * width) * s)), fill=(255, 214, 100, 255))
-        draw.rectangle((min(cx * s, (cx + dx * width) * s), min(cy * s, (cy + dy * length) * s), max(cx * s, (cx + dx * width) * s), max(cy * s, (cy + dy * length) * s)), fill=(255, 214, 100, 255))
 
-    logo = image.resize((size, size), Image.LANCZOS)
-    # Clear the transparent corners after resizing.
-    mask = rounded_mask((size, size), (0, 0, size, size), 72)
-    logo.putalpha(Image.composite(logo.getchannel("A"), Image.new("L", (size, size), 0), mask))
-    MEDIA.mkdir(parents=True, exist_ok=True)
-    logo.save(MEDIA / "icon-400.png")
-    logo.resize((80, 80), Image.LANCZOS).save(MOD / "icon.png")
-    logo.resize((30, 30), Image.LANCZOS).save(MOD / "icon_small.png")
+def icon_image() -> Image.Image:
+    background = (41, 57, 91, 255)
+    size = 40
+    image = Image.new("RGBA", (size, size), background)
+    pixels = image.load()
+    x0 = y0 = 5
+    width = height = 30
+    for y in range(y0, y0 + height):
+        for x in range(x0, x0 + width):
+            edge_x = min(x - x0, x0 + width - 1 - x)
+            edge_y = min(y - y0, y0 + height - 1 - y)
+            depth = min(edge_x, edge_y)
+            if depth == 0:
+                color = (11, 16, 32, 255)
+            elif depth == 1:
+                color = (255, 224, 110, 255) if (y == y0 + 1 or x == x0 + 1) else (242, 196, 86, 255)
+            elif depth == 2:
+                color = (208, 156, 70, 255)
+            elif depth == 3:
+                color = (20, 26, 44, 255)
+            elif depth == 4:
+                color = (27, 42, 78, 255)
+            elif depth == 5:
+                color = (70, 99, 164, 255) if (y == y0 + 5 or x == x0 + 5) else (42, 63, 112, 255)
+            else:
+                color = (42, 63, 112, 255) if ((x + y) // 2) % 2 == 0 else (48, 71, 124, 255)
+            pixels[x, y] = color
+    image.alpha_composite(heart_image(HEART_RED), (11, 11))
+    return image
 
 
 def main() -> None:
     COMMON.mkdir(parents=True, exist_ok=True)
-    slot_texture(48).save(COMMON / "LegacySlot.png")
-    slot_texture(48, selected=True).save(COMMON / "LegacySlotSelected.png")
-    draw_resource_icon(18, "heart").save(COMMON / "HeartRed.png")
-    gold = draw_resource_icon(18, "heart")
-    # Recolor the filled heart to Life Fruit gold.
-    pixels = gold.load()
-    for y in range(18):
-        for x in range(18):
-            r, g, b, a = pixels[x, y]
-            if a == 0:
-                continue
-            if r > 150 and g < 160:
-                pixels[x, y] = (min(255, int(r * 1.02)), min(255, int(g * 1.58 + 30)), max(0, int(b * 0.48)), a)
-    gold.save(COMMON / "HeartGold.png")
-    draw_resource_icon(18, "heart", empty=True).save(COMMON / "HeartEmpty.png")
-    draw_resource_icon(18, "star").save(COMMON / "StarBlue.png")
-    draw_resource_icon(18, "star", empty=True).save(COMMON / "StarEmpty.png")
-    make_icons()
-    print("generated interface textures and icons")
+    MEDIA.mkdir(parents=True, exist_ok=True)
+    slot_image().save(COMMON / "LegacySlot.png")
+    selected_frame_image().save(COMMON / "LegacySlotSelected.png")
+    heart_image(HEART_RED).save(COMMON / "HeartRed.png")
+    heart_image(HEART_GOLD).save(COMMON / "HeartGold.png")
+    heart_image(HEART_EMPTY).save(COMMON / "HeartEmpty.png")
+    star_image(STAR_BLUE).save(COMMON / "StarBlue.png")
+    star_image(STAR_EMPTY).save(COMMON / "StarEmpty.png")
+    panel_image().save(COMMON / "LegacyPanel.png")
+    banner_image().save(COMMON / "LegacyBanner.png")
+    trim_image().save(COMMON / "LegacyTrim.png")
+
+    icon = icon_image()
+    icon.resize((80, 80), Image.NEAREST).save(MOD / "icon.png")
+    icon.resize((30, 30), Image.NEAREST).save(MOD / "icon_small.png")
+    icon.resize((400, 400), Image.NEAREST).save(MEDIA / "icon-400.png")
+    print("wrote interface textures and icons")
 
 
 if __name__ == "__main__":

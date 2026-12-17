@@ -49,6 +49,8 @@ public class LegacyConsoleTestSystem : ModSystem
         Check("hotbar labels run from one to zero", LegacyHudLayout.HotbarKeyLabel(0) == "1" && LegacyHudLayout.HotbarKeyLabel(9) == "0");
         Check("centred hotbar sits in the middle", LegacyHudLayout.HotbarStartX(true, 1f, 800f) == 201f);
         Check("hotbar opacity clamps to the configured range", LegacyHudLayout.HotbarOpacity(10) == 0.5f && LegacyHudLayout.HotbarOpacity(100) == 1f);
+        Check("inventory panel fills the screen", LegacyHudLayout.PanelBounds(800f, 600f) == new HudRect(0f, 0f, 800f, 600f));
+        Check("panel border matches the frame sprite", LegacyHudLayout.PanelBorder == 8);
         Check("banner duration converts seconds to ticks", LegacyHudLayout.BannerDurationTicks(3) == 180);
         Check("partial Life Fruit upgrades show gold hearts", LegacyHudLayout.IsGoldHeart(19, 420, 20) && !LegacyHudLayout.IsGoldHeart(18, 420, 20));
         ResourceSetTracker tracker = new();
