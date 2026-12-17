@@ -1,3 +1,5 @@
 Brings back the Xbox 360 Terraria interface: a top left ten slot hotbar with a gold selected frame, two rows of hearts and vertical mana stars at the top right, a selected item banner and a blue and gold inventory panel.
 
+The inventory panel has Inventory and Crafting tabs. The Crafting tab lists what you can craft by category and shows the ingredients, station and requirements of the selected item. Drive it with a controller, the movement keys or the mouse: click a tab or press LT and RT to switch tabs, and press Space to craft. A radial hotbar opens while you hold its key. tModLoader leaves mod keys unbound, so set Next menu tab, Previous menu tab and Radial hotbar under Settings > Controls (X, Z and V are suggested).
+
 Everything is client side and can be toggled, centred, scaled or faded in Settings > Mod Configuration > Legacy Console Interface.

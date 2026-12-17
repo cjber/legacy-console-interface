@@ -58,7 +58,7 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         for (int index = 0; index < heartCount; index++)
         {
             HudRect rect = LegacyHudLayout.HeartRect(index, heartCount, Main.screenWidth, scale);
-            var destination = ToRectangle(rect);
+            var destination = LegacyDraw.ToRectangle(rect);
             spriteBatch.Draw(heartEmpty.Value, destination, Color.White);
 
             float fill = LegacyHudLayout.HeartFill(index, current.Life, current.LifeMax, heartCount);
@@ -105,7 +105,7 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         for (int index = 0; index < starCount; index++)
         {
             HudRect rect = LegacyHudLayout.ManaStarRect(index, starCount, heartCount, Main.screenWidth, config.ShowHealthNumbers, scale);
-            var destination = ToRectangle(rect);
+            var destination = LegacyDraw.ToRectangle(rect);
             spriteBatch.Draw(starEmpty.Value, destination, Color.White);
 
             float fill = LegacyHudLayout.ManaFill(index, current.Mana, current.ManaMax, starCount);
@@ -137,9 +137,6 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         hoveringLife = hover == ResourceHover.Life;
         return true;
     }
-
-    private static Rectangle ToRectangle(HudRect rect) =>
-        new((int)MathF.Round(rect.X), (int)MathF.Round(rect.Y), (int)MathF.Round(rect.Width), (int)MathF.Round(rect.Height));
 
     private static void DrawPartial(SpriteBatch spriteBatch, Texture2D texture, Rectangle destination, float fill, Color tint)
     {

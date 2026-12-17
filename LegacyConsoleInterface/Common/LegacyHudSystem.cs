@@ -3,15 +3,12 @@ using System.Collections.Generic;
 using System.Reflection;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Content;
 using Terraria;
-using Terraria.GameContent;
 using Terraria.GameContent.UI.ResourceSets;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
-using Terraria.UI.Chat;
 
 namespace LegacyConsoleInterface.Common;
 
@@ -26,13 +23,10 @@ public class LegacyHudSystem : ModSystem
     private const string BackdropLayerName = "LegacyConsole: Inventory Backdrop";
     private const string FrameLayerName = "LegacyConsole: Inventory Frame";
     private const string LegacyHotbarLayerName = "LegacyConsole: Hotbar";
+    private const string CraftingLayerName = "LegacyConsole: Crafting";
+    private const string RadialLayerName = "LegacyConsole: Radial Hotbar";
 
     private readonly ResourceSetTracker resourceSetTracker = new();
-    private Asset<Texture2D> slotBack;
-    private Asset<Texture2D> slotSelected;
-    private Asset<Texture2D> panelTexture;
-    private Asset<Texture2D> bannerTexture;
-    private Asset<Texture2D> trimTexture;
     private int bannerTimer;
     private string bannerText = "";
     private int lastSelectedSlot = -1;
@@ -41,11 +35,6 @@ public class LegacyHudSystem : ModSystem
 
     public override void Unload()
     {
-        slotBack = null;
-        slotSelected = null;
-        panelTexture = null;
-        bannerTexture = null;
-        trimTexture = null;
         resourceSetTracker.Reset();
     }
 
@@ -70,13 +59,42 @@ public class LegacyHudSystem : ModSystem
             }
         }
 
+        if (config.RadialHotbar)
+        {
+            int radialIndex = layers.FindIndex(layer => layer.Name == "Vanilla: Radial Hotbars");
+            if (radialIndex < 0)
+                radialIndex = layers.FindIndex(layer => layer.Name == LegacyHotbarLayerName || layer.Name == HotbarLayerName);
+            if (radialIndex >= 0)
+            {
+                layers.Insert(radialIndex + 1, new LegacyGameInterfaceLayer(
+                    RadialLayerName,
+                    ConsoleMenuSystem.DrawRadial,
+                    InterfaceScaleType.UI));
+            }
+        }
+
+        // The console crafting screen takes the place of the vanilla inventory, so the vanilla
+        // inventory and the info and builder toggles beside it are left out while it is shown.
+        if (ConsoleMenuSystem.CraftingShown)
+        {
+            int inventoryIndex = layers.FindIndex(layer => layer.Name == InventoryLayerName);
+            if (inventoryIndex >= 0)
+            {
+                layers[inventoryIndex] = new LegacyGameInterfaceLayer(
+                    CraftingLayerName,
+                    ConsoleMenuSystem.DrawCrafting,
+                    InterfaceScaleType.UI);
+            }
+            layers.RemoveAll(layer => layer.Name == "Vanilla: Info Accessories Bar" || layer.Name == "Vanilla: Builder Accessories Bar");
+        }
+
         if (config.LegacyInventoryPanel)
         {
             int backdropIndex = layers.FindIndex(layer => layer.Name == "Vanilla: NPC / Sign Dialog");
             if (backdropIndex < 0)
                 backdropIndex = layers.FindIndex(layer => layer.Name == "Vanilla: Resource Bars");
             if (backdropIndex < 0)
-                backdropIndex = layers.FindIndex(layer => layer.Name == InventoryLayerName);
+                backdropIndex = layers.FindIndex(layer => layer.Name == InventoryLayerName || layer.Name == CraftingLayerName);
             if (backdropIndex >= 0)
             {
                 layers.Insert(backdropIndex, new LegacyGameInterfaceLayer(
@@ -85,10 +103,10 @@ public class LegacyHudSystem : ModSystem
                     InterfaceScaleType.UI));
             }
 
-            int inventoryIndex = layers.FindIndex(layer => layer.Name == InventoryLayerName);
-            if (inventoryIndex >= 0)
+            int frameIndex = layers.FindIndex(layer => layer.Name == InventoryLayerName || layer.Name == CraftingLayerName);
+            if (frameIndex >= 0)
             {
-                layers.Insert(inventoryIndex + 1, new LegacyGameInterfaceLayer(
+                layers.Insert(frameIndex + 1, new LegacyGameInterfaceLayer(
                     FrameLayerName,
                     DrawInventoryFrame,
                     InterfaceScaleType.UI));
@@ -191,12 +209,6 @@ public class LegacyHudSystem : ModSystem
             return true;
         if (Main.dedServ)
             return true;
-        if (slotBack == null)
-            slotBack = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacySlot");
-        if (slotSelected == null)
-            slotSelected = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacySlotSelected");
-        if (!slotBack.IsLoaded || !slotSelected.IsLoaded)
-            return true;
 
         Player player = Main.LocalPlayer;
         if (player == null || !LegacyHudLayout.ShouldDrawHotbar(
@@ -253,62 +265,11 @@ public class LegacyHudSystem : ModSystem
         return true;
     }
 
-    private void DrawSlot(SpriteBatch spriteBatch, Player player, int index, bool selected, bool hovered, float scale, float originX, float opacity)
+    private static void DrawSlot(SpriteBatch spriteBatch, Player player, int index, bool selected, bool hovered, float scale, float originX, float opacity)
     {
         HudRect rect = LegacyHudLayout.HotbarSlotRect(index, scale, originX, LegacyHudLayout.HotbarOriginY);
-        Rectangle destination = ToRectangle(rect);
-        spriteBatch.Draw(slotBack.Value, destination, Color.White * ((selected || hovered ? 1f : 0.94f) * opacity));
-
-        if (selected)
-        {
-            Rectangle frame = ToRectangle(rect.Inflate(LegacyHudLayout.SelectPadding));
-            spriteBatch.Draw(slotSelected.Value, frame, Color.White * opacity);
-        }
-        else if (hovered)
-        {
-            Rectangle frame = ToRectangle(rect.Inflate(LegacyHudLayout.SelectPadding));
-            spriteBatch.Draw(slotSelected.Value, frame, Color.White * (0.5f * opacity));
-        }
-
-        Item item = player.inventory[index];
-        if (item != null && !item.IsAir)
-        {
-            Vector2 center = new(rect.X + rect.Width * 0.5f, rect.Y + rect.Height * 0.5f);
-            Color environment = Color.White * ((selected || hovered ? 1f : 0.9f) * opacity);
-            ItemSlot.DrawItemIcon(item, 13, spriteBatch, center, 0.88f * scale, 32f, environment);
-
-            if (item.stack > 1)
-            {
-                string stackText = item.stack.ToString();
-                float stackScale = 0.72f * scale;
-                Vector2 stackSize = FontAssets.ItemStack.Value.MeasureString(stackText) * stackScale;
-                Vector2 stackPosition = new(rect.Right - stackSize.X - 2f * scale, rect.Bottom - stackSize.Y - scale);
-                ChatManager.DrawColorCodedStringWithShadow(
-                    spriteBatch,
-                    FontAssets.ItemStack.Value,
-                    stackText,
-                    stackPosition,
-                    Color.White * opacity,
-                    0f,
-                    Vector2.Zero,
-                    new Vector2(stackScale));
-            }
-        }
-
-        if (index < LegacyHudLayout.HotbarSlotCount)
-        {
-            string label = LegacyHudLayout.HotbarKeyLabel(index);
-            float labelScale = 0.56f * scale;
-            ChatManager.DrawColorCodedStringWithShadow(
-                spriteBatch,
-                FontAssets.ItemStack.Value,
-                label,
-                new Vector2(rect.X + 3f * scale, rect.Y + scale),
-                (selected ? new Color(255, 232, 150) : new Color(205, 224, 255)) * opacity,
-                0f,
-                Vector2.Zero,
-                new Vector2(labelScale));
-        }
+        string label = index < LegacyHudLayout.HotbarSlotCount ? LegacyHudLayout.HotbarKeyLabel(index) : null;
+        LegacyDraw.DrawItemSlot(spriteBatch, rect, player.inventory[index], selected, hovered, scale, opacity, label);
     }
 
     private void DrawSelectedBanner(SpriteBatch spriteBatch, LegacyUiConfig config, float scale, float originX)
@@ -342,35 +303,15 @@ public class LegacyHudSystem : ModSystem
         if (alpha <= 0f)
             return;
 
-        if (bannerTexture == null)
-            bannerTexture = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacyBanner");
-        if (!bannerTexture.IsLoaded)
-            return;
-
         const float textScale = 0.86f;
-        Vector2 textSize = FontAssets.MouseText.Value.MeasureString(text) * textScale;
+        Vector2 textSize = LegacyDraw.MeasureText(text, textScale);
         HudRect bounds = LegacyHudLayout.HotbarBounds(LegacyHudLayout.HotbarSlotCount, scale, originX, LegacyHudLayout.HotbarOriginY);
         float boxWidth = textSize.X + 24f;
         float boxHeight = 28f;
         float boxX = Math.Max(6f, bounds.X + (bounds.Width - boxWidth) * 0.5f);
         float boxY = bounds.Bottom + 8f;
 
-        FillRect(spriteBatch, boxX, boxY, boxWidth, boxHeight, new Color(20, 35, 63) * (0.86f * alpha));
-        DrawNineSliceFrame(
-            spriteBatch,
-            bannerTexture.Value,
-            new HudRect(boxX, boxY, boxWidth, boxHeight),
-            LegacyHudLayout.BannerBorder,
-            Color.White * alpha);
-        ChatManager.DrawColorCodedStringWithShadow(
-            spriteBatch,
-            FontAssets.MouseText.Value,
-            text,
-            new Vector2(boxX + 12f, boxY + (boxHeight - textSize.Y) * 0.5f - 1f),
-            new Color(255, 244, 214) * alpha,
-            0f,
-            Vector2.Zero,
-            new Vector2(textScale));
+        LegacyDraw.DrawBanner(spriteBatch, new HudRect(boxX, boxY, boxWidth, boxHeight), text, textScale, LegacyDraw.Cream, alpha);
     }
 
     private bool DrawInventoryBackdrop()
@@ -388,28 +329,26 @@ public class LegacyHudSystem : ModSystem
         if (panel.Width <= 0f || panel.Height <= 0f)
             return true;
 
-        if (panelTexture == null)
-            panelTexture = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacyPanel");
-        if (trimTexture == null)
-            trimTexture = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacyTrim");
-        if (!panelTexture.IsLoaded || !trimTexture.IsLoaded)
+        Texture2D panelTexture = LegacyDraw.Texture("LegacyPanel");
+        Texture2D trimTexture = LegacyDraw.Texture("LegacyTrim");
+        if (panelTexture == null || trimTexture == null)
             return true;
 
         float border = LegacyHudLayout.PanelBorder;
-        float footerHeight = 26f;
+        float footerHeight = ConsoleMenuLayout.FooterHeight;
         float footerTop = panel.Bottom - border - footerHeight;
 
-        FillRect(spriteBatch, 0f, 0f, Main.screenWidth, Main.screenHeight, new Color(4, 8, 18) * 0.55f);
-        FillRect(spriteBatch, panel.X, panel.Y, panel.Width, panel.Height, new Color(20, 35, 63) * 0.95f);
-        FillRect(
+        LegacyDraw.FillRect(spriteBatch, 0f, 0f, Main.screenWidth, Main.screenHeight, new Color(4, 8, 18) * 0.55f);
+        LegacyDraw.FillRect(spriteBatch, panel, LegacyDraw.PanelFill * 0.95f);
+        LegacyDraw.FillRect(
             spriteBatch,
             panel.X + border,
             footerTop + 4f,
             panel.Width - border * 2f,
             footerHeight - 4f,
-            new Color(13, 23, 43) * 0.95f);
-        DrawTiledStrip(spriteBatch, trimTexture.Value, panel.X + border, footerTop, panel.Width - border * 2f, Color.White);
-        DrawNineSliceFrame(spriteBatch, panelTexture.Value, panel, LegacyHudLayout.PanelBorder, Color.White);
+            LegacyDraw.FooterFill * 0.95f);
+        LegacyDraw.DrawTiledStrip(spriteBatch, trimTexture, panel.X + border, footerTop, panel.Width - border * 2f, Color.White);
+        LegacyDraw.DrawNineSliceFrame(spriteBatch, panelTexture, panel, LegacyHudLayout.PanelBorder, Color.White);
         return true;
     }
 
@@ -430,128 +369,23 @@ public class LegacyHudSystem : ModSystem
 
         string title = Language.GetTextValue("Mods.LegacyConsoleInterface.UI.InventoryTitle");
         const float titleScale = 0.82f;
-        Vector2 titleSize = FontAssets.MouseText.Value.MeasureString(title) * titleScale;
-        Vector2 titlePosition = new(
-            panel.X + (panel.Width - titleSize.X) * 0.5f,
-            panel.Y + 10f);
-        ChatManager.DrawColorCodedStringWithShadow(
-            spriteBatch,
-            FontAssets.MouseText.Value,
-            title,
-            titlePosition,
-            new Color(255, 218, 112),
-            0f,
-            Vector2.Zero,
-            new Vector2(titleScale));
+        Vector2 titleSize = LegacyDraw.MeasureText(title, titleScale);
+        LegacyDraw.DrawText(spriteBatch, title, panel.X + (panel.Width - titleSize.X) * 0.5f, panel.Y + 10f, LegacyDraw.Gold, titleScale);
 
-        float border = LegacyHudLayout.PanelBorder;
-        float footerHeight = 26f;
-        float footerTop = panel.Bottom - border - footerHeight;
-        string footer = Language.GetTextValue("Mods.LegacyConsoleInterface.UI.InventoryFooter");
+        ConsoleMenuSystem.DrawTabs(spriteBatch, panel);
+
+        float footerHeight = ConsoleMenuLayout.FooterHeight;
+        float footerTop = panel.Bottom - LegacyHudLayout.PanelBorder - footerHeight;
+        string footer = ConsoleMenuSystem.FooterText();
         const float footerScale = 0.68f;
-        Vector2 footerSize = FontAssets.MouseText.Value.MeasureString(footer) * footerScale;
-        Vector2 footerPosition = new(
-            panel.X + (panel.Width - footerSize.X) * 0.5f,
-            footerTop + 4f + (footerHeight - 4f - footerSize.Y) * 0.5f - 1f);
-        ChatManager.DrawColorCodedStringWithShadow(
+        Vector2 footerSize = LegacyDraw.MeasureText(footer, footerScale);
+        LegacyDraw.DrawText(
             spriteBatch,
-            FontAssets.MouseText.Value,
             footer,
-            footerPosition,
-            new Color(184, 212, 246),
-            0f,
-            Vector2.Zero,
-            new Vector2(footerScale));
+            panel.X + (panel.Width - footerSize.X) * 0.5f,
+            footerTop + 4f + (footerHeight - 4f - footerSize.Y) * 0.5f - 1f,
+            LegacyDraw.PaleBlue,
+            footerScale);
         return true;
-    }
-
-    private static Rectangle ToRectangle(HudRect rect) =>
-        new((int)MathF.Round(rect.X), (int)MathF.Round(rect.Y), (int)MathF.Round(rect.Width), (int)MathF.Round(rect.Height));
-
-    private static void FillRect(SpriteBatch spriteBatch, float x, float y, float width, float height, Color color)
-    {
-        int pixelWidth = (int)MathF.Round(width);
-        int pixelHeight = (int)MathF.Round(height);
-        if (pixelWidth <= 0 || pixelHeight <= 0)
-            return;
-        spriteBatch.Draw(
-            TextureAssets.MagicPixel.Value,
-            new Rectangle((int)MathF.Round(x), (int)MathF.Round(y), pixelWidth, pixelHeight),
-            color);
-    }
-
-    private static void DrawNineSliceFrame(SpriteBatch spriteBatch, Texture2D texture, HudRect bounds, int border, Color color)
-    {
-        int x = (int)MathF.Round(bounds.X);
-        int y = (int)MathF.Round(bounds.Y);
-        int width = Math.Max(1, (int)MathF.Round(bounds.Width));
-        int height = Math.Max(1, (int)MathF.Round(bounds.Height));
-        int textureWidth = texture.Width;
-        int textureHeight = texture.Height;
-        if (width < border * 2 + 1 || height < border * 2 + 1 || textureWidth <= border * 2 || textureHeight <= border * 2)
-        {
-            spriteBatch.Draw(texture, new Rectangle(x, y, width, height), color);
-            return;
-        }
-
-        spriteBatch.Draw(texture, new Rectangle(x, y, border, border), new Rectangle(0, 0, border, border), color);
-        spriteBatch.Draw(texture, new Rectangle(x + width - border, y, border, border), new Rectangle(textureWidth - border, 0, border, border), color);
-        spriteBatch.Draw(texture, new Rectangle(x, y + height - border, border, border), new Rectangle(0, textureHeight - border, border, border), color);
-        spriteBatch.Draw(
-            texture,
-            new Rectangle(x + width - border, y + height - border, border, border),
-            new Rectangle(textureWidth - border, textureHeight - border, border, border),
-            color);
-
-        int horizontalSpan = width - border * 2;
-        int segmentWidth = textureWidth - border * 2;
-        for (int offset = 0; offset < horizontalSpan; offset += segmentWidth)
-        {
-            int part = Math.Min(segmentWidth, horizontalSpan - offset);
-            spriteBatch.Draw(
-                texture,
-                new Rectangle(x + border + offset, y, part, border),
-                new Rectangle(border, 0, part, border),
-                color);
-            spriteBatch.Draw(
-                texture,
-                new Rectangle(x + border + offset, y + height - border, part, border),
-                new Rectangle(border, textureHeight - border, part, border),
-                color);
-        }
-
-        int verticalSpan = height - border * 2;
-        int segmentHeight = textureHeight - border * 2;
-        for (int offset = 0; offset < verticalSpan; offset += segmentHeight)
-        {
-            int part = Math.Min(segmentHeight, verticalSpan - offset);
-            spriteBatch.Draw(
-                texture,
-                new Rectangle(x, y + border + offset, border, part),
-                new Rectangle(0, border, border, part),
-                color);
-            spriteBatch.Draw(
-                texture,
-                new Rectangle(x + width - border, y + border + offset, border, part),
-                new Rectangle(textureWidth - border, border, border, part),
-                color);
-        }
-    }
-
-    private static void DrawTiledStrip(SpriteBatch spriteBatch, Texture2D texture, float x, float y, float width, Color color)
-    {
-        int startX = (int)MathF.Round(x);
-        int startY = (int)MathF.Round(y);
-        int remaining = Math.Max(0, (int)MathF.Round(width));
-        int segmentWidth = texture.Width;
-        for (int offset = 0; offset < remaining; offset += segmentWidth)
-        {
-            int part = Math.Min(segmentWidth, remaining - offset);
-            spriteBatch.Draw(
-                texture,
-                new Rectangle(startX + offset, startY, part, texture.Height),
-                new Rectangle(0, 0, part, texture.Height),
-                color);
-        }
     }
 }

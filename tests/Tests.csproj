@@ -10,5 +10,6 @@
     <Compile Include="Program.cs" Link="Program.cs" />
     <Compile Include="../LegacyConsoleInterface/Common/LegacyHudLayout.cs" Link="LegacyHudLayout.cs" />
     <Compile Include="../LegacyConsoleInterface/Common/ResourceSetTracker.cs" Link="ResourceSetTracker.cs" />
+    <Compile Include="../LegacyConsoleInterface/Common/ConsoleMenuLayout.cs" Link="ConsoleMenuLayout.cs" />
   </ItemGroup>
 </Project>
