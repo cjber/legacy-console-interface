@@ -40,9 +40,8 @@ public class CaptureSystem : ModSystem
         ("inventory.png", InventoryShot, InterfaceScale),
         ("crafting.png", CraftingShot, InterfaceScale),
         ("radial.png", RadialShot, InterfaceScale),
-        ("lead-radial.png", RadialShot, 3f),
-        ("lead-crafting.png", CraftingShot, 2f),
-        ("lead-inventory.png", InventoryShot, 2f),
+        ("lead-radial.png", RadialShot, InterfaceScale),
+        ("lead-crafting.png", CraftingShot, InterfaceScale),
     };
 
     private (string File, int Kind, float Scale)[] plan = AllShots[..4];
@@ -171,7 +170,9 @@ public class CaptureSystem : ModSystem
             if (phase == 0 && timer == 10)
                 PlayerInput.Triggers.JustPressed.KeyStatus[NextTabTrigger] = true;
             // Step along the grid so the detail panel shows a recipe with several ingredients.
-            if (phase == 0 && (timer == 20 || timer == 24 || timer == 28))
+            if (phase == 0 && (timer == 20 || timer == 24 || timer == 28 || timer == 32))
+                PlayerInput.Triggers.JustPressed.KeyStatus["Down"] = true;
+            if (phase == 0 && (timer == 36 || timer == 40 || timer == 44))
                 PlayerInput.Triggers.JustPressed.KeyStatus["Right"] = true;
         }
         else
