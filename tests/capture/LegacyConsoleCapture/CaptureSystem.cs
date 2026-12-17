@@ -27,9 +27,10 @@ public class CaptureSystem : ModSystem
 {
     private const string Prefix = "LEGACY_CONSOLE_CAPTURE";
     private const string CapturePlayerName = "Capture";
-    private const int ConfigShot = 2;
-    private const int CraftingShot = 3;
-    private const int RadialShot = 4;
+    // Last: the open config UI pauses world updates, so no shot can follow it.
+    private const int CraftingShot = 2;
+    private const int RadialShot = 3;
+    private const int ConfigShot = 4;
     private const string NextTabTrigger = "LegacyConsoleInterface/NextMenuTab";
     private const string RadialTrigger = "LegacyConsoleInterface/RadialHotbar";
 
@@ -37,9 +38,9 @@ public class CaptureSystem : ModSystem
     {
         "hud.png",
         "inventory.png",
-        "config.png",
         "crafting.png",
         "radial.png",
+        "config.png",
     };
 
     private bool active;
