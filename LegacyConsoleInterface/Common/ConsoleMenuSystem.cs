@@ -50,6 +50,7 @@ public class ConsoleMenuSystem : ModSystem
     private static int firstRow;
     private static int hoveredCell = -1;
     private static int craftHeldTicks = -1;
+    private static int heldRecipe = -1;
     private static bool inventoryWasOpen;
     private static string hintKey = "";
     private static int radialHover = -1;
@@ -103,6 +104,7 @@ public class ConsoleMenuSystem : ModSystem
                 Tab = MenuTab.Inventory;
             inventoryWasOpen = false;
             craftHeldTicks = -1;
+            hoveredCell = -1;
             hintKey = "";
             return;
         }
@@ -123,7 +125,10 @@ public class ConsoleMenuSystem : ModSystem
             SwitchTab(ConsoleMenuLayout.CycleTab(Tab, direction));
 
         if (!CraftingShown)
+        {
+            hoveredCell = -1;
             return;
+        }
 
         RebuildRecipes();
         Navigator.Clamp(Recipes.Count);
@@ -147,9 +152,15 @@ public class ConsoleMenuSystem : ModSystem
 
         if ((buttonHeld || mouseHeld) && !Navigator.OnCategories && Recipes.Count > 0)
         {
+            int focused = Recipes[Navigator.Focus];
             craftHeldTicks++;
-            if (ConsoleMenuLayout.ShouldCraftWhileHeld(craftHeldTicks))
-                TryCraft(player, Main.recipe[Recipes[Navigator.Focus]], config);
+            if (craftHeldTicks == 0)
+                heldRecipe = focused;
+            // As in vanilla, a hold repeats only the recipe it started on, and only for stackable results.
+            Recipe recipe = Main.recipe[focused];
+            bool allowed = focused == heldRecipe && (craftHeldTicks == 0 || recipe.createItem.maxStack > 1);
+            if (allowed && ConsoleMenuLayout.ShouldCraftWhileHeld(craftHeldTicks))
+                TryCraft(player, recipe, config);
         }
         else
         {
@@ -163,6 +174,7 @@ public class ConsoleMenuSystem : ModSystem
             return;
         Tab = tab;
         craftHeldTicks = -1;
+        hoveredCell = -1;
         hintKey = "";
         SoundEngine.PlaySound(SoundID.MenuTick);
         if (tab == MenuTab.Crafting)

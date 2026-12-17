@@ -82,7 +82,7 @@ public class LegacyConsoleTestSystem : ModSystem
 
         Check("menu tab keys are registered", ConsoleMenuSystem.PreviousTabKey != null && ConsoleMenuSystem.NextTabKey != null);
         Check("radial hotbar key is registered", ConsoleMenuSystem.RadialHotbarKey != null);
-        Check("crafting categories have names", ConsoleMenuLayout.Categories.Length == 8);
+        Check("eight crafting categories", ConsoleMenuLayout.Categories.Length == 8);
 
         var keys = new System.Collections.Generic.List<string>
         {
