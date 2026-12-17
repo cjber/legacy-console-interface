@@ -232,7 +232,7 @@ run_client() {
     if grep -q 'LEGACY_CONSOLE_CAPTURE FAIL' "$log" 2>/dev/null; then
       break
     fi
-    if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device\|An error occurred while loading' "$log" 2>/dev/null; then
+    if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device\|offscreen\|An error occurred while loading' "$log" 2>/dev/null; then
       break
     fi
     if ! kill -0 "$client_pid" 2>/dev/null; then
@@ -292,6 +292,13 @@ for name in names:
     pixels = len(raw) // 3
     dark = sum(1 for i in range(0, len(raw), 3) if (raw[i] + raw[i + 1] + raw[i + 2]) / 3.0 < 20) / pixels
     print(f"{name}: {w}x{h} mean={mean:.1f} std={std:.1f} dark={dark:.2f}")
+    quads = [im.crop((x0, y0, x0 + w // 2, y0 + h // 2)) for x0 in (0, w // 2) for y0 in (0, h // 2)]
+    for quad in quads:
+        q = list(quad.resize((80, 45)).getdata())
+        if sum(1 for r, g, b in q if r + g + b < 8) / len(q) > 0.6:
+            print(f"  rejected: a quadrant is mostly black", file=sys.stderr)
+            failed = True
+            break
     if w < 1600 or h < 900:
         print("  rejected: too small", file=sys.stderr)
         failed = True

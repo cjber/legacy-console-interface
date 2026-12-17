@@ -625,8 +625,8 @@ public class CaptureSystem : ModSystem
 
         WorldGen.PlaceObject(left + 4, groundY - 2, TileID.Tables, true, 0);
         WorldGen.PlaceObject(left + 3, groundY - 2, TileID.Chairs, true, 0);
-        WorldGen.PlaceTile(left + 7, groundY - 5, TileID.Torches, true);
-        WorldGen.PlaceTile(right - 3, groundY - 5, TileID.Torches, true);
+        WorldGen.PlaceTile(left + 3, groundY - 5, TileID.Torches, true);
+        WorldGen.PlaceTile(right - 2, groundY - 5, TileID.Torches, true);
         WorldGen.PlaceObject(left + 8, groundY - 2, TileID.WorkBenches, true, 0);
         FrameArea(left - 3, top - 3, right + 3, groundY + 2);
     }
