@@ -11,6 +11,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 ### Changed
 
 - The mod icon is now the heart sprite alone on a plain background.
+- The panel footer is taller so the vanilla Settings button sits inside it instead of across its top line.
 
 ## [1.2.0] - 2026-12-17
 

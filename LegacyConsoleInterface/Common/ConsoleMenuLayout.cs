@@ -55,7 +55,7 @@ public static class ConsoleMenuLayout
     public const float CellGap = 4f;
     public const float CellPitch = CellSize + CellGap;
     public const float ContentInset = 24f;
-    public const float FooterHeight = 26f;
+    public const float FooterHeight = 40f;
     public const float CategoryLabelHeight = 24f;
     public const float DetailWidth = 340f;
     public const float DetailGap = 18f;

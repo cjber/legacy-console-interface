@@ -200,7 +200,7 @@ sleep 2
 run_client() {
   local log=$save/client-world.log
   export CAPTURE_SAVE="$save" CAPTURE_TML="$run_tml" CAPTURE_WORLD="$world"
-  setsid xvfb-run -a -n $((300 + RANDOM % 600)) -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
+  setsid xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
     export HOME="$CAPTURE_SAVE/home"
     export XDG_DATA_HOME="$CAPTURE_SAVE/home/.local/share"
     export XDG_CONFIG_HOME="$CAPTURE_SAVE/home/.config"
