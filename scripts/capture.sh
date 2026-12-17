@@ -262,6 +262,14 @@ run_client() {
 
 run_client
 
+# Trying lead candidates: LEGACY_CONSOLE_CAPTURE_ONLY=name,name keeps the raw frames in LEAD_DIR and leaves docs/screenshots alone.
+if [[ -n ${LEGACY_CONSOLE_CAPTURE_ONLY:-} ]]; then
+  mkdir -p "${LEAD_DIR:?set LEAD_DIR for candidate shots}"
+  cp "$out"/*.png "$LEAD_DIR"/
+  echo "candidates copied to $LEAD_DIR"
+  exit 0
+fi
+
 python3 - "$out" <<'PY'
 import shutil
 import sys

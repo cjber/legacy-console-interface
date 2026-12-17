@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -24,18 +25,29 @@ public class CaptureSystem : ModSystem
 {
     private const string Prefix = "LEGACY_CONSOLE_CAPTURE";
     private const string CapturePlayerName = "Capture";
+    private const int HudShot = 0;
+    private const int InventoryShot = 1;
     private const int CraftingShot = 2;
     private const int RadialShot = 3;
     private const string NextTabTrigger = "LegacyConsoleInterface/NextMenuTab";
     private const string RadialTrigger = "LegacyConsoleInterface/RadialHotbar";
 
-    private static readonly string[] ShotFiles =
+    // File name, shot kind and interface scale. The gallery runs the first four; LEGACY_CONSOLE_CAPTURE_ONLY
+    // (comma separated names without .png) picks any of these instead, for trying lead candidates.
+    private static readonly (string File, int Kind, float Scale)[] AllShots =
     {
-        "hud.png",
-        "inventory.png",
-        "crafting.png",
-        "radial.png",
+        ("hud.png", HudShot, InterfaceScale),
+        ("inventory.png", InventoryShot, InterfaceScale),
+        ("crafting.png", CraftingShot, InterfaceScale),
+        ("radial.png", RadialShot, InterfaceScale),
+        ("lead-radial.png", RadialShot, 3f),
+        ("lead-crafting.png", CraftingShot, 2f),
+        ("lead-inventory.png", InventoryShot, 2f),
     };
+
+    private (string File, int Kind, float Scale)[] plan = AllShots[..4];
+
+    private int Kind => plan[shotIndex].Kind;
 
     private bool active;
     private string captureDir = "";
@@ -62,6 +74,13 @@ public class CaptureSystem : ModSystem
         active = Environment.GetEnvironmentVariable("LEGACY_CONSOLE_CAPTURE") == "1" && !Main.dedServ;
         if (!active)
             return;
+
+        string only = Environment.GetEnvironmentVariable("LEGACY_CONSOLE_CAPTURE_ONLY") ?? "";
+        if (only.Length > 0)
+        {
+            string[] names = only.Split(',');
+            plan = Array.FindAll(AllShots, shot => Array.IndexOf(names, shot.File.Replace(".png", "")) >= 0);
+        }
 
         captureDir = Environment.GetEnvironmentVariable("LEGACY_CONSOLE_CAPTURE_DIR") ?? "";
         if (string.IsNullOrEmpty(captureDir))
@@ -116,7 +135,7 @@ public class CaptureSystem : ModSystem
 
         if (shotIndex < 0)
         {
-            if (savedCount >= ShotFiles.Length)
+            if (savedCount >= plan.Length)
             {
                 done = true;
                 Mod.Logger.Info($"{Prefix} DONE");
@@ -128,13 +147,14 @@ public class CaptureSystem : ModSystem
             return;
         }
 
+        SetUiScale(plan[shotIndex].Scale);
         ApplyAmbientState();
         ClearClutter();
         KeepPlayerStill();
         timer++;
-        if (shotIndex == 0)
+        if (Kind == HudShot)
             UpdateHudShot();
-        else if (shotIndex == RadialShot)
+        else if (Kind == RadialShot)
             UpdateRadialShot();
         else
             UpdateInventoryShot();
@@ -146,7 +166,7 @@ public class CaptureSystem : ModSystem
         if (!active || done || Main.dedServ || Main.gameMenu || shotIndex < 0)
             return;
 
-        if (shotIndex == CraftingShot)
+        if (Kind == CraftingShot)
         {
             if (phase == 0 && timer == 10)
                 PlayerInput.Triggers.JustPressed.KeyStatus[NextTabTrigger] = true;
@@ -156,7 +176,7 @@ public class CaptureSystem : ModSystem
         }
         else
         {
-            if (shotIndex == RadialShot && timer >= 10)
+            if (Kind == RadialShot && timer >= 10)
                 PlayerInput.Triggers.Current.KeyStatus[RadialTrigger] = true;
             // Park the pointer in the corner so no cursor or hover tooltip covers the scene.
             PlayerInput.MouseX = Main.screenWidth - 2;
@@ -195,7 +215,7 @@ public class CaptureSystem : ModSystem
         timer = 0;
         waitingForSave = false;
         // On a fresh profile the game picks its own interface scale and ignores the one in config.json.
-        Main.UIScale = InterfaceScale;
+        SetUiScale(plan[index].Scale);
         Main.HoverItem = new Item();
         Main.hoverItemName = "";
         Main.mouseText = false;
@@ -211,13 +231,22 @@ public class CaptureSystem : ModSystem
         SetPlayerGear(player);
         if (baseX == 0)
             StageWorld(player);
-        if (index == CraftingShot && !stationsPlaced)
+        if (plan[index].Kind == CraftingShot && !stationsPlaced)
             PlaceStations();
 
         ApplyAmbientState();
         MovePlayerForShot(player);
         Lighting.Clear();
-        Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
+        Mod.Logger.Info($"{Prefix} STAGED {plan[index].File}");
+    }
+
+    /// <summary>Sets the interface scale past the cap that Main.UIScale derives from the window size.</summary>
+    private static void SetUiScale(float scale)
+    {
+        Main.UIScale = scale;
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
+        typeof(Main).GetField("_uiScaleUsed", flags).SetValue(null, scale);
+        typeof(Main).GetField("_uiScaleMatrix", flags).SetValue(null, Matrix.CreateScale(scale, scale, 1f));
     }
 
     private void SetPlayerGear(Player player)
@@ -324,7 +353,7 @@ public class CaptureSystem : ModSystem
 
     private void MovePlayerForShot(Player player)
     {
-        int tileX = shotIndex == CraftingShot ? baseX + 18 : baseX + 1;
+        int tileX = Kind == CraftingShot ? baseX + 18 : baseX + 1;
         player.position = new Vector2(tileX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         player.velocity = Vector2.Zero;
         player.fallStart = (int)(player.position.Y / 16f);
@@ -332,7 +361,7 @@ public class CaptureSystem : ModSystem
         player.direction = 1;
         player.itemAnimation = 0;
         player.itemTime = 0;
-        player.selectedItem = shotIndex == 0 ? 1 : 0;
+        player.selectedItem = Kind == HudShot ? 1 : 0;
         cameraFocus = new Vector2((baseX + 1.5f) * 16f, groundY * 16f - (GroundLine - 0.5f) * Main.screenHeight / WorldZoom);
     }
 
@@ -354,7 +383,7 @@ public class CaptureSystem : ModSystem
         if (phase == 1 && timer >= 45)
         {
             phase = 2;
-            RequestSave(ShotFiles[shotIndex]);
+            RequestSave(plan[shotIndex].File);
         }
     }
 
@@ -364,7 +393,7 @@ public class CaptureSystem : ModSystem
         if (phase == 0 && timer >= 50)
         {
             phase = 1;
-            RequestSave(ShotFiles[shotIndex]);
+            RequestSave(plan[shotIndex].File);
         }
     }
 
@@ -375,7 +404,7 @@ public class CaptureSystem : ModSystem
         if (phase == 0 && timer >= 45)
         {
             phase = 1;
-            RequestSave(ShotFiles[shotIndex]);
+            RequestSave(plan[shotIndex].File);
         }
     }
 
@@ -469,7 +498,7 @@ public class CaptureSystem : ModSystem
         shotIndex = -1;
         phase = 0;
         timer = 0;
-        if (savedCount >= ShotFiles.Length)
+        if (savedCount >= plan.Length)
         {
             done = true;
             Mod.Logger.Info($"{Prefix} DONE");
