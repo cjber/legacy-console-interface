@@ -85,7 +85,6 @@ export SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null
 steam_display=
 steam_xvfb_pid=
 started_steam=0
-steam_pids_before=$scratch/steam-pids-before.txt
 gen_pid=
 client_pid=
 cleanup() {
@@ -107,18 +106,15 @@ cleanup() {
   if (( started_steam )); then
     DISPLAY=":$steam_display" steam -shutdown >/dev/null 2>&1 || true
     sleep 4
-    mapfile -t ours < <(ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }')
-    for pid in "${ours[@]}"; do
-      if ! grep -qx "$pid" "$steam_pids_before" 2>/dev/null; then
-        kill "$pid" 2>/dev/null || true
-      fi
-    done
-    sleep 2
-    for pid in "${ours[@]}"; do
-      if ! grep -qx "$pid" "$steam_pids_before" 2>/dev/null; then
-        kill -9 "$pid" 2>/dev/null || true
-      fi
-    done
+    # Only the Steam on this script's own display: one opened elsewhere meanwhile stays up.
+    mapfile -t ours < <(for pid in $(ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }'); do
+      tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null | grep -qx "DISPLAY=:$steam_display" && echo "$pid"
+    done)
+    if (( ${#ours[@]} )); then
+      kill "${ours[@]}" 2>/dev/null
+      sleep 2
+      kill -9 "${ours[@]}" 2>/dev/null
+    fi
     if [[ -n ${steam_xvfb_pid:-} ]] && kill -0 "$steam_xvfb_pid" 2>/dev/null; then
       kill "$steam_xvfb_pid" 2>/dev/null || true
       wait "$steam_xvfb_pid" 2>/dev/null || true
@@ -131,7 +127,6 @@ trap 'exit 143' TERM
 
 # tModLoader's client needs a running Steam client. Start a temporary headless one on its own
 # Xvfb display when none is running, and stop only the processes started here.
-ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }' > "$steam_pids_before"
 if ! ps -eo comm= | grep -qx steamwebhelper; then
   started_steam=1
   for n in $(seq 120 199); do
@@ -232,7 +227,7 @@ run_client() {
     if grep -q 'LEGACY_CONSOLE_CAPTURE FAIL' "$log" 2>/dev/null; then
       break
     fi
-    if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device\|offscreen\|An error occurred while loading' "$log" 2>/dev/null; then
+    if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device\|Video Diver: offscreen\|An error occurred while loading' "$log" 2>/dev/null; then
       break
     fi
     if ! kill -0 "$client_pid" 2>/dev/null; then
