@@ -1,6 +1,6 @@
 # Legacy Console Interface
 
-Gives Terraria 1.4.4 the Xbox 360 console interface through tModLoader. Your ten hotbar slots move to the top left with a gold frame on the selected slot, life becomes two rows of hearts and mana becomes a column of blue stars at the top right, the selected item name appears briefly below the hotbar, and the inventory sits in a blue and gold console panel.
+Gives Terraria 1.4.4 the Xbox 360 console interface through tModLoader. Your ten hotbar slots move to the top left with a gold frame on the selected slot, life becomes two rows of hearts and mana becomes a column of blue stars at the top right, the selected item name appears briefly below the hotbar, and the inventory sits in a blue and gold console panel with Inventory and Crafting tabs. The Crafting tab is a console style crafting screen you can drive with a controller, the movement keys or the mouse, and holding V opens a radial hotbar.
 
 ![The console hotbar, selected item banner, hearts and mana stars in a forest camp](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/hud.png)
 
@@ -24,7 +24,17 @@ The console panel behind the vanilla inventory, with the equipment, crafting and
 
 ## Inventory panel
 
-Opening the inventory shows a dark navy panel with a gold and blue pixel border, the title at the top and an `Esc  Back` hint in the footer. The vanilla inventory slots, equipment, crafting, chests, shops and Settings button are drawn on top and keep working as normal.
+Opening the inventory shows a dark navy panel with a gold and blue pixel border, the title and two tabs at the top, and a footer listing the keys for the current tab. The footer reads your own key bindings and shows controller buttons when you use a gamepad. On the Inventory tab the vanilla inventory slots, equipment, chests, shops and Settings button are drawn on top and keep working as normal.
+
+## Crafting tab
+
+Press X or RT, or click the tab, to switch to Crafting. A row of category icons sits at the top (All, Tools, Weapons, Armour, Accessories, Potions and food, Building and furniture, Materials), with a grid below of everything you can craft right now in that category. Move with the movement keys, the D-pad or the left stick; moving up from the top row selects the categories.
+
+The panel on the right shows the selected item, each ingredient with how many you have against how many it needs, the crafting station and any other requirement, with anything missing in red. Press Space, A or click to craft once, or hold it to keep crafting. Crafted items go straight into your inventory unless you turn that off. Crafting uses the vanilla rules and recipes, including recipes from other mods.
+
+## Radial hotbar
+
+Hold V to open a ring of your ten hotbar slots around the middle of the screen. Point at a slot with the mouse or the left stick and let go to select it. The key can be changed, or bound to a controller button, under Settings > Controls > Mod controls.
 
 ![The Legacy Console Interface settings page in tModLoader](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/config.png)
 
@@ -32,8 +42,8 @@ All settings in one page under Settings > Mod Configuration > Legacy Console Int
 
 ## Settings and compatibility
 
-Every part can be switched off separately under **Settings > Mod Configuration > Legacy Console Interface**: the legacy hotbar, the selected item banner, the health and mana display and the inventory panel. Changes apply straight away.
+Every part can be switched off separately under **Settings > Mod Configuration > Legacy Console Interface**: the legacy hotbar, the selected item banner, the radial hotbar, the health and mana display, the inventory panel and the crafting tab. You can also choose whether crafted items land on the cursor and whether the inventory reopens on the last tab. Changes apply straight away.
 
-Requires tModLoader for Terraria 1.4.4. Client-side only: the mod changes drawing, not gameplay, items, recipes or world data, and works in single player and on multiplayer clients without the server or other players installing it. It recreates the legacy console HUD and inventory look, not the old-gen world generation, bosses or Xbox controller menus.
+Requires tModLoader for Terraria 1.4.4. Client-side only: the mod changes the interface, not items, recipes or world data, and works in single player and on multiplayer clients without the server or other players installing it. It recreates the legacy console interface, not the old-gen world generation or bosses.
 
 Source, issues and changelog: https://github.com/cjber/legacy-console-interface

@@ -10,6 +10,7 @@ public class LegacyUiConfig : ModConfig
     [DefaultValue(true)]
     public bool Enabled { get; set; } = true;
 
+    [Header("Hotbar")]
     [DefaultValue(true)]
     public bool LegacyHotbar { get; set; } = true;
 
@@ -41,6 +42,10 @@ public class LegacyUiConfig : ModConfig
     public int BannerSeconds { get; set; } = 3;
 
     [DefaultValue(true)]
+    public bool RadialHotbar { get; set; } = true;
+
+    [Header("HealthMana")]
+    [DefaultValue(true)]
     public bool LegacyHealthMana { get; set; } = true;
 
     [Range(75, 125)]
@@ -52,6 +57,16 @@ public class LegacyUiConfig : ModConfig
     [DefaultValue(false)]
     public bool ShowHealthNumbers { get; set; } = false;
 
+    [Header("Menus")]
     [DefaultValue(true)]
     public bool LegacyInventoryPanel { get; set; } = true;
+
+    [DefaultValue(true)]
+    public bool ConsoleCraftingMenu { get; set; } = true;
+
+    [DefaultValue(true)]
+    public bool CraftIntoInventory { get; set; } = true;
+
+    [DefaultValue(false)]
+    public bool RememberMenuTab { get; set; } = false;
 }

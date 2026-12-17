@@ -2,6 +2,12 @@ Configs: {
 	LegacyUiConfig: {
 		DisplayName: Interface Settings
 
+		Headers: {
+			Hotbar: Hotbar
+			HealthMana: Health and mana
+			Menus: Menus
+		}
+
 		Enabled: {
 			Label: Enable legacy interface
 			Tooltip: Turns every legacy console interface part on or off
@@ -61,12 +67,73 @@ Configs: {
 			Label: Hotbar opacity (percent)
 			Tooltip: Sets how opaque the hotbar is, from 50 to 100 percent
 		}
+
+		RadialHotbar: {
+			Label: Radial hotbar
+			Tooltip:
+				'''
+				Hold the Radial hotbar key (V by default) to show the ten hotbar slots in a ring.
+				Point at a slot with the mouse or left stick and let go to select it.
+				'''
+		}
+
+		ConsoleCraftingMenu: {
+			Label: Console crafting menu
+			Tooltip:
+				'''
+				Adds Inventory and Crafting tabs to the legacy inventory panel.
+				The Crafting tab lists what you can craft by category and works with a controller, the movement keys or the mouse.
+				Needs the legacy inventory panel.
+				'''
+		}
+
+		CraftIntoInventory: {
+			Label: Craft into inventory
+			Tooltip: Puts items made on the Crafting tab straight into your inventory instead of on the cursor
+		}
+
+		RememberMenuTab: {
+			Label: Remember menu tab
+			Tooltip: Opens the inventory on the tab you last used instead of the Inventory tab
+		}
 	}
 }
 
 UI: {
 	InventoryTitle: LEGACY CONSOLE
-	InventoryFooter: Esc  Back
+	TabInventory: Inventory
+	TabCrafting: Crafting
+	Ingredients: Ingredients
+	Stations: Crafting station
+	ByHand: None needed
+	Conditions: Also needs
+	NoRecipes: Nothing in this category can be crafted right now. Pick up more materials or stand near a crafting station.
+	GuideSlotHint: Take the item out of the Guide's slot to craft.
+	HoldingItemHint: Put down the item on your cursor to craft.
+
+	Categories: {
+		All: All
+		Tools: Tools
+		Weapons: Weapons
+		Armor: Armour
+		Accessories: Accessories
+		Consumables: Potions and food
+		Building: Building and furniture
+		Materials: Materials
+	}
+
+	Hints: {
+		Move: Move
+		Craft: Craft
+		SwitchTab: Switch tab
+		Back: Back
+	}
 }
 
 ResourceDisplaySets.LegacyConsoleResourceSet.DisplayName: Legacy Console
+
+Keybinds: {
+	PreviousMenuTab.DisplayName: Previous menu tab
+	NextMenuTab.DisplayName: Next menu tab
+	RadialHotbar.DisplayName: Radial hotbar
+}

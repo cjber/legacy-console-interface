@@ -237,5 +237,101 @@ resetTracker.NextKey("New", true, "Legacy");
 resetTracker.Reset();
 Check("tracker reset clears the remembered style", resetTracker.PreviousKey == "");
 
+// Console menu tabs.
+Check("next tab from inventory is crafting", ConsoleMenuLayout.CycleTab(MenuTab.Inventory, 1) == MenuTab.Crafting);
+Check("next tab wraps to inventory", ConsoleMenuLayout.CycleTab(MenuTab.Crafting, 1) == MenuTab.Inventory);
+Check("previous tab wraps to crafting", ConsoleMenuLayout.CycleTab(MenuTab.Inventory, -1) == MenuTab.Crafting);
+HudRect wide = new(0f, 0f, 1600f, 900f);
+CheckNear("tabs are centred on a wide screen", ConsoleMenuLayout.TabRect(0, wide).X, 645f);
+CheckNear("tabs stay right of the vanilla inventory", ConsoleMenuLayout.TabRect(0, new HudRect(0f, 0f, 800f, 600f)).X, 520f);
+Check("second tab follows the first", ConsoleMenuLayout.TabRect(1, wide).X > ConsoleMenuLayout.TabRect(0, wide).Right);
+
+// Crafting categories.
+ItemTraits none = new(false, false, false, false, false, false);
+Check("a pickaxe is a tool, not a weapon", ConsoleMenuLayout.Classify(none with { IsTool = true, DealsDamage = true }) == CraftCategory.Tools);
+Check("a sword is a weapon", ConsoleMenuLayout.Classify(none with { DealsDamage = true }) == CraftCategory.Weapons);
+Check("a helmet is armour", ConsoleMenuLayout.Classify(none with { IsArmor = true }) == CraftCategory.Armor);
+Check("a wearable accessory is an accessory", ConsoleMenuLayout.Classify(none with { IsAccessory = true, IsArmor = true }) == CraftCategory.Accessories);
+Check("a potion is a consumable", ConsoleMenuLayout.Classify(none with { IsPotion = true }) == CraftCategory.Consumables);
+Check("a placeable bomb is a weapon", ConsoleMenuLayout.Classify(none with { DealsDamage = true, PlacesTileOrWall = true }) == CraftCategory.Weapons);
+Check("a work bench is building", ConsoleMenuLayout.Classify(none with { PlacesTileOrWall = true }) == CraftCategory.Building);
+Check("anything else is a material", ConsoleMenuLayout.Classify(none) == CraftCategory.Materials);
+Check("All holds every category", ConsoleMenuLayout.InCategory(CraftCategory.All, CraftCategory.Armor));
+Check("a filter holds only its category", !ConsoleMenuLayout.InCategory(CraftCategory.Tools, CraftCategory.Armor));
+
+// Key labels.
+Check("Escape shows as Esc", ConsoleMenuLayout.KeyLabel("Escape") == "Esc");
+Check("number keys drop the D", ConsoleMenuLayout.KeyLabel("D7") == "7");
+Check("D-pad buttons share one label", ConsoleMenuLayout.KeysLabel(new[] { "DPadUp", "DPadDown", "LeftThumbstickUp" }) == "D-pad/Left stick");
+Check("movement keys join in order", ConsoleMenuLayout.KeysLabel(new[] { "W", "A", "S", "D" }) == "W/A/S/D");
+Check("key labels skip empty entries", ConsoleMenuLayout.KeysLabel(new[] { "", "Z", null!, "X" }) == "Z/X");
+Check("triggers use short names", ConsoleMenuLayout.KeysLabel(new[] { "LeftTrigger", "RightTrigger" }) == "LT/RT");
+
+// Recipe grid.
+HudRect grid = new(100f, 200f, 210f, 126f);
+int gridColumns = ConsoleMenuLayout.GridColumns(grid);
+int gridRows = ConsoleMenuLayout.GridRows(grid);
+Check("grid fits five columns of 42 px pitch", gridColumns == 5);
+Check("grid fits three rows", gridRows == 3);
+Check("cell hit test finds the first cell", ConsoleMenuLayout.CellAt(110f, 210f, grid, gridColumns, gridRows, 0, 20) == 0);
+Check("cell hit test ignores the gap", ConsoleMenuLayout.CellAt(140f, 210f, grid, gridColumns, gridRows, 0, 20) == -1);
+Check("cell hit test adds the scrolled rows", ConsoleMenuLayout.CellAt(110f, 210f, grid, gridColumns, gridRows, 2, 20) == 10);
+Check("cell hit test ignores empty cells", ConsoleMenuLayout.CellAt(190f, 290f, grid, gridColumns, gridRows, 0, 12) == -1);
+Check("cell rect follows the scroll", ConsoleMenuLayout.CellRect(10, 2, grid, gridColumns) == new HudRect(100f, 200f, 38f, 38f));
+Check("scroll moves down to show focus", ConsoleMenuLayout.ScrollToShow(17, 5, 3, 0) == 1);
+Check("scroll moves up to show focus", ConsoleMenuLayout.ScrollToShow(2, 5, 3, 2) == 0);
+Check("scroll stays when focus is visible", ConsoleMenuLayout.ScrollToShow(7, 5, 3, 1) == 1);
+HudRect craftArea = ConsoleMenuLayout.CraftingArea(wide);
+HudRect detailArea = ConsoleMenuLayout.DetailArea(craftArea);
+Check("detail pane sits on the right", MathF.Abs(detailArea.Right - craftArea.Right) < 0.001f && detailArea.Width == ConsoleMenuLayout.DetailWidth);
+Check("grid stays left of the detail pane", ConsoleMenuLayout.GridArea(craftArea).Right <= detailArea.X);
+
+// Crafting focus.
+CraftingNavigator nav = new();
+nav.Move(1, 0, 12, 5);
+Check("right moves focus one cell", nav.Focus == 1);
+nav.Move(0, 1, 12, 5);
+Check("down moves focus one row", nav.Focus == 6);
+nav.Move(0, 1, 12, 5);
+Check("down onto a short last row clamps to the last recipe", nav.Focus == 11);
+nav.Move(1, 0, 12, 5);
+Check("right past the last recipe stays put", nav.Focus == 11);
+nav.Move(0, -1, 12, 5);
+nav.Move(0, -1, 12, 5);
+nav.Move(0, -1, 12, 5);
+Check("up from the top row reaches the categories", nav.OnCategories);
+nav.Move(1, 0, 12, 5);
+Check("right on the categories changes category", nav.Category == CraftCategory.Tools && nav.Focus == 0);
+nav.Move(-1, 0, 12, 5);
+nav.Move(-1, 0, 12, 5);
+Check("left on the first category wraps to the last", nav.Category == CraftCategory.Materials);
+nav.Move(0, 1, 12, 5);
+Check("down from the categories returns to the grid", !nav.OnCategories && nav.Focus == 0);
+nav.SetFocus(40, 12);
+Check("set focus clamps to the list", nav.Focus == 11);
+nav.Clamp(3);
+Check("clamp keeps focus on a real recipe", nav.Focus == 2);
+nav.Clamp(0);
+Check("an empty list moves focus to the categories", nav.OnCategories);
+
+// Held crafting repeat.
+Check("holding crafts at once", ConsoleMenuLayout.ShouldCraftWhileHeld(0));
+Check("holding waits before repeating", !ConsoleMenuLayout.ShouldCraftWhileHeld(1) && !ConsoleMenuLayout.ShouldCraftWhileHeld(23));
+Check("holding repeats after the delay", ConsoleMenuLayout.ShouldCraftWhileHeld(24) && ConsoleMenuLayout.ShouldCraftWhileHeld(30));
+Check("holding repeats only on the interval", !ConsoleMenuLayout.ShouldCraftWhileHeld(27));
+
+// Radial hotbar.
+(float topX, float topY) = ConsoleMenuLayout.RadialSlotCenter(0, 10, 400f, 300f);
+CheckNear("radial slot zero is at the top x", topX, 400f);
+CheckNear("radial slot zero is at the top y", topY, 300f - ConsoleMenuLayout.RadialRadius);
+(float rightX, _) = ConsoleMenuLayout.RadialSlotCenter(5, 10, 400f, 300f);
+CheckNear("radial slot five is at the bottom", rightX, 400f);
+Check("pointing up selects slot zero", ConsoleMenuLayout.RadialSlotAt(0f, -60f, 10) == 0);
+Check("pointing right selects a right-hand slot", ConsoleMenuLayout.RadialSlotAt(60f, 0f, 10) is 2 or 3);
+Check("pointing down selects slot five", ConsoleMenuLayout.RadialSlotAt(0f, 60f, 10) == 5);
+Check("pointing up and left selects slot nine", ConsoleMenuLayout.RadialSlotAt(-20f, -60f, 10) == 9);
+Check("the dead zone selects nothing", ConsoleMenuLayout.RadialSlotAt(5f, 5f, 10) == -1);
+Check("NaN selects nothing", ConsoleMenuLayout.RadialSlotAt(float.NaN, 0f, 10) == -1);
+
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
 return failures == 0 ? 0 : 1;

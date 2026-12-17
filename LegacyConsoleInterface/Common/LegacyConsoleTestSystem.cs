@@ -74,9 +74,17 @@ public class LegacyConsoleTestSystem : ModSystem
             Check("health numbers are off by default", !config.ShowHealthNumbers);
             Check("hotbar scale defaults to 100", config.HotbarScalePercent == 100);
             Check("hotbar opacity defaults to 100", config.HotbarOpacityPercent == 100);
+            Check("radial hotbar is on by default", config.RadialHotbar);
+            Check("console crafting menu is on by default", config.ConsoleCraftingMenu);
+            Check("crafting into the inventory is on by default", config.CraftIntoInventory);
+            Check("the menu opens on the Inventory tab by default", !config.RememberMenuTab);
         }
 
-        string[] keys =
+        Check("menu tab keys are registered", ConsoleMenuSystem.PreviousTabKey != null && ConsoleMenuSystem.NextTabKey != null);
+        Check("radial hotbar key is registered", ConsoleMenuSystem.RadialHotbarKey != null);
+        Check("crafting categories have names", ConsoleMenuLayout.Categories.Length == 8);
+
+        var keys = new System.Collections.Generic.List<string>
         {
             "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.DisplayName",
             "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.Enabled.Label",
@@ -104,9 +112,37 @@ public class LegacyConsoleTestSystem : ModSystem
             "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.HotbarOpacityPercent.Label",
             "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.HotbarOpacityPercent.Tooltip",
             "Mods.LegacyConsoleInterface.UI.InventoryTitle",
-            "Mods.LegacyConsoleInterface.UI.InventoryFooter",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.Headers.Hotbar",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.Headers.HealthMana",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.Headers.Menus",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.RadialHotbar.Label",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.RadialHotbar.Tooltip",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.ConsoleCraftingMenu.Label",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.ConsoleCraftingMenu.Tooltip",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.CraftIntoInventory.Label",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.CraftIntoInventory.Tooltip",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.RememberMenuTab.Label",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.RememberMenuTab.Tooltip",
+            "Mods.LegacyConsoleInterface.Keybinds.PreviousMenuTab.DisplayName",
+            "Mods.LegacyConsoleInterface.Keybinds.NextMenuTab.DisplayName",
+            "Mods.LegacyConsoleInterface.Keybinds.RadialHotbar.DisplayName",
+            "Mods.LegacyConsoleInterface.UI.TabInventory",
+            "Mods.LegacyConsoleInterface.UI.TabCrafting",
+            "Mods.LegacyConsoleInterface.UI.Ingredients",
+            "Mods.LegacyConsoleInterface.UI.Stations",
+            "Mods.LegacyConsoleInterface.UI.ByHand",
+            "Mods.LegacyConsoleInterface.UI.Conditions",
+            "Mods.LegacyConsoleInterface.UI.NoRecipes",
+            "Mods.LegacyConsoleInterface.UI.GuideSlotHint",
+            "Mods.LegacyConsoleInterface.UI.HoldingItemHint",
+            "Mods.LegacyConsoleInterface.UI.Hints.Move",
+            "Mods.LegacyConsoleInterface.UI.Hints.Craft",
+            "Mods.LegacyConsoleInterface.UI.Hints.SwitchTab",
+            "Mods.LegacyConsoleInterface.UI.Hints.Back",
             "Mods.LegacyConsoleInterface.ResourceDisplaySets.LegacyConsoleResourceSet.DisplayName",
         };
+        foreach (CraftCategory category in ConsoleMenuLayout.Categories)
+            keys.Add("Mods.LegacyConsoleInterface.UI.Categories." + category);
         foreach (string key in keys)
             Check($"localised: {key}", IsLocalised(key));
 
