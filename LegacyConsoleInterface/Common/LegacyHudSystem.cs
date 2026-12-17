@@ -488,7 +488,7 @@ public class LegacyHudSystem : ModSystem
         int height = Math.Max(1, (int)MathF.Round(bounds.Height));
         int textureWidth = texture.Width;
         int textureHeight = texture.Height;
-        if (width < border * 2 + 1 || height < border * 2 + 1 || textureWidth < border * 2 || textureHeight < border * 2)
+        if (width < border * 2 + 1 || height < border * 2 + 1 || textureWidth <= border * 2 || textureHeight <= border * 2)
         {
             spriteBatch.Draw(texture, new Rectangle(x, y, width, height), color);
             return;

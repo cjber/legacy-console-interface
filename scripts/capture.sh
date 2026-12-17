@@ -17,7 +17,7 @@ if [[ ! -f dist/legacy-console-interface.tmod ]]; then
 fi
 
 save=$PWD/.tml-save/capture
-scratch=${SCRATCH_DIR:-$HOME/.cache/agent-scratch/legacy-console-capture}
+scratch=$HOME/.cache/agent-scratch/legacy-console-capture
 out=$scratch/out
 build_dir=$PWD/.build/LegacyConsoleCapture
 world=LegacyConsoleCapture
@@ -132,7 +132,7 @@ cleanup() {
     kill "$gen_pid" 2>/dev/null
     wait "$gen_pid" 2>/dev/null
   fi
-  exec 3>&- 2>/dev/null || true
+  exec 3>&-
   rm -f "$scratch/gen.stdin"
   if [[ -n ${client_pid:-} ]]; then
     kill -- -"$client_pid" 2>/dev/null

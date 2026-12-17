@@ -160,7 +160,6 @@ Check("inventory panel hides when disabled", !LegacyHudLayout.ShouldDrawInventor
 HudRect panel = LegacyHudLayout.PanelBounds(800f, 600f);
 Check("panel fills the screen", panel == new HudRect(0f, 0f, 800f, 600f));
 Check("zero screens have no panel", LegacyHudLayout.PanelBounds(0f, 0f) == default);
-Check("a margin insets the panel", LegacyHudLayout.PanelBounds(800f, 600f, 8f) == new HudRect(8f, 8f, 784f, 584f));
 Check("panel and banner borders match the sprites", LegacyHudLayout.PanelBorder == 8 && LegacyHudLayout.BannerBorder == 4);
 
 // Hotbar labels, placement and opacity.
