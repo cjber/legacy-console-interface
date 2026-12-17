@@ -8,7 +8,7 @@ tModLoader (Terraria) mod. Legacy Console Interface restyles the HUD and invento
 - Gate: `scripts/gate.sh` (whitespace format check, `dotnet run --project tests`, mod build into `.tml-save/`, package to `dist/legacy-console-interface.tmod`). Fails when tModLoader is missing.
 - Tests only: `dotnet run --project tests`.
 - Load smoke: `scripts/smoke.sh` after the gate (headless server on a small world, running the `LEGACY_CONSOLE_TEST=1` checks in `LegacyConsoleTestSystem`).
-- Capture: `scripts/capture.sh` after the gate (client on Xvfb in a repo-local profile; `LEGACY_CONSOLE_CAPTURE=1` stages a fixed-seed world and writes `docs/screenshots/hud.png`, `inventory.png` and `config.png`). Starts a temporary headless Steam client when none is running.
+- Capture: `scripts/capture.sh` after the gate (client on Xvfb in a repo-local profile; `LEGACY_CONSOLE_CAPTURE=1` stages a fixed-seed world and writes `docs/screenshots/hud.png`, `inventory.png`, `crafting.png` and `radial.png`). Starts a temporary headless Steam client when none is running.
 - Art: `python3 tools/make_art.py` rebuilds every interface texture and the icon sizes (`icon.png`, `icon_small.png`, `media/icon-400.png`) with Pillow.
 - Release: push a signed `vX.Y.Z` tag on `main` matching `LegacyConsoleInterface/build.txt` and a `## [X.Y.Z]` section in `CHANGELOG.md`; `release.yml` builds with the pinned tModLoader and attaches the `.tmod` and changelog notes to the GitHub release. Steam Workshop publishing is manual from tModLoader's Mod Sources menu; the release notes are what you paste.
 

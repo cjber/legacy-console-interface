@@ -285,8 +285,26 @@ HudRect craftArea = ConsoleMenuLayout.CraftingArea(wide);
 HudRect detailArea = ConsoleMenuLayout.DetailArea(craftArea);
 Check("detail pane sits on the right", MathF.Abs(detailArea.Right - craftArea.Right) < 0.001f && detailArea.Width == ConsoleMenuLayout.DetailWidth);
 Check("grid stays left of the detail pane", ConsoleMenuLayout.GridArea(craftArea).Right <= detailArea.X);
-HudRect widestStars = LegacyHudLayout.ManaBlockRect(20, 20, LegacyHudLayout.ResourceScreenWidth(wide.Width, true), true, 1.25f);
-Check("crafting content stays left of the widest star block", craftArea.Right < widestStars.X);
+// While the inventory is open the resources sit left of the loadout column, below the tab row and above the
+// armour, vanity and dye slots that vanilla draws from y 174 at the right edge.
+foreach (float uiWidth in new[] { 1066f, 800f })
+{
+    float resourceWidth = LegacyHudLayout.ResourceScreenWidth(uiWidth, true);
+    HudRect openLife = LegacyHudLayout.LifeBlockRect(20, resourceWidth, 1.25f, true);
+    HudRect openMana = LegacyHudLayout.ManaBlockRect(20, 20, resourceWidth, true, 1.25f, true);
+    HudRect equipment = new(uiWidth - 186f, 174f, 186f, 448f);
+    HudRect openPanel = new(0f, 0f, uiWidth, 600f);
+    for (int tab = 0; tab < ConsoleMenuLayout.TabCount; tab++)
+    {
+        HudRect tabRect = ConsoleMenuLayout.TabRect(tab, openPanel);
+        Check($"hearts stay clear of tab {tab} at width {uiWidth}", openLife.Y >= tabRect.Bottom);
+    }
+
+    Check($"stars sit under the hearts at width {uiWidth}", openMana.Y >= openLife.Bottom && openMana.Height == LegacyHudLayout.HeartPitch * 1.25f);
+    Check($"stars stay above the armour slots at width {uiWidth}", openMana.Bottom <= equipment.Y);
+    Check($"hearts stay above the armour slots at width {uiWidth}", openLife.Bottom <= equipment.Y);
+}
+
 Check("resources move left of the loadout column while the inventory is open",
     LegacyHudLayout.ResourceScreenWidth(800f, true) == 800f - LegacyHudLayout.InventoryResourceInset
     && LegacyHudLayout.ResourceScreenWidth(800f, false) == 800f);

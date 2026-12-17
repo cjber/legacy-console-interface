@@ -24,7 +24,6 @@ public class CaptureSystem : ModSystem
 {
     private const string Prefix = "LEGACY_CONSOLE_CAPTURE";
     private const string CapturePlayerName = "Capture";
-    private const int InventoryShot = 1;
     private const int CraftingShot = 2;
     private const int RadialShot = 3;
     private const string NextTabTrigger = "LegacyConsoleInterface/NextMenuTab";
@@ -51,7 +50,6 @@ public class CaptureSystem : ModSystem
     private int groundY;
     private Vector2 cameraFocus;
     private bool stationsPlaced;
-    private int campChest = -1;
 
     // The ground sits this far down the frame, so the lit surface fills the bottom of every shot instead of
     // the black underground. The camera zoom matches Main.GameZoomTarget in ApplyAmbientState.
@@ -200,7 +198,6 @@ public class CaptureSystem : ModSystem
         Main.mouseText = false;
         Main.chatMonitor.Clear();
         Main.playerInventory = false;
-        Main.LocalPlayer.chest = -1;
         Main.MouseShowBuildingGrid = false;
         Main.SmartCursorWanted_Mouse = false;
         Main.mouseX = Main.screenWidth - 5;
@@ -324,7 +321,7 @@ public class CaptureSystem : ModSystem
 
     private void MovePlayerForShot(Player player)
     {
-        int tileX = shotIndex == CraftingShot ? baseX + 18 : shotIndex == InventoryShot ? baseX + 11 : baseX + 1;
+        int tileX = shotIndex == CraftingShot ? baseX + 18 : baseX + 1;
         player.position = new Vector2(tileX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         player.velocity = Vector2.Zero;
         player.fallStart = (int)(player.position.Y / 16f);
@@ -372,8 +369,6 @@ public class CaptureSystem : ModSystem
     {
         Main.playerInventory = true;
         Main.npcChatText = "";
-        if (campChest >= 0)
-            Main.LocalPlayer.chest = campChest;
         if (phase == 0 && timer >= 45)
         {
             phase = 1;
@@ -529,7 +524,6 @@ public class CaptureSystem : ModSystem
         BuildClearing();
         BuildHouse();
         BuildCamp();
-        StockCampChest();
         player.position = new Vector2(baseX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         Lighting.Clear();
         Mod.Logger.Info($"{Prefix} staged world baseX={baseX} groundY={groundY}");
@@ -631,7 +625,6 @@ public class CaptureSystem : ModSystem
 
         WorldGen.PlaceObject(left + 4, groundY - 2, TileID.Tables, true, 0);
         WorldGen.PlaceObject(left + 3, groundY - 2, TileID.Chairs, true, 0);
-        WorldGen.PlaceObject(left + 1, groundY - 2, TileID.Containers, true, 0);
         WorldGen.PlaceTile(left + 7, groundY - 5, TileID.Torches, true);
         WorldGen.PlaceTile(right - 3, groundY - 5, TileID.Torches, true);
         WorldGen.PlaceObject(left + 8, groundY - 2, TileID.WorkBenches, true, 0);
@@ -654,7 +647,6 @@ public class CaptureSystem : ModSystem
         bool campfire = PlaceNear(baseX + 6, groundY - 1, TileID.Campfire);
         Mod.Logger.Info($"{Prefix} campfire placed={campfire}");
         WorldGen.PlaceObject(baseX - 2, groundY - 1, TileID.WorkBenches, true, 0);
-        WorldGen.PlaceObject(baseX + 12, groundY - 1, TileID.Containers, true, 1);
         WorldGen.PlaceObject(baseX + 13, groundY - 1, TileID.Chairs, true, 0);
         for (int i = 0; i < 2; i++)
         {
@@ -668,37 +660,6 @@ public class CaptureSystem : ModSystem
         bool sunflower = PlaceNear(baseX + 9, groundY - 1, TileID.Sunflower);
         Mod.Logger.Info($"{Prefix} sunflower placed={sunflower}");
         FrameArea(baseX - 3, groundY - 8, baseX + 17, groundY + 2);
-    }
-
-    // The camp chest holds believable supplies, and the inventory shot opens it beside the player's pack.
-    private void StockCampChest()
-    {
-        for (int i = 0; i < Main.chest.Length; i++)
-        {
-            Chest chest = Main.chest[i];
-            if (chest == null || chest.x < baseX + 8 || chest.x > baseX + 16)
-                continue;
-
-            (int Id, int Stack)[] supplies =
-            {
-                (ItemID.IronBar, 40), (ItemID.GoldBar, 18), (ItemID.Torch, 60), (ItemID.WoodenArrow, 150),
-                (ItemID.LesserHealingPotion, 6), (ItemID.IronskinPotion, 4), (ItemID.Rope, 80), (ItemID.Wood, 300),
-                (ItemID.StoneBlock, 400), (ItemID.Grenade, 12), (ItemID.Shuriken, 75), (ItemID.WaterBucket, 1),
-                (ItemID.LavaBucket, 1), (ItemID.Bunny, 1), (ItemID.Cactus, 25), (ItemID.Hellstone, 12),
-                (ItemID.Gel, 55), (ItemID.RichMahogany, 40), (ItemID.Pearlwood, 20), (ItemID.Obsidian, 14),
-            };
-            for (int slot = 0; slot < supplies.Length; slot++)
-            {
-                chest.item[slot].SetDefaults(supplies[slot].Id);
-                chest.item[slot].stack = Math.Min(supplies[slot].Stack, chest.item[slot].maxStack);
-            }
-
-            campChest = i;
-            Mod.Logger.Info($"{Prefix} stocked camp chest {i}");
-            return;
-        }
-
-        Mod.Logger.Warn($"{Prefix} no camp chest to stock");
     }
 
     private static bool PlaceNear(int x, int y, ushort type)

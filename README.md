@@ -55,9 +55,9 @@ Press Space, A or click to craft once; hold it to keep crafting after a short pa
 
 ## Radial hotbar
 
-![The radial hotbar: ten hotbar slots in a ring around the player, with the Picksaw slot aimed](docs/screenshots/radial.png)
+![The radial hotbar: ten hotbar slots in a ring in the middle of the screen, with one slot aimed](docs/screenshots/radial.png)
 
-The radial hotbar while its key is held. The aimed slot is framed and its name shows in the middle.
+The radial hotbar while its key is held. The slot you point at is framed and its name shows in the middle.
 
 Hold the Radial hotbar key to open a ring of your ten hotbar slots around the middle of the screen. Point at a slot with the mouse or the left stick and let go to select it; the name of the slot you are pointing at shows in the middle. Using items is paused while the ring is open.
 

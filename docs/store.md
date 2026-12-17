@@ -38,9 +38,9 @@ The panel on the right shows the selected item, each ingredient with how many yo
 
 ## Radial hotbar
 
-![The radial hotbar: ten hotbar slots in a ring in the middle of the screen, with the Picksaw slot aimed](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/radial.png)
+![The radial hotbar: ten hotbar slots in a ring in the middle of the screen, with one slot aimed](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/radial.png)
 
-The radial hotbar while its key is held. The aimed slot is framed and its name shows in the middle.
+The radial hotbar while its key is held. The slot you point at is framed and its name shows in the middle.
 
 Hold the Radial hotbar key to open a ring of your ten hotbar slots around the middle of the screen. Point at a slot with the mouse or the left stick and let go to select it. tModLoader leaves mod keys unbound, so set it first under Settings > Controls > Mod controls; V is suggested, and a controller button works too.
 

@@ -6,7 +6,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
-- The hearts and mana stars now sit left of the loadout buttons while the inventory is open, and the crafting tab leaves room for them, so they no longer draw over either.
+- While the inventory is open the hearts sit below the tab row and the mana stars run in one row under them, so neither draws over the tabs, the loadout buttons or the armour, vanity and dye slots. The crafting tab hides them to keep its detail panel clear.
 
 ### Changed
 
