@@ -28,12 +28,18 @@ public class CaptureSystem : ModSystem
     private const string Prefix = "LEGACY_CONSOLE_CAPTURE";
     private const string CapturePlayerName = "Capture";
     private const int ConfigShot = 2;
+    private const int CraftingShot = 3;
+    private const int RadialShot = 4;
+    private const string NextTabTrigger = "LegacyConsoleInterface/NextMenuTab";
+    private const string RadialTrigger = "LegacyConsoleInterface/RadialHotbar";
 
     private static readonly string[] ShotFiles =
     {
         "hud.png",
         "inventory.png",
         "config.png",
+        "crafting.png",
+        "radial.png",
     };
 
     private bool active;
@@ -48,6 +54,7 @@ public class CaptureSystem : ModSystem
     private int baseX;
     private int groundY;
     private Vector2 cameraFocus;
+    private bool stationsPlaced;
 
     public override void Load()
     {
@@ -129,8 +136,31 @@ public class CaptureSystem : ModSystem
         timer++;
         if (shotIndex == 0)
             UpdateHudShot();
+        else if (shotIndex == RadialShot)
+            UpdateRadialShot();
         else
             UpdateInventoryShot();
+    }
+
+    // Presses the mod's own keybinds through the input triggers, so the real menu code runs.
+    public override void PostUpdateInput()
+    {
+        if (!active || done || Main.dedServ || Main.gameMenu || shotIndex < 0)
+            return;
+
+        if (shotIndex == CraftingShot)
+        {
+            if (phase == 0 && timer == 10)
+                PlayerInput.Triggers.JustPressed.KeyStatus[NextTabTrigger] = true;
+            if (phase == 0 && timer == 20)
+                PlayerInput.Triggers.JustPressed.KeyStatus["Right"] = true;
+        }
+        else if (shotIndex == RadialShot && timer >= 10)
+        {
+            PlayerInput.Triggers.Current.KeyStatus[RadialTrigger] = true;
+            Main.mouseX = Main.screenWidth / 2 + 70;
+            Main.mouseY = Main.screenHeight / 2 - 40;
+        }
     }
 
     private void EnsureCapturePlayer()
@@ -176,6 +206,8 @@ public class CaptureSystem : ModSystem
         SetPlayerGear(player);
         if (baseX == 0)
             StageWorld(player);
+        if (index == CraftingShot && !stationsPlaced)
+            PlaceStations();
 
         ApplyAmbientState();
         MovePlayerForShot(player);
@@ -240,6 +272,10 @@ public class CaptureSystem : ModSystem
         player.inventory[25].SetDefaults(ItemID.Topaz);
         player.inventory[26].SetDefaults(ItemID.Emerald);
         player.inventory[27].SetDefaults(ItemID.Diamond);
+        player.inventory[28].SetDefaults(ItemID.IronBar);
+        player.inventory[28].stack = 24;
+        player.inventory[29].SetDefaults(ItemID.CopperBar);
+        player.inventory[29].stack = 12;
 
         player.inventory[50].SetDefaults(ItemID.GoldCoin);
         player.inventory[50].stack = 63;
@@ -255,7 +291,7 @@ public class CaptureSystem : ModSystem
 
     private void MovePlayerForShot(Player player)
     {
-        int tileX = baseX + 1;
+        int tileX = shotIndex == CraftingShot ? baseX + 18 : baseX + 1;
         player.position = new Vector2(tileX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         player.velocity = Vector2.Zero;
         player.fallStart = (int)(player.position.Y / 16f);
@@ -285,6 +321,16 @@ public class CaptureSystem : ModSystem
         if (phase == 1 && timer >= 45)
         {
             phase = 2;
+            RequestSave(ShotFiles[shotIndex]);
+        }
+    }
+
+    private void UpdateRadialShot()
+    {
+        Main.playerInventory = false;
+        if (phase == 0 && timer >= 50)
+        {
+            phase = 1;
             RequestSave(ShotFiles[shotIndex]);
         }
     }
@@ -601,6 +647,17 @@ public class CaptureSystem : ModSystem
         WorldGen.PlaceTile(right - 3, groundY - 5, TileID.Torches, true);
         WorldGen.PlaceObject(left + 8, groundY - 2, TileID.WorkBenches, true, 0);
         FrameArea(left - 3, top - 3, right + 3, groundY + 2);
+    }
+
+    // A furnace, work bench and anvil within crafting reach of the crafting shot's spot.
+    private void PlaceStations()
+    {
+        bool furnace = PlaceNear(baseX + 16, groundY - 1, TileID.Furnaces);
+        bool bench = PlaceNear(baseX + 19, groundY - 1, TileID.WorkBenches);
+        bool anvil = PlaceNear(baseX + 21, groundY - 1, TileID.Anvils);
+        FrameArea(baseX + 13, groundY - 5, baseX + 23, groundY + 1);
+        stationsPlaced = true;
+        Mod.Logger.Info($"{Prefix} stations furnace={furnace} bench={bench} anvil={anvil}");
     }
 
     private void BuildCamp()
