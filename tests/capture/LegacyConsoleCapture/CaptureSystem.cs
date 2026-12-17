@@ -1,7 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
-using System.Reflection;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -13,7 +11,6 @@ using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.IO;
 using Terraria.ModLoader;
-using Terraria.ModLoader.Config;
 using Terraria.UI;
 
 namespace LegacyConsoleCapture;
@@ -27,10 +24,9 @@ public class CaptureSystem : ModSystem
 {
     private const string Prefix = "LEGACY_CONSOLE_CAPTURE";
     private const string CapturePlayerName = "Capture";
-    // Last: the open config UI pauses world updates, so no shot can follow it.
+    private const int InventoryShot = 1;
     private const int CraftingShot = 2;
     private const int RadialShot = 3;
-    private const int ConfigShot = 4;
     private const string NextTabTrigger = "LegacyConsoleInterface/NextMenuTab";
     private const string RadialTrigger = "LegacyConsoleInterface/RadialHotbar";
 
@@ -40,7 +36,6 @@ public class CaptureSystem : ModSystem
         "inventory.png",
         "crafting.png",
         "radial.png",
-        "config.png",
     };
 
     private bool active;
@@ -56,6 +51,12 @@ public class CaptureSystem : ModSystem
     private int groundY;
     private Vector2 cameraFocus;
     private bool stationsPlaced;
+    private int campChest = -1;
+
+    // The ground sits this far down the frame, so the lit surface fills the bottom of every shot instead of
+    // the black underground. The camera zoom matches Main.GameZoomTarget in ApplyAmbientState.
+    private const float GroundLine = 0.86f;
+    private const float WorldZoom = 1.5f;
 
     public override void Load()
     {
@@ -128,9 +129,6 @@ public class CaptureSystem : ModSystem
             return;
         }
 
-        if (shotIndex == ConfigShot)
-            return;
-
         ApplyAmbientState();
         ClearClutter();
         KeepPlayerStill();
@@ -153,15 +151,17 @@ public class CaptureSystem : ModSystem
         {
             if (phase == 0 && timer == 10)
                 PlayerInput.Triggers.JustPressed.KeyStatus[NextTabTrigger] = true;
-            if (phase == 0 && timer == 20)
+            // Step along the grid so the detail panel shows a recipe with several ingredients.
+            if (phase == 0 && (timer == 20 || timer == 24 || timer == 28))
                 PlayerInput.Triggers.JustPressed.KeyStatus["Right"] = true;
         }
-        else if (shotIndex == RadialShot && timer >= 10)
+        else
         {
-            PlayerInput.Triggers.Current.KeyStatus[RadialTrigger] = true;
-            // Aim at the second hotbar slot; the draw-time zoom recomputes Main.mouseX from these.
-            PlayerInput.MouseX = Main.screenWidth / 2 + 50;
-            PlayerInput.MouseY = Main.screenHeight / 2 - 70;
+            if (shotIndex == RadialShot && timer >= 10)
+                PlayerInput.Triggers.Current.KeyStatus[RadialTrigger] = true;
+            // Park the pointer in the corner so no cursor or hover tooltip covers the scene.
+            PlayerInput.MouseX = Main.screenWidth - 2;
+            PlayerInput.MouseY = Main.screenHeight - 2;
             Main.mouseX = PlayerInput.MouseX;
             Main.mouseY = PlayerInput.MouseY;
         }
@@ -200,6 +200,7 @@ public class CaptureSystem : ModSystem
         Main.mouseText = false;
         Main.chatMonitor.Clear();
         Main.playerInventory = false;
+        Main.LocalPlayer.chest = -1;
         Main.MouseShowBuildingGrid = false;
         Main.SmartCursorWanted_Mouse = false;
         Main.mouseX = Main.screenWidth - 5;
@@ -281,6 +282,34 @@ public class CaptureSystem : ModSystem
         player.inventory[29].SetDefaults(ItemID.CopperBar);
         player.inventory[29].stack = 12;
 
+        int[] pantry =
+        {
+            ItemID.Mushroom, ItemID.Acorn, ItemID.Daybloom, ItemID.Moonglow, ItemID.Blinkroot, ItemID.Waterleaf,
+            ItemID.Fireblossom, ItemID.Bottle, ItemID.Cobweb, ItemID.Lens, ItemID.Silk, ItemID.Wire,
+            ItemID.Switch, ItemID.Sign, ItemID.Furnace, ItemID.WorkBench, ItemID.IronAnvil, ItemID.Chest,
+            ItemID.Lever, ItemID.Candle,
+        };
+        int[] pantryStacks = { 20, 14, 6, 5, 4, 7, 3, 10, 60, 4, 20, 99, 5, 3, 1, 1, 1, 2, 4, 2 };
+        for (int i = 0; i < pantry.Length; i++)
+        {
+            player.inventory[30 + i].SetDefaults(pantry[i]);
+            player.inventory[30 + i].stack = Math.Min(pantryStacks[i], player.inventory[30 + i].maxStack);
+        }
+
+        player.armor[3].SetDefaults(ItemID.HermesBoots);
+        player.armor[4].SetDefaults(ItemID.CloudinaBottle);
+        player.armor[5].SetDefaults(ItemID.BandofRegeneration);
+        player.armor[6].SetDefaults(ItemID.ShinyRedBalloon);
+        player.armor[7].SetDefaults(ItemID.CobaltShield);
+        player.armor[10].SetDefaults(ItemID.FamiliarWig);
+        player.armor[11].SetDefaults(ItemID.FamiliarShirt);
+        player.armor[12].SetDefaults(ItemID.FamiliarPants);
+        player.dye[0].SetDefaults(ItemID.RedDye);
+        player.dye[1].SetDefaults(ItemID.BlueDye);
+        player.miscEquips[0].SetDefaults(ItemID.ZephyrFish);
+        player.miscEquips[1].SetDefaults(ItemID.ShadowOrb);
+        player.miscEquips[4].SetDefaults(ItemID.GrapplingHook);
+
         player.inventory[50].SetDefaults(ItemID.GoldCoin);
         player.inventory[50].stack = 63;
         player.inventory[51].SetDefaults(ItemID.SilverCoin);
@@ -295,7 +324,7 @@ public class CaptureSystem : ModSystem
 
     private void MovePlayerForShot(Player player)
     {
-        int tileX = shotIndex == CraftingShot ? baseX + 18 : baseX + 1;
+        int tileX = shotIndex == CraftingShot ? baseX + 18 : shotIndex == InventoryShot ? baseX + 11 : baseX + 1;
         player.position = new Vector2(tileX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         player.velocity = Vector2.Zero;
         player.fallStart = (int)(player.position.Y / 16f);
@@ -304,7 +333,7 @@ public class CaptureSystem : ModSystem
         player.itemAnimation = 0;
         player.itemTime = 0;
         player.selectedItem = shotIndex == 0 ? 1 : 0;
-        cameraFocus = new Vector2((baseX + 1.5f) * 16f, (groundY - 6.5f) * 16f);
+        cameraFocus = new Vector2((baseX + 1.5f) * 16f, groundY * 16f - (GroundLine - 0.5f) * Main.screenHeight / WorldZoom);
     }
 
     private void UpdateHudShot()
@@ -343,56 +372,13 @@ public class CaptureSystem : ModSystem
     {
         Main.playerInventory = true;
         Main.npcChatText = "";
+        if (campChest >= 0)
+            Main.LocalPlayer.chest = campChest;
         if (phase == 0 && timer >= 45)
         {
             phase = 1;
             RequestSave(ShotFiles[shotIndex]);
         }
-    }
-
-    private void UpdateConfigShotFrame()
-    {
-        timer++;
-        Main.playerInventory = false;
-        ApplyAmbientState();
-        if (phase == 0)
-        {
-            if (timer >= 20)
-            {
-                if (!OpenModConfig())
-                {
-                    Fail("could not open the Legacy Console Interface config");
-                    return;
-                }
-
-                Mod.Logger.Info($"{Prefix} opened config");
-                phase = 1;
-                timer = 0;
-            }
-            return;
-        }
-
-        if (phase == 1 && timer >= 60)
-        {
-            phase = 2;
-            RequestSave(ShotFiles[shotIndex]);
-        }
-    }
-
-    private static bool OpenModConfig()
-    {
-        Type configType = FindModType("LegacyConsoleInterface.Common.LegacyUiConfig");
-        object config = GetConfig(configType);
-        if (config == null)
-            return false;
-
-        MethodInfo open = configType.GetMethod(
-            "Open",
-            new[] { typeof(Action), typeof(string), typeof(bool), typeof(bool) });
-        if (open == null)
-            return false;
-        open.Invoke(config, new object[] { null, null, true, true });
-        return true;
     }
 
     private void KeepPlayerStill()
@@ -418,7 +404,7 @@ public class CaptureSystem : ModSystem
         Main.maxRaining = 0f;
         Main.cloudAlpha = 0f;
         Main.GraveyardVisualIntensity = 0f;
-        Main.GameZoomTarget = 1.5f;
+        Main.GameZoomTarget = WorldZoom;
         Main.SmartCursorWanted_Mouse = false;
         Player player = Main.LocalPlayer;
         player.statLifeMax = 500;
@@ -465,8 +451,6 @@ public class CaptureSystem : ModSystem
         if (!active || done || Main.dedServ)
             return;
 
-        if (shotIndex == ConfigShot && !waitingForSave)
-            UpdateConfigShotFrame();
         if (!waitingForSave)
             return;
 
@@ -545,6 +529,7 @@ public class CaptureSystem : ModSystem
         BuildClearing();
         BuildHouse();
         BuildCamp();
+        StockCampChest();
         player.position = new Vector2(baseX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         Lighting.Clear();
         Mod.Logger.Info($"{Prefix} staged world baseX={baseX} groundY={groundY}");
@@ -685,6 +670,37 @@ public class CaptureSystem : ModSystem
         FrameArea(baseX - 3, groundY - 8, baseX + 17, groundY + 2);
     }
 
+    // The camp chest holds believable supplies, and the inventory shot opens it beside the player's pack.
+    private void StockCampChest()
+    {
+        for (int i = 0; i < Main.chest.Length; i++)
+        {
+            Chest chest = Main.chest[i];
+            if (chest == null || chest.x < baseX + 8 || chest.x > baseX + 16)
+                continue;
+
+            (int Id, int Stack)[] supplies =
+            {
+                (ItemID.IronBar, 40), (ItemID.GoldBar, 18), (ItemID.Torch, 60), (ItemID.WoodenArrow, 150),
+                (ItemID.LesserHealingPotion, 6), (ItemID.IronskinPotion, 4), (ItemID.Rope, 80), (ItemID.Wood, 300),
+                (ItemID.StoneBlock, 400), (ItemID.Grenade, 12), (ItemID.Shuriken, 75), (ItemID.WaterBucket, 1),
+                (ItemID.LavaBucket, 1), (ItemID.Bunny, 1), (ItemID.Cactus, 25), (ItemID.Hellstone, 12),
+                (ItemID.Gel, 55), (ItemID.RichMahogany, 40), (ItemID.Pearlwood, 20), (ItemID.Obsidian, 14),
+            };
+            for (int slot = 0; slot < supplies.Length; slot++)
+            {
+                chest.item[slot].SetDefaults(supplies[slot].Id);
+                chest.item[slot].stack = Math.Min(supplies[slot].Stack, chest.item[slot].maxStack);
+            }
+
+            campChest = i;
+            Mod.Logger.Info($"{Prefix} stocked camp chest {i}");
+            return;
+        }
+
+        Mod.Logger.Warn($"{Prefix} no camp chest to stock");
+    }
+
     private static bool PlaceNear(int x, int y, ushort type)
     {
         for (int dy = 0; dy < 3; dy++)
@@ -729,26 +745,5 @@ public class CaptureSystem : ModSystem
                     WorldGen.SquareTileFrame(x, y, resetFrame: true);
             }
         }
-    }
-
-    private static Type FindModType(string fullName)
-    {
-        return AppDomain.CurrentDomain.GetAssemblies()
-            .Select(assembly => assembly.GetType(fullName, throwOnError: false))
-            .FirstOrDefault(type => type != null);
-    }
-
-    private static object GetConfig(Type type)
-    {
-        if (type == null)
-            return null;
-
-        FieldInfo instance = type.GetField("Instance", BindingFlags.Public | BindingFlags.Static);
-        if (instance?.GetValue(null) is ModConfig fieldConfig)
-            return fieldConfig;
-
-        MethodInfo getInstance = typeof(ModContent).GetMethods()
-            .FirstOrDefault(method => method.Name == "GetInstance" && method.IsGenericMethodDefinition && method.GetParameters().Length == 0);
-        return getInstance?.MakeGenericMethod(type).Invoke(null, null);
     }
 }

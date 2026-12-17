@@ -285,6 +285,11 @@ HudRect craftArea = ConsoleMenuLayout.CraftingArea(wide);
 HudRect detailArea = ConsoleMenuLayout.DetailArea(craftArea);
 Check("detail pane sits on the right", MathF.Abs(detailArea.Right - craftArea.Right) < 0.001f && detailArea.Width == ConsoleMenuLayout.DetailWidth);
 Check("grid stays left of the detail pane", ConsoleMenuLayout.GridArea(craftArea).Right <= detailArea.X);
+HudRect widestStars = LegacyHudLayout.ManaBlockRect(20, 20, LegacyHudLayout.ResourceScreenWidth(wide.Width, true), true, 1.25f);
+Check("crafting content stays left of the widest star block", craftArea.Right < widestStars.X);
+Check("resources move left of the loadout column while the inventory is open",
+    LegacyHudLayout.ResourceScreenWidth(800f, true) == 800f - LegacyHudLayout.InventoryResourceInset
+    && LegacyHudLayout.ResourceScreenWidth(800f, false) == 800f);
 
 // Crafting focus.
 CraftingNavigator nav = new();

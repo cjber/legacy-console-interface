@@ -45,6 +45,10 @@ public static class LegacyHudLayout
     public const float ElementGap = 6f;
     public const float LifeTextHeight = 16f;
 
+    // Vanilla draws the loadout buttons in a column at the right edge while the inventory is open, so the
+    // hearts and stars move left of that column then instead of drawing over it.
+    public const float InventoryResourceInset = 44f;
+
     public const int HeartColumns = 10;
     public const int MaxHearts = 20;
     public const int StarRows = 10;
@@ -55,6 +59,10 @@ public static class LegacyHudLayout
     public const int BannerMaxSeconds = 6;
     public const int DefaultBannerSeconds = 3;
     public const int BannerDuration = DefaultBannerSeconds * TicksPerSecond;
+
+    /// <summary>The width the resource display is laid out against: narrower while the inventory is open.</summary>
+    public static float ResourceScreenWidth(float screenWidth, bool inventoryOpen) =>
+        inventoryOpen ? screenWidth - InventoryResourceInset : screenWidth;
 
     public static float EffectiveScale(float scale)
     {

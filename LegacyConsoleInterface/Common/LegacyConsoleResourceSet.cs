@@ -40,6 +40,8 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         current = snapshot;
     }
 
+    private static float ResourceWidth => LegacyHudLayout.ResourceScreenWidth(Main.screenWidth, Main.playerInventory);
+
     public override void DrawLife(SpriteBatch spriteBatch)
     {
         LegacyUiConfig config = ModContent.GetInstance<LegacyUiConfig>();
@@ -57,7 +59,7 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
 
         for (int index = 0; index < heartCount; index++)
         {
-            HudRect rect = LegacyHudLayout.HeartRect(index, heartCount, Main.screenWidth, scale);
+            HudRect rect = LegacyHudLayout.HeartRect(index, heartCount, ResourceWidth, scale);
             var destination = LegacyDraw.ToRectangle(rect);
             spriteBatch.Draw(heartEmpty.Value, destination, Color.White);
 
@@ -69,7 +71,7 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
 
         if (config.ShowHealthNumbers)
         {
-            HudRect block = LegacyHudLayout.LifeBlockRect(heartCount, Main.screenWidth, scale);
+            HudRect block = LegacyHudLayout.LifeBlockRect(heartCount, ResourceWidth, scale);
             string text = current.Life + "/" + current.LifeMax;
             float textScale = 0.78f * scale;
             Vector2 size = FontAssets.MouseText.Value.MeasureString(text) * textScale;
@@ -104,7 +106,7 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         int heartCount = LegacyHudLayout.HeartCount(current.AmountOfLifeHearts);
         for (int index = 0; index < starCount; index++)
         {
-            HudRect rect = LegacyHudLayout.ManaStarRect(index, starCount, heartCount, Main.screenWidth, config.ShowHealthNumbers, scale);
+            HudRect rect = LegacyHudLayout.ManaStarRect(index, starCount, heartCount, ResourceWidth, config.ShowHealthNumbers, scale);
             var destination = LegacyDraw.ToRectangle(rect);
             spriteBatch.Draw(starEmpty.Value, destination, Color.White);
 
@@ -129,7 +131,7 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
             Main.mouseY,
             snapshot.AmountOfLifeHearts,
             snapshot.AmountOfManaStars,
-            Main.screenWidth,
+            ResourceWidth,
             config.ShowHealthNumbers,
             scale);
         if (hover == ResourceHover.None)

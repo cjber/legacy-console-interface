@@ -64,7 +64,7 @@ cat > "$save/config.json" <<'JSON'
   "WindowBorderless": true,
   "DisplayWidth": 1600,
   "DisplayHeight": 900,
-  "UIScale": 1.0,
+  "UIScale": 1.5,
   "Zoom": 1.0,
   "MapEnabled": false,
   "AutoSave": false,
@@ -272,7 +272,7 @@ from PIL import Image, ImageStat
 
 out = Path(sys.argv[1])
 dest = Path("docs/screenshots")
-names = ["hud.png", "inventory.png", "config.png", "crafting.png", "radial.png"]
+names = ["hud.png", "inventory.png", "crafting.png", "radial.png"]
 failed = False
 for name in names:
     path = out / name
@@ -295,8 +295,8 @@ for name in names:
     if mean < 20.0 or std < 8.0:
         print("  rejected: dark or blank", file=sys.stderr)
         failed = True
-    if dark > 0.5:
-        print(f"  rejected: more than half dark pixels ({dark:.2f})", file=sys.stderr)
+    if dark > 0.15:
+        print(f"  rejected: more than 15 percent dark pixels ({dark:.2f})", file=sys.stderr)
         failed = True
 if failed:
     sys.exit(1)

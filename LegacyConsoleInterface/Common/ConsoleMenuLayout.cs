@@ -60,6 +60,11 @@ public static class ConsoleMenuLayout
     public const float DetailWidth = 340f;
     public const float DetailGap = 18f;
 
+    // The hearts and stars sit at the right edge of the panel: the loadout column inset, the margin and up
+    // to two star columns at the largest scale, plus a gap, so the crafting content never reaches them.
+    public const float ResourceReserve =
+        LegacyHudLayout.InventoryResourceInset + LegacyHudLayout.ResourceMargin + 2f * LegacyHudLayout.HeartPitch * 1.25f + 12f;
+
     public const int RepeatDelayTicks = 24;
     public const int RepeatIntervalTicks = 6;
 
@@ -147,7 +152,7 @@ public static class ConsoleMenuLayout
     {
         float top = panel.Y + TabTop + TabHeight + 16f;
         float bottom = panel.Bottom - LegacyHudLayout.PanelBorder - FooterHeight - 12f;
-        float width = Math.Max(0f, panel.Width - ContentInset * 2f);
+        float width = Math.Max(0f, panel.Width - ContentInset - ResourceReserve);
         return new HudRect(panel.X + ContentInset, top, width, Math.Max(0f, bottom - top));
     }
 

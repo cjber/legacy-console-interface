@@ -4,6 +4,14 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- The hearts and mana stars now sit left of the loadout buttons while the inventory is open, and the crafting tab leaves room for them, so they no longer draw over either.
+
+### Changed
+
+- The mod icon is now the heart sprite alone on a plain background.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

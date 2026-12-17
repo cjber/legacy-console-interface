@@ -14,10 +14,6 @@ The hotbar at the top left with the selected slot framed in gold, the item name 
 
 The console panel behind the vanilla inventory, with the equipment, crafting and Settings controls still in place.
 
-![The Legacy Console Interface settings page in tModLoader](docs/screenshots/config.png)
-
-Every part has its own switch, and the hotbar and resource display can be scaled, moved and faded.
-
 ## Install
 
 Requires tModLoader for Terraria 1.4.4, built and tested against tModLoader 2026.10.3.1.
