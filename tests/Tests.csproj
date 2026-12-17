@@ -1,11 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Program.cs" Link="Program.cs" />
     <Compile Include="../LegacyConsoleInterface/Common/LegacyHudLayout.cs" Link="LegacyHudLayout.cs" />
     <Compile Include="../LegacyConsoleInterface/Common/ResourceSetTracker.cs" Link="ResourceSetTracker.cs" />
   </ItemGroup>

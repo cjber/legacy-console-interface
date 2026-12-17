@@ -1,3 +1,3 @@
 # Third-party credits
 
-Legacy Console Interface contains no third-party code, assets or data. The interface textures, logo and mod icons are drawn by `tools/make_art.py`, and the images in `docs/screenshots/` are captures of Terraria with the mod loaded. Terraria and tModLoader are owned by their respective authors and are not redistributed here.
+Legacy Console Interface contains no third-party code, assets or data. Every interface texture, the panel and banner sprites, and the icon sizes are hand-placed pixel art drawn for this mod by `tools/make_art.py`. The images in `docs/screenshots/` are captures of Terraria with the mod loaded, made by `scripts/capture.sh` and the test-only capture helper under `tests/capture/`. Terraria and tModLoader are owned by their respective authors and are not redistributed here.

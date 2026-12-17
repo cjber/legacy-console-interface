@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="$(TmlDir)/tMLMod.targets" />
+  <PropertyGroup>
+    <AssemblyName>LegacyConsoleCapture</AssemblyName>
+    <RootNamespace>LegacyConsoleCapture</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TmlDir Condition="'$(TmlDir)' == ''">$(HOME)/.local/share/Steam/steamapps/common/tModLoader</TmlDir>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,693 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.GameContent.UI;
+using Terraria.GameContent.UI.Elements;
+using Terraria.GameContent.UI.States;
+using Terraria.GameInput;
+using Terraria.ID;
+using Terraria.IO;
+using Terraria.ModLoader;
+using Terraria.ModLoader.Config;
+using Terraria.UI;
+
+namespace LegacyConsoleCapture;
+
+/// <summary>
+/// Test-only client screenshot helper for scripts/capture.sh. Stages a fixed world, drives the
+/// real game UI and mod hooks, and saves the real game backbuffer as PNGs. It only runs when
+/// LEGACY_CONSOLE_CAPTURE=1 is set and is never part of the release mod.
+/// </summary>
+public class CaptureSystem : ModSystem
+{
+    private const string Prefix = "LEGACY_CONSOLE_CAPTURE";
+    private const string CapturePlayerName = "Capture";
+    private const int ConfigShot = 2;
+
+    private static readonly string[] ShotFiles =
+    {
+        "hud.png",
+        "inventory.png",
+        "config.png",
+    };
+
+    private bool active;
+    private string captureDir = "";
+    private bool done;
+    private int savedCount;
+    private int shotIndex = -1;
+    private int phase;
+    private int timer;
+    private bool waitingForSave;
+    private string pendingFile = "";
+    private int baseX;
+    private int groundY;
+    private Vector2 cameraFocus;
+
+    public override void Load()
+    {
+        active = Environment.GetEnvironmentVariable("LEGACY_CONSOLE_CAPTURE") == "1" && !Main.dedServ;
+        if (!active)
+            return;
+
+        captureDir = Environment.GetEnvironmentVariable("LEGACY_CONSOLE_CAPTURE_DIR") ?? "";
+        if (string.IsNullOrEmpty(captureDir))
+            captureDir = Path.Combine(Directory.GetCurrentDirectory(), "docs", "screenshots");
+
+        Directory.CreateDirectory(captureDir);
+        Main.OnPostDraw += OnPostDraw;
+        Mod.Logger.Info($"{Prefix} START dir={captureDir}");
+    }
+
+    public override void Unload()
+    {
+        if (active)
+            Main.OnPostDraw -= OnPostDraw;
+    }
+
+    public override void PostSetupContent()
+    {
+        if (active)
+            EnsureCapturePlayer();
+    }
+
+    public override void OnWorldLoad()
+    {
+        if (!active || Main.dedServ)
+            return;
+
+        done = false;
+        savedCount = 0;
+        shotIndex = -1;
+        phase = 0;
+        timer = 0;
+        waitingForSave = false;
+    }
+
+    public override void ModifyScreenPosition()
+    {
+        if (!active || done || Main.dedServ || Main.gameMenu)
+            return;
+
+        Main.screenPosition = cameraFocus - new Vector2(Main.screenWidth / 2f, Main.screenHeight / 2f);
+    }
+
+    public override void PostUpdateEverything()
+    {
+        if (!active || Main.dedServ || done || Main.gameMenu)
+            return;
+
+        Player player = Main.LocalPlayer;
+        if (player == null || !player.active)
+            return;
+
+        if (shotIndex < 0)
+        {
+            if (savedCount >= ShotFiles.Length)
+            {
+                done = true;
+                Mod.Logger.Info($"{Prefix} DONE");
+                Main.instance.Exit();
+                return;
+            }
+
+            StartShot(savedCount);
+            return;
+        }
+
+        if (shotIndex == ConfigShot)
+            return;
+
+        ApplyAmbientState();
+        ClearClutter();
+        KeepPlayerStill();
+        timer++;
+        if (shotIndex == 0)
+            UpdateHudShot();
+        else
+            UpdateInventoryShot();
+    }
+
+    private void EnsureCapturePlayer()
+    {
+        string players = Main.PlayerPath;
+        if (string.IsNullOrEmpty(players))
+            players = Path.Combine(Main.SavePath, "Players");
+
+        string path = Path.Combine(players, CapturePlayerName + ".plr");
+        if (File.Exists(path))
+            return;
+
+        Directory.CreateDirectory(players);
+        Player player = new();
+        player.name = CapturePlayerName;
+        player.difficulty = 0;
+        player.statLifeMax = 100;
+        player.statLife = 100;
+        player.statManaMax = 20;
+        player.statMana = 20;
+        PlayerFileData.CreateAndSave(player);
+        Mod.Logger.Info($"{Prefix} created capture player");
+    }
+
+    private void StartShot(int index)
+    {
+        shotIndex = index;
+        phase = 0;
+        timer = 0;
+        waitingForSave = false;
+        Main.HoverItem = new Item();
+        Main.hoverItemName = "";
+        Main.mouseText = false;
+        Main.chatMonitor.Clear();
+        Main.playerInventory = false;
+        Main.MouseShowBuildingGrid = false;
+        Main.SmartCursorWanted_Mouse = false;
+        Main.mouseX = Main.screenWidth - 5;
+        Main.mouseY = Main.screenHeight - 5;
+
+        Player player = Main.LocalPlayer;
+        ClearPlayer(player);
+        SetPlayerGear(player);
+        if (baseX == 0)
+            StageWorld(player);
+
+        ApplyAmbientState();
+        MovePlayerForShot(player);
+        Lighting.Clear();
+        Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
+    }
+
+    private void SetPlayerGear(Player player)
+    {
+        player.statLifeMax = 500;
+        player.statLifeMax2 = 500;
+        player.statLife = 480;
+        player.statManaMax = 200;
+        player.statManaMax2 = 200;
+        player.statMana = 130;
+
+        player.armor[0].SetDefaults(ItemID.HallowedHelmet);
+        player.armor[1].SetDefaults(ItemID.HallowedPlateMail);
+        player.armor[2].SetDefaults(ItemID.HallowedGreaves);
+
+        player.inventory[0].SetDefaults(ItemID.TerraBlade);
+        player.inventory[1].SetDefaults(ItemID.Picksaw);
+        player.inventory[2].SetDefaults(ItemID.MoltenHamaxe);
+        player.inventory[3].SetDefaults(ItemID.Torch);
+        player.inventory[3].stack = 99;
+        player.inventory[4].SetDefaults(ItemID.GreaterHealingPotion);
+        player.inventory[4].stack = 15;
+        player.inventory[5].SetDefaults(ItemID.MagicMirror);
+        player.inventory[6].SetDefaults(ItemID.Wood);
+        player.inventory[6].stack = 999;
+        player.inventory[7].SetDefaults(ItemID.StoneBlock);
+        player.inventory[7].stack = 999;
+        player.inventory[8].SetDefaults(ItemID.Campfire);
+        player.inventory[8].stack = 2;
+        player.inventory[9].SetDefaults(ItemID.GoldCoin);
+        player.inventory[9].stack = 37;
+
+        player.inventory[10].SetDefaults(ItemID.IronBroadsword);
+        player.inventory[11].SetDefaults(ItemID.CopperPickaxe);
+        player.inventory[12].SetDefaults(ItemID.CopperAxe);
+        player.inventory[13].SetDefaults(ItemID.DirtBlock);
+        player.inventory[13].stack = 999;
+        player.inventory[14].SetDefaults(ItemID.Gel);
+        player.inventory[14].stack = 42;
+        player.inventory[15].SetDefaults(ItemID.Rope);
+        player.inventory[15].stack = 120;
+        player.inventory[16].SetDefaults(ItemID.Bomb);
+        player.inventory[16].stack = 8;
+        player.inventory[17].SetDefaults(ItemID.RecallPotion);
+        player.inventory[17].stack = 3;
+        player.inventory[18].SetDefaults(ItemID.SpelunkerPotion);
+        player.inventory[18].stack = 2;
+        player.inventory[19].SetDefaults(ItemID.FeatherfallPotion);
+        player.inventory[19].stack = 4;
+        player.inventory[20].SetDefaults(ItemID.WoodPlatform);
+        player.inventory[20].stack = 200;
+        player.inventory[21].SetDefaults(ItemID.Glass);
+        player.inventory[21].stack = 30;
+        player.inventory[22].SetDefaults(ItemID.Sapphire);
+        player.inventory[23].SetDefaults(ItemID.Ruby);
+        player.inventory[24].SetDefaults(ItemID.Amethyst);
+        player.inventory[25].SetDefaults(ItemID.Topaz);
+        player.inventory[26].SetDefaults(ItemID.Emerald);
+        player.inventory[27].SetDefaults(ItemID.Diamond);
+
+        player.inventory[50].SetDefaults(ItemID.GoldCoin);
+        player.inventory[50].stack = 63;
+        player.inventory[51].SetDefaults(ItemID.SilverCoin);
+        player.inventory[51].stack = 99;
+        player.inventory[52].SetDefaults(ItemID.CopperCoin);
+        player.inventory[52].stack = 45;
+        player.inventory[54].SetDefaults(ItemID.FlamingArrow);
+        player.inventory[54].stack = 200;
+        player.inventory[55].SetDefaults(ItemID.MusketBall);
+        player.inventory[55].stack = 150;
+    }
+
+    private void MovePlayerForShot(Player player)
+    {
+        int tileX = baseX + 1;
+        player.position = new Vector2(tileX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
+        player.velocity = Vector2.Zero;
+        player.fallStart = (int)(player.position.Y / 16f);
+        player.fallStart2 = player.fallStart;
+        player.direction = 1;
+        player.itemAnimation = 0;
+        player.itemTime = 0;
+        player.selectedItem = shotIndex == 0 ? 1 : 0;
+        cameraFocus = new Vector2((baseX + 1.5f) * 16f, (groundY - 6.5f) * 16f);
+    }
+
+    private void UpdateHudShot()
+    {
+        Player player = Main.LocalPlayer;
+        if (phase == 0)
+        {
+            player.selectedItem = 1;
+            if (timer >= 12)
+            {
+                player.selectedItem = 0;
+                phase = 1;
+                timer = 0;
+            }
+            return;
+        }
+
+        if (phase == 1 && timer >= 45)
+        {
+            phase = 2;
+            RequestSave(ShotFiles[shotIndex]);
+        }
+    }
+
+    private void UpdateInventoryShot()
+    {
+        Main.playerInventory = true;
+        Main.npcChatText = "";
+        if (phase == 0 && timer >= 45)
+        {
+            phase = 1;
+            RequestSave(ShotFiles[shotIndex]);
+        }
+    }
+
+    private void UpdateConfigShotFrame()
+    {
+        timer++;
+        Main.playerInventory = false;
+        ApplyAmbientState();
+        if (phase == 0)
+        {
+            if (timer >= 20)
+            {
+                if (!OpenModConfig())
+                {
+                    Fail("could not open the Legacy Console Interface config");
+                    return;
+                }
+
+                Mod.Logger.Info($"{Prefix} opened config");
+                phase = 1;
+                timer = 0;
+            }
+            return;
+        }
+
+        if (phase == 1 && timer >= 60)
+        {
+            phase = 2;
+            RequestSave(ShotFiles[shotIndex]);
+        }
+    }
+
+    private static bool OpenModConfig()
+    {
+        Type configType = FindModType("LegacyConsoleInterface.Common.LegacyUiConfig");
+        object config = GetConfig(configType);
+        if (config == null)
+            return false;
+
+        MethodInfo open = configType.GetMethod(
+            "Open",
+            new[] { typeof(Action), typeof(string), typeof(bool), typeof(bool) });
+        if (open == null)
+            return false;
+        open.Invoke(config, new object[] { null, null, true, true });
+        return true;
+    }
+
+    private void KeepPlayerStill()
+    {
+        Player player = Main.LocalPlayer;
+        player.velocity = Vector2.Zero;
+        player.itemAnimation = 0;
+        player.itemTime = 0;
+    }
+
+    private void ApplyAmbientState()
+    {
+        Main.dayTime = true;
+        Main.time = 27000.0;
+        Main.dayRate = 0.0;
+        Main.bloodMoon = false;
+        Main.eclipse = false;
+        Main.pumpkinMoon = false;
+        Main.snowMoon = false;
+        Main.slimeRain = false;
+        Main.invasionType = 0;
+        Main.raining = false;
+        Main.maxRaining = 0f;
+        Main.cloudAlpha = 0f;
+        Main.GraveyardVisualIntensity = 0f;
+        Main.GameZoomTarget = 1.5f;
+        Main.SmartCursorWanted_Mouse = false;
+        Player player = Main.LocalPlayer;
+        player.statLifeMax = 500;
+        player.statLifeMax2 = 500;
+        player.statLife = 480;
+        player.statManaMax = 200;
+        player.statManaMax2 = 200;
+        player.statMana = 130;
+    }
+
+    private static void ClearClutter()
+    {
+        InGameNotificationsTracker.Clear();
+        for (int i = 0; i < Main.npc.Length; i++)
+        {
+            if (Main.npc[i].active && Main.npc[i].type != NPCID.TargetDummy)
+                Main.npc[i].active = false;
+        }
+
+        for (int i = 0; i < Main.item.Length; i++)
+        {
+            if (Main.item[i].active)
+                Main.item[i].active = false;
+        }
+
+        for (int i = 0; i < Main.projectile.Length; i++)
+        {
+            if (Main.projectile[i].active)
+                Main.projectile[i].active = false;
+        }
+
+        for (int i = 0; i < Main.popupText.Length; i++)
+            Main.popupText[i].active = false;
+    }
+
+    private void RequestSave(string file)
+    {
+        waitingForSave = true;
+        pendingFile = file;
+    }
+
+    private void OnPostDraw(GameTime gameTime)
+    {
+        if (!active || done || Main.dedServ)
+            return;
+
+        if (shotIndex == ConfigShot && !waitingForSave)
+            UpdateConfigShotFrame();
+        if (!waitingForSave)
+            return;
+
+        waitingForSave = false;
+        string path = Path.Combine(captureDir, pendingFile);
+        try
+        {
+            SaveScreenshot(path);
+        }
+        catch (Exception exception)
+        {
+            Fail($"could not save {pendingFile}: {exception}");
+            return;
+        }
+
+        Mod.Logger.Info($"{Prefix} SAVED {pendingFile}");
+        savedCount++;
+        shotIndex = -1;
+        phase = 0;
+        timer = 0;
+        if (savedCount >= ShotFiles.Length)
+        {
+            done = true;
+            Mod.Logger.Info($"{Prefix} DONE");
+            Main.instance.Exit();
+        }
+    }
+
+    private void SaveScreenshot(string path)
+    {
+        GraphicsDevice graphics = Main.instance.GraphicsDevice;
+        int width = graphics.PresentationParameters.BackBufferWidth;
+        int height = graphics.PresentationParameters.BackBufferHeight;
+        Color[] data = new Color[width * height];
+        graphics.GetBackBufferData(data);
+        using Texture2D texture = new(graphics, width, height);
+        texture.SetData(data);
+        using FileStream stream = File.Create(path);
+        texture.SaveAsPng(stream, width, height);
+    }
+
+    private void Fail(string message)
+    {
+        Mod.Logger.Error($"{Prefix} FAIL {message}");
+        done = true;
+        Main.instance.Exit();
+    }
+
+    private static void ClearPlayer(Player player)
+    {
+        for (int i = 0; i < player.inventory.Length; i++)
+            player.inventory[i].SetDefaults(ItemID.None);
+
+        for (int i = 0; i < player.armor.Length; i++)
+            player.armor[i].SetDefaults(ItemID.None);
+
+        for (int i = 0; i < player.dye.Length; i++)
+            player.dye[i].SetDefaults(ItemID.None);
+
+        for (int i = 0; i < player.miscEquips.Length; i++)
+        {
+            player.miscEquips[i].SetDefaults(ItemID.None);
+            player.miscDyes[i].SetDefaults(ItemID.None);
+        }
+
+        player.selectedItem = 0;
+        player.itemAnimation = 0;
+        player.itemTime = 0;
+        player.velocity = Vector2.Zero;
+    }
+
+    private void StageWorld(Player player)
+    {
+        baseX = Main.spawnTileX;
+        groundY = FindGroundY(baseX);
+        BuildClearing();
+        BuildHouse();
+        BuildCamp();
+        player.position = new Vector2(baseX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
+        Lighting.Clear();
+        Mod.Logger.Info($"{Prefix} staged world baseX={baseX} groundY={groundY}");
+    }
+
+    private int FindGroundY(int x)
+    {
+        int start = Math.Clamp(Main.spawnTileY - 8, 40, Main.maxTilesY - 80);
+        for (int y = start; y < Main.maxTilesY - 40; y++)
+        {
+            Tile tile = Main.tile[x, y];
+            if (!tile.HasTile)
+                continue;
+
+            if (tile.TileType == TileID.Grass
+                || tile.TileType == TileID.Dirt
+                || tile.TileType == TileID.Stone
+                || tile.TileType == TileID.Sand
+                || tile.TileType == TileID.SnowBlock)
+                return y;
+        }
+
+        return Math.Clamp(Main.spawnTileY, 60, Main.maxTilesY - 60);
+    }
+
+    private void BuildClearing()
+    {
+        int left = baseX - 20;
+        int right = baseX + 22;
+        int top = Math.Max(5, groundY - 36);
+        int bottom = Math.Min(Main.maxTilesY - 10, groundY + 18);
+        for (int x = left; x <= right; x++)
+        {
+            for (int y = top; y <= bottom; y++)
+            {
+                Tile tile = Main.tile[x, y];
+                tile.HasTile = false;
+                tile.WallType = WallID.None;
+                tile.LiquidAmount = 0;
+                tile.HasActuator = false;
+                tile.IsActuated = false;
+                tile.RedWire = false;
+                tile.GreenWire = false;
+                tile.BlueWire = false;
+                tile.YellowWire = false;
+                tile.TileFrameX = 0;
+                tile.TileFrameY = 0;
+            }
+        }
+
+        for (int x = left; x <= right; x++)
+        {
+            for (int y = groundY; y <= bottom; y++)
+            {
+                int type = TileID.Dirt;
+                if (y == groundY)
+                    type = TileID.Grass;
+                else if (y > groundY + 6)
+                    type = TileID.Stone;
+
+                SetTile(x, y, (ushort)type);
+            }
+        }
+    }
+
+    private void BuildHouse()
+    {
+        int left = baseX - 16;
+        int right = baseX - 5;
+        int floor = groundY - 1;
+        int top = groundY - 8;
+        for (int x = left; x <= right; x++)
+        {
+            SetTile(x, top, TileID.WoodBlock);
+            SetTile(x, floor, TileID.WoodBlock);
+        }
+
+        for (int y = top; y <= floor; y++)
+        {
+            SetTile(left, y, TileID.WoodBlock);
+            SetTile(right, y, TileID.WoodBlock);
+        }
+
+        for (int x = left + 1; x < right; x++)
+        {
+            for (int y = top + 1; y < floor; y++)
+                SetWall(x, y, WallID.Wood);
+        }
+
+        for (int y = floor - 2; y >= floor - 4; y--)
+        {
+            Tile door = Main.tile[right, y];
+            door.HasTile = false;
+            door.WallType = WallID.Wood;
+        }
+
+        for (int x = left - 1; x <= right + 1; x++)
+            SetTile(x, top - 1, TileID.WoodBlock);
+
+        WorldGen.PlaceObject(left + 4, groundY - 2, TileID.Tables, true, 0);
+        WorldGen.PlaceObject(left + 3, groundY - 2, TileID.Chairs, true, 0);
+        WorldGen.PlaceObject(left + 1, groundY - 2, TileID.Containers, true, 0);
+        WorldGen.PlaceTile(left + 7, groundY - 5, TileID.Torches, true);
+        WorldGen.PlaceTile(right - 3, groundY - 5, TileID.Torches, true);
+        WorldGen.PlaceObject(left + 8, groundY - 2, TileID.WorkBenches, true, 0);
+        FrameArea(left - 3, top - 3, right + 3, groundY + 2);
+    }
+
+    private void BuildCamp()
+    {
+        bool campfire = PlaceNear(baseX + 6, groundY - 1, TileID.Campfire);
+        Mod.Logger.Info($"{Prefix} campfire placed={campfire}");
+        WorldGen.PlaceObject(baseX - 2, groundY - 1, TileID.WorkBenches, true, 0);
+        WorldGen.PlaceObject(baseX + 12, groundY - 1, TileID.Containers, true, 1);
+        WorldGen.PlaceObject(baseX + 13, groundY - 1, TileID.Chairs, true, 0);
+        for (int i = 0; i < 2; i++)
+        {
+            int x = baseX + 4 + i * 7;
+            WorldGen.PlaceTile(x, groundY - 1, TileID.WoodBlock, true);
+            WorldGen.PlaceTile(x, groundY - 2, TileID.WoodBlock, true);
+            WorldGen.PlaceTile(x, groundY - 3, TileID.WoodBlock, true);
+            WorldGen.PlaceTile(x, groundY - 4, TileID.Torches, true);
+        }
+
+        bool sunflower = PlaceNear(baseX + 9, groundY - 1, TileID.Sunflower);
+        Mod.Logger.Info($"{Prefix} sunflower placed={sunflower}");
+        FrameArea(baseX - 3, groundY - 8, baseX + 17, groundY + 2);
+    }
+
+    private static bool PlaceNear(int x, int y, ushort type)
+    {
+        for (int dy = 0; dy < 3; dy++)
+        {
+            for (int dx = -2; dx <= 2; dx++)
+            {
+                if (WorldGen.PlaceObject(x + dx, y - dy, type, true, 0))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static void SetTile(int x, int y, ushort type)
+    {
+        Tile tile = Main.tile[x, y];
+        tile.HasTile = true;
+        tile.TileType = type;
+        tile.TileFrameX = 0;
+        tile.TileFrameY = 0;
+        tile.HasActuator = false;
+        tile.IsActuated = false;
+        tile.LiquidAmount = 0;
+    }
+
+    private static void SetWall(int x, int y, ushort type)
+    {
+        Tile tile = Main.tile[x, y];
+        tile.WallType = type;
+        tile.WallFrameX = 0;
+        tile.WallFrameY = 0;
+    }
+
+    private static void FrameArea(int left, int top, int right, int bottom)
+    {
+        for (int x = left; x <= right; x++)
+        {
+            for (int y = top; y <= bottom; y++)
+            {
+                if (x >= 0 && x < Main.maxTilesX && y >= 0 && y < Main.maxTilesY)
+                    WorldGen.SquareTileFrame(x, y, resetFrame: true);
+            }
+        }
+    }
+
+    private static Type FindModType(string fullName)
+    {
+        return AppDomain.CurrentDomain.GetAssemblies()
+            .Select(assembly => assembly.GetType(fullName, throwOnError: false))
+            .FirstOrDefault(type => type != null);
+    }
+
+    private static object GetConfig(Type type)
+    {
+        if (type == null)
+            return null;
+
+        FieldInfo instance = type.GetField("Instance", BindingFlags.Public | BindingFlags.Static);
+        if (instance?.GetValue(null) is ModConfig fieldConfig)
+            return fieldConfig;
+
+        MethodInfo getInstance = typeof(ModContent).GetMethods()
+            .FirstOrDefault(method => method.Name == "GetInstance" && method.IsGenericMethodDefinition && method.GetParameters().Length == 0);
+        return getInstance?.MakeGenericMethod(type).Invoke(null, null);
+    }
+}

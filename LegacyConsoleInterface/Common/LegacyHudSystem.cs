@@ -30,6 +30,9 @@ public class LegacyHudSystem : ModSystem
     private readonly ResourceSetTracker resourceSetTracker = new();
     private Asset<Texture2D> slotBack;
     private Asset<Texture2D> slotSelected;
+    private Asset<Texture2D> panelTexture;
+    private Asset<Texture2D> bannerTexture;
+    private Asset<Texture2D> trimTexture;
     private int bannerTimer;
     private string bannerText = "";
     private int lastSelectedSlot = -1;
@@ -40,6 +43,9 @@ public class LegacyHudSystem : ModSystem
     {
         slotBack = null;
         slotSelected = null;
+        panelTexture = null;
+        bannerTexture = null;
+        trimTexture = null;
         resourceSetTracker.Reset();
     }
 
@@ -336,16 +342,26 @@ public class LegacyHudSystem : ModSystem
         if (alpha <= 0f)
             return;
 
+        if (bannerTexture == null)
+            bannerTexture = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacyBanner");
+        if (!bannerTexture.IsLoaded)
+            return;
+
         const float textScale = 0.86f;
         Vector2 textSize = FontAssets.MouseText.Value.MeasureString(text) * textScale;
         HudRect bounds = LegacyHudLayout.HotbarBounds(LegacyHudLayout.HotbarSlotCount, scale, originX, LegacyHudLayout.HotbarOriginY);
         float boxWidth = textSize.X + 24f;
-        float boxHeight = 26f;
+        float boxHeight = 28f;
         float boxX = Math.Max(6f, bounds.X + (bounds.Width - boxWidth) * 0.5f);
         float boxY = bounds.Bottom + 8f;
 
-        FillRect(spriteBatch, boxX, boxY, boxWidth, boxHeight, new Color(8, 16, 34) * (0.78f * alpha));
-        DrawBorder(spriteBatch, new HudRect(boxX, boxY, boxWidth, boxHeight), new Color(255, 210, 96) * (0.8f * alpha), 1f);
+        FillRect(spriteBatch, boxX, boxY, boxWidth, boxHeight, new Color(20, 35, 63) * (0.86f * alpha));
+        DrawNineSliceFrame(
+            spriteBatch,
+            bannerTexture.Value,
+            new HudRect(boxX, boxY, boxWidth, boxHeight),
+            LegacyHudLayout.BannerBorder,
+            Color.White * alpha);
         ChatManager.DrawColorCodedStringWithShadow(
             spriteBatch,
             FontAssets.MouseText.Value,
@@ -372,29 +388,28 @@ public class LegacyHudSystem : ModSystem
         if (panel.Width <= 0f || panel.Height <= 0f)
             return true;
 
-        FillRect(spriteBatch, 0f, 0f, Main.screenWidth, Main.screenHeight, new Color(3, 7, 16) * 0.5f);
-        FillRect(spriteBatch, panel.X, panel.Y, panel.Width, panel.Height, new Color(17, 33, 60) * 0.9f);
-        FillRect(spriteBatch, panel.X, panel.Y, panel.Width, panel.Height * 0.42f, new Color(29, 54, 94) * 0.38f);
-        FillRect(spriteBatch, panel.X, panel.Y + panel.Height * 0.42f, panel.Width, panel.Height * 0.3f, new Color(20, 39, 72) * 0.24f);
+        if (panelTexture == null)
+            panelTexture = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacyPanel");
+        if (trimTexture == null)
+            trimTexture = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacyTrim");
+        if (!panelTexture.IsLoaded || !trimTexture.IsLoaded)
+            return true;
 
-        float headerHeight = 30f;
+        float border = LegacyHudLayout.PanelBorder;
         float footerHeight = 26f;
-        FillRect(spriteBatch, panel.X, panel.Y, panel.Width, headerHeight, new Color(8, 17, 34) * 0.95f);
-        FillRect(spriteBatch, panel.X, panel.Y + headerHeight, panel.Width, 2f, new Color(255, 206, 84) * 0.85f);
-        FillRect(spriteBatch, panel.X, panel.Bottom - footerHeight, panel.Width, footerHeight, new Color(8, 17, 34) * 0.95f);
-        FillRect(spriteBatch, panel.X, panel.Bottom - footerHeight - 2f, panel.Width, 2f, new Color(255, 206, 84) * 0.85f);
+        float footerTop = panel.Bottom - border - footerHeight;
 
-        for (int stripe = 0; stripe < 5; stripe++)
-        {
-            float stripeY = panel.Y + headerHeight + 18f + stripe * 46f;
-            if (stripeY > panel.Bottom - footerHeight - 20f)
-                break;
-            FillRect(spriteBatch, panel.X + 4f, stripeY, panel.Width - 8f, 1f, new Color(110, 155, 215) * 0.08f);
-        }
-
-        DrawBorder(spriteBatch, panel, new Color(92, 139, 204), 3f);
-        DrawBorder(spriteBatch, panel.Inflate(-4f), new Color(255, 206, 84) * 0.62f, 1f);
-        DrawCornerBrackets(spriteBatch, panel, 18f, 3f, new Color(255, 218, 112));
+        FillRect(spriteBatch, 0f, 0f, Main.screenWidth, Main.screenHeight, new Color(4, 8, 18) * 0.55f);
+        FillRect(spriteBatch, panel.X, panel.Y, panel.Width, panel.Height, new Color(20, 35, 63) * 0.95f);
+        FillRect(
+            spriteBatch,
+            panel.X + border,
+            footerTop + 4f,
+            panel.Width - border * 2f,
+            footerHeight - 4f,
+            new Color(13, 23, 43) * 0.95f);
+        DrawTiledStrip(spriteBatch, trimTexture.Value, panel.X + border, footerTop, panel.Width - border * 2f, Color.White);
+        DrawNineSliceFrame(spriteBatch, panelTexture.Value, panel, LegacyHudLayout.PanelBorder, Color.White);
         return true;
     }
 
@@ -413,13 +428,12 @@ public class LegacyHudSystem : ModSystem
         if (panel.Width <= 0f || panel.Height <= 0f)
             return true;
 
-        float headerHeight = 30f;
         string title = Language.GetTextValue("Mods.LegacyConsoleInterface.UI.InventoryTitle");
         const float titleScale = 0.82f;
         Vector2 titleSize = FontAssets.MouseText.Value.MeasureString(title) * titleScale;
         Vector2 titlePosition = new(
             panel.X + (panel.Width - titleSize.X) * 0.5f,
-            panel.Y + (headerHeight - titleSize.Y) * 0.5f - 1f);
+            panel.Y + 10f);
         ChatManager.DrawColorCodedStringWithShadow(
             spriteBatch,
             FontAssets.MouseText.Value,
@@ -430,13 +444,15 @@ public class LegacyHudSystem : ModSystem
             Vector2.Zero,
             new Vector2(titleScale));
 
+        float border = LegacyHudLayout.PanelBorder;
         float footerHeight = 26f;
+        float footerTop = panel.Bottom - border - footerHeight;
         string footer = Language.GetTextValue("Mods.LegacyConsoleInterface.UI.InventoryFooter");
         const float footerScale = 0.68f;
         Vector2 footerSize = FontAssets.MouseText.Value.MeasureString(footer) * footerScale;
         Vector2 footerPosition = new(
             panel.X + (panel.Width - footerSize.X) * 0.5f,
-            panel.Bottom - footerHeight + (footerHeight - footerSize.Y) * 0.5f - 1f);
+            footerTop + 4f + (footerHeight - 4f - footerSize.Y) * 0.5f - 1f);
         ChatManager.DrawColorCodedStringWithShadow(
             spriteBatch,
             FontAssets.MouseText.Value,
@@ -446,7 +462,6 @@ public class LegacyHudSystem : ModSystem
             0f,
             Vector2.Zero,
             new Vector2(footerScale));
-
         return true;
     }
 
@@ -465,29 +480,78 @@ public class LegacyHudSystem : ModSystem
             color);
     }
 
-    private static void DrawBorder(SpriteBatch spriteBatch, HudRect rect, Color color, float thickness)
+    private static void DrawNineSliceFrame(SpriteBatch spriteBatch, Texture2D texture, HudRect bounds, int border, Color color)
     {
-        FillRect(spriteBatch, rect.X, rect.Y, rect.Width, thickness, color);
-        FillRect(spriteBatch, rect.X, rect.Bottom - thickness, rect.Width, thickness, color);
-        FillRect(spriteBatch, rect.X, rect.Y, thickness, rect.Height, color);
-        FillRect(spriteBatch, rect.Right - thickness, rect.Y, thickness, rect.Height, color);
+        int x = (int)MathF.Round(bounds.X);
+        int y = (int)MathF.Round(bounds.Y);
+        int width = Math.Max(1, (int)MathF.Round(bounds.Width));
+        int height = Math.Max(1, (int)MathF.Round(bounds.Height));
+        int textureWidth = texture.Width;
+        int textureHeight = texture.Height;
+        if (width < border * 2 + 1 || height < border * 2 + 1 || textureWidth <= border * 2 || textureHeight <= border * 2)
+        {
+            spriteBatch.Draw(texture, new Rectangle(x, y, width, height), color);
+            return;
+        }
+
+        spriteBatch.Draw(texture, new Rectangle(x, y, border, border), new Rectangle(0, 0, border, border), color);
+        spriteBatch.Draw(texture, new Rectangle(x + width - border, y, border, border), new Rectangle(textureWidth - border, 0, border, border), color);
+        spriteBatch.Draw(texture, new Rectangle(x, y + height - border, border, border), new Rectangle(0, textureHeight - border, border, border), color);
+        spriteBatch.Draw(
+            texture,
+            new Rectangle(x + width - border, y + height - border, border, border),
+            new Rectangle(textureWidth - border, textureHeight - border, border, border),
+            color);
+
+        int horizontalSpan = width - border * 2;
+        int segmentWidth = textureWidth - border * 2;
+        for (int offset = 0; offset < horizontalSpan; offset += segmentWidth)
+        {
+            int part = Math.Min(segmentWidth, horizontalSpan - offset);
+            spriteBatch.Draw(
+                texture,
+                new Rectangle(x + border + offset, y, part, border),
+                new Rectangle(border, 0, part, border),
+                color);
+            spriteBatch.Draw(
+                texture,
+                new Rectangle(x + border + offset, y + height - border, part, border),
+                new Rectangle(border, textureHeight - border, part, border),
+                color);
+        }
+
+        int verticalSpan = height - border * 2;
+        int segmentHeight = textureHeight - border * 2;
+        for (int offset = 0; offset < verticalSpan; offset += segmentHeight)
+        {
+            int part = Math.Min(segmentHeight, verticalSpan - offset);
+            spriteBatch.Draw(
+                texture,
+                new Rectangle(x, y + border + offset, border, part),
+                new Rectangle(0, border, border, part),
+                color);
+            spriteBatch.Draw(
+                texture,
+                new Rectangle(x + width - border, y + border + offset, border, part),
+                new Rectangle(textureWidth - border, border, border, part),
+                color);
+        }
     }
 
-    private static void DrawCornerBrackets(SpriteBatch spriteBatch, HudRect rect, float length, float thickness, Color color)
+    private static void DrawTiledStrip(SpriteBatch spriteBatch, Texture2D texture, float x, float y, float width, Color color)
     {
-        float inset = 7f;
-        float left = rect.X + inset;
-        float right = rect.Right - inset;
-        float top = rect.Y + inset;
-        float bottom = rect.Bottom - inset;
-
-        FillRect(spriteBatch, left, top, length, thickness, color);
-        FillRect(spriteBatch, left, top, thickness, length, color);
-        FillRect(spriteBatch, right - length, top, length, thickness, color);
-        FillRect(spriteBatch, right - thickness, top, thickness, length, color);
-        FillRect(spriteBatch, left, bottom - thickness, length, thickness, color);
-        FillRect(spriteBatch, left, bottom - length, thickness, length, color);
-        FillRect(spriteBatch, right - length, bottom - thickness, length, thickness, color);
-        FillRect(spriteBatch, right - thickness, bottom - length, thickness, length, color);
+        int startX = (int)MathF.Round(x);
+        int startY = (int)MathF.Round(y);
+        int remaining = Math.Max(0, (int)MathF.Round(width));
+        int segmentWidth = texture.Width;
+        for (int offset = 0; offset < remaining; offset += segmentWidth)
+        {
+            int part = Math.Min(segmentWidth, remaining - offset);
+            spriteBatch.Draw(
+                texture,
+                new Rectangle(startX + offset, startY, part, texture.Height),
+                new Rectangle(0, 0, part, texture.Height),
+                color);
+        }
     }
 }
