@@ -1,0 +1,5 @@
+author = cjber
+version = 1.0.0
+displayName = Legacy Console Capture Helper
+homepage = https://github.com/cjber/legacy-console-interface
+side = Both

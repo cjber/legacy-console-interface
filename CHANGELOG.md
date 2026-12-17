@@ -4,6 +4,12 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- Redrew the hotbar slots, selected slot frame, hearts, mana stars, inventory panel, selected item banner and icons as hand-placed pixel art.
+- The inventory panel now fills the screen with a gold and blue pixel border, a title and an `Esc  Back` footer hint.
+- Grouped the configuration options by part of the interface.
+
 ## [1.1.0] - 2026-12-17
 
 ### Added
