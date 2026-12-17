@@ -1,7 +1,7 @@
 <p align="center"><img src="media/icon-400.png" width="96" height="96" alt="Legacy Console Interface icon"></p>
 <h1 align="center">Legacy Console Interface</h1>
 
-Legacy Console Interface is a client-side tModLoader mod that gives Terraria 1.4.4 the Xbox 360 console interface. It puts your ten hotbar slots at the top left, draws life as two rows of hearts and mana as a column of blue stars at the top right, shows the selected item name briefly below the hotbar, and frames the inventory in a blue and gold console panel. The panel has Inventory and Crafting tabs: the Crafting tab is a console style crafting screen you can drive with a controller, the movement keys or the mouse. Holding V opens a radial hotbar for picking a slot without the number keys.
+Legacy Console Interface is a client-side tModLoader mod that gives Terraria 1.4.4 the Xbox 360 console interface. It puts your ten hotbar slots at the top left, draws life as two rows of hearts and mana as a column of blue stars at the top right, shows the selected item name briefly below the hotbar, and frames the inventory in a blue and gold console panel. The panel has Inventory and Crafting tabs: the Crafting tab is a console style crafting screen you can drive with a controller, the movement keys or the mouse. Holding the Radial hotbar key opens a ring of hotbar slots for picking a slot without the number keys.
 
 [![CI](https://github.com/cjber/legacy-console-interface/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/legacy-console-interface/actions/workflows/ci.yml)
 [![Release](https://github.com/cjber/legacy-console-interface/actions/workflows/release.yml/badge.svg)](https://github.com/cjber/legacy-console-interface/actions/workflows/release.yml)
@@ -31,8 +31,8 @@ From source, with the .NET 8 SDK and tModLoader 1.4.4 installed: clone this repo
 1. Enable **Legacy Console Interface** and enter a world. The hotbar moves to the top left, your hearts and mana stars move to the top right, and the selected slot has a bright gold frame.
 2. Pick a slot with the number keys, the mouse wheel or a click. The item name appears below the hotbar and fades after three seconds.
 3. Press Esc to open the inventory. The blue and gold console panel frames the vanilla slots; chests, shops and equipment work as usual.
-4. Press X to switch to the Crafting tab (Z goes back). Pick a category with A and D, move down into the list, and press Space to craft the highlighted item. On a controller, use LT and RT for the tabs, the D-pad to move and A to craft.
-5. Close the inventory and hold V. The ten hotbar slots appear in a ring; point at one with the mouse or the left stick and let go to select it.
+4. Click the Crafting tab (RT on a controller) to switch to it. Pick a category with A and D, move down into the list, and press Space to craft the highlighted item. On a controller, use the D-pad to move and A to craft.
+5. Bind Radial hotbar under Settings > Controls > Mod controls (V is suggested), close the inventory and hold that key. The ten hotbar slots appear in a ring; point at one with the mouse or the left stick and let go to select it.
 6. Open **Settings > Mod Configuration > Legacy Console Interface** to change any part. The selected item's banner can be made permanent, the hotbar can be centred or faded, and the hotbar and resource display each scale from 75 to 125 percent.
 
 ## What you see
@@ -47,6 +47,10 @@ The footer lists the keys for the current tab, read from your own key bindings, 
 
 ## Crafting tab
 
+![The Crafting tab with category icons, a recipe grid and the selected item's ingredients](docs/screenshots/crafting.png)
+
+The Crafting tab next to a furnace, work bench and anvil. Blue Torch is selected: it needs a Torch and a Sapphire and no crafting station.
+
 The Crafting tab replaces the vanilla crafting column with a console style screen. A row of category icons sits at the top: All, Tools, Weapons, Armour, Accessories, Potions and food, Building and furniture, and Materials. Below it is a grid of everything you can craft right now in that category, using the same rules as vanilla crafting: your inventory, an open chest or bank and the Void Bag count, and you need to stand near the right crafting stations.
 
 Move through the grid with the movement keys, the D-pad or the left stick; moving up from the top row selects the category row, where left and right change category. You can also click a category or a recipe. The panel on the right shows the selected item, each ingredient with how many you have against how many it needs, the crafting station and any other requirement, such as standing near water. Things you are missing are shown in red.
@@ -55,19 +59,23 @@ Press Space, A or click to craft once; hold it to keep crafting after a short pa
 
 ## Radial hotbar
 
-Hold V (change it under Settings > Controls > Mod controls) to open a ring of your ten hotbar slots around the middle of the screen. Point at a slot with the mouse or the left stick and let go to select it; the name of the slot you are pointing at shows in the middle. Using items is paused while the ring is open.
+![The radial hotbar: ten hotbar slots in a ring around the player, with the Picksaw slot aimed](docs/screenshots/radial.png)
+
+The radial hotbar while its key is held. The aimed slot is framed and its name shows in the middle.
+
+Hold the Radial hotbar key to open a ring of your ten hotbar slots around the middle of the screen. Point at a slot with the mouse or the left stick and let go to select it; the name of the slot you are pointing at shows in the middle. Using items is paused while the ring is open.
 
 ## Controls
 
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
-| Next or previous menu tab | X, Z, or click a tab | RT, LT |
+| Next or previous menu tab | Click a tab, or your bound keys (suggested X and Z) | RT, LT |
 | Move on the Crafting tab | W, A, S, D or the mouse wheel | D-pad or left stick |
 | Craft | Space or click | A |
 | Close the inventory | Esc | B |
-| Radial hotbar | Hold V, point with the mouse | Hold the bound button, point with the left stick |
+| Radial hotbar | Hold your bound key (suggested V), point with the mouse | Hold the bound button, point with the left stick |
 
-The tab and radial keys are listed under **Settings > Controls > Mod controls** and can be bound to a controller button there. The other keys follow your own vanilla bindings.
+tModLoader leaves the tab and radial keys unbound until you set them under **Settings > Controls > Mod controls**, where they can also go on a controller button. The footer only lists keys that are bound. The other keys follow your own vanilla bindings.
 
 ## Settings
 

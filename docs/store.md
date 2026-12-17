@@ -1,6 +1,6 @@
 # Legacy Console Interface
 
-Gives Terraria 1.4.4 the Xbox 360 console interface through tModLoader. Your ten hotbar slots move to the top left with a gold frame on the selected slot, life becomes two rows of hearts and mana becomes a column of blue stars at the top right, the selected item name appears briefly below the hotbar, and the inventory sits in a blue and gold console panel with Inventory and Crafting tabs. The Crafting tab is a console style crafting screen you can drive with a controller, the movement keys or the mouse, and holding V opens a radial hotbar.
+Gives Terraria 1.4.4 the Xbox 360 console interface through tModLoader. Your ten hotbar slots move to the top left with a gold frame on the selected slot, life becomes two rows of hearts and mana becomes a column of blue stars at the top right, the selected item name appears briefly below the hotbar, and the inventory sits in a blue and gold console panel with Inventory and Crafting tabs. The Crafting tab is a console style crafting screen you can drive with a controller, the movement keys or the mouse, and a radial hotbar opens while you hold its key.
 
 ![The console hotbar, selected item banner, hearts and mana stars in a forest camp](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/hud.png)
 
@@ -28,13 +28,21 @@ Opening the inventory shows a dark navy panel with a gold and blue pixel border,
 
 ## Crafting tab
 
-Press X or RT, or click the tab, to switch to Crafting. A row of category icons sits at the top (All, Tools, Weapons, Armour, Accessories, Potions and food, Building and furniture, Materials), with a grid below of everything you can craft right now in that category. Move with the movement keys, the D-pad or the left stick; moving up from the top row selects the categories.
+![The Crafting tab with category icons, a recipe grid and the selected item's ingredients](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/crafting.png)
+
+The Crafting tab next to a furnace, work bench and anvil. Blue Torch is selected: it needs a Torch and a Sapphire and no crafting station.
+
+Click the Crafting tab, press RT on a controller, or press your Next menu tab key to switch to Crafting. A row of category icons sits at the top (All, Tools, Weapons, Armour, Accessories, Potions and food, Building and furniture, Materials), with a grid below of everything you can craft right now in that category. Move with the movement keys, the D-pad or the left stick; moving up from the top row selects the categories.
 
 The panel on the right shows the selected item, each ingredient with how many you have against how many it needs, the crafting station and any other requirement, with anything missing in red. Press Space, A or click to craft once, or hold it to keep crafting. Crafted items go straight into your inventory unless you turn that off. Crafting uses the vanilla rules and recipes, including recipes from other mods.
 
 ## Radial hotbar
 
-Hold V to open a ring of your ten hotbar slots around the middle of the screen. Point at a slot with the mouse or the left stick and let go to select it. The key can be changed, or bound to a controller button, under Settings > Controls > Mod controls.
+![The radial hotbar: ten hotbar slots in a ring around the player, with the Picksaw slot aimed](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/radial.png)
+
+The radial hotbar while its key is held. The aimed slot is framed and its name shows in the middle.
+
+Hold the Radial hotbar key to open a ring of your ten hotbar slots around the middle of the screen. Point at a slot with the mouse or the left stick and let go to select it. tModLoader leaves mod keys unbound, so set it first under Settings > Controls > Mod controls; V is suggested, and a controller button works too.
 
 ![The Legacy Console Interface settings page in tModLoader](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/config.png)
 

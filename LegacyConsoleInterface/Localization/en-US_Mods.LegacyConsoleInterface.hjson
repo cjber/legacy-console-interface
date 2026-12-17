@@ -72,7 +72,7 @@ Configs: {
 			Label: Radial hotbar
 			Tooltip:
 				'''
-				Hold the Radial hotbar key (V by default) to show the ten hotbar slots in a ring.
+				Hold the Radial hotbar key (set it under Controls) to show the ten hotbar slots in a ring.
 				Point at a slot with the mouse or left stick and let go to select it.
 				'''
 		}

@@ -159,8 +159,11 @@ public class CaptureSystem : ModSystem
         else if (shotIndex == RadialShot && timer >= 10)
         {
             PlayerInput.Triggers.Current.KeyStatus[RadialTrigger] = true;
-            Main.mouseX = Main.screenWidth / 2 + 70;
-            Main.mouseY = Main.screenHeight / 2 - 40;
+            // Aim at the second hotbar slot; the draw-time zoom recomputes Main.mouseX from these.
+            PlayerInput.MouseX = Main.screenWidth / 2 + 50;
+            PlayerInput.MouseY = Main.screenHeight / 2 - 70;
+            Main.mouseX = PlayerInput.MouseX;
+            Main.mouseY = PlayerInput.MouseY;
         }
     }
 
