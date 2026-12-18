@@ -38,13 +38,13 @@ The panel on the right shows the selected item, each ingredient with how many yo
 
 ## Achievements tab
 
-![The Achievements tab: a score bar, a list of achievements with badges, and the selected achievement's details](%sachievements.png)
+![The Achievements tab: a score bar, a list of achievements with badges, and the selected achievement's details](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/achievements.png)
 
 The Achievements tab with a score, the list sorted with unlocked entries first, and the selected achievement described on the right.
 
 A third tab lists every vanilla achievement with a pixel badge: gold and lit once unlocked, dim with a padlock while locked. Each of the four categories has its own emblem (Slayer, Collector, Explorer, Challenger) and a fixed worth in points, and the bar at the top shows your total and how many you have unlocked. Move with the movement keys, the D-pad or the mouse wheel, and the panel beside the list shows the selected achievement's description, category and points.
 
-![The unlock toast sliding in at the bottom of the screen](%stoast.png)
+![The unlock toast sliding in at the bottom of the screen](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/toast.png)
 
 Unlocking an achievement slides a small console style toast in at the bottom of the screen with its name and points, then fades. Turn it off with **Achievement toast** in the mod configuration.
 

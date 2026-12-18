@@ -134,7 +134,7 @@ public class ConsoleMenuSystem : ModSystem
         {
             hoveredCell = -1;
             if (Tab == MenuTab.Achievements)
-                AchievementMenu.ProcessInput(pressed, LegacyHudLayout.PanelBounds(Main.screenWidth, Main.screenHeight));
+                AchievementMenu.ProcessInput(pressed);
             return;
         }
 

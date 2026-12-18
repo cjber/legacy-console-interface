@@ -61,18 +61,13 @@ public class AchievementMenu : ModSystem
         Shown.Clear();
         Entries.Clear();
         List<Achievement> all = Main.Achievements.CreateAchievementsList();
-        var pairs = new List<(AchievementEntry Entry, Achievement Achievement)>();
+        var entries = new List<AchievementEntry>();
         for (int i = 0; i < all.Count; i++)
-            pairs.Add((new AchievementEntry(all[i].Name, KindOf(all[i]), all[i].IsCompleted, i), all[i]));
-        pairs.Sort((a, b) =>
-        {
-            int done = b.Entry.Completed.CompareTo(a.Entry.Completed);
-            return done != 0 ? done : a.Entry.Order.CompareTo(b.Entry.Order);
-        });
-        foreach ((AchievementEntry entry, Achievement achievement) in pairs)
+            entries.Add(new AchievementEntry(all[i].Name, KindOf(all[i]), all[i].IsCompleted, i));
+        foreach (AchievementEntry entry in AchievementRules.Sorted(entries))
         {
             Entries.Add(entry);
-            Shown.Add(achievement);
+            Shown.Add(all[entry.Order]);
         }
         (earned, total) = AchievementRules.Score(Entries);
         Focus.Clamp(Entries.Count);
@@ -94,7 +89,7 @@ public class AchievementMenu : ModSystem
         hoveredRow = -1;
     }
 
-    internal static void ProcessInput(TriggersSet pressed, HudRect panel)
+    internal static void ProcessInput(TriggersSet pressed)
     {
         if (Shown.Count == 0)
             Rebuild();

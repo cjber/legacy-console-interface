@@ -55,13 +55,13 @@ Press Space, A or click to craft once; hold it to keep crafting after a short pa
 
 ## Achievements tab
 
-![The Achievements tab: a score bar, a list of achievements with badges, and the selected achievement's details](%sachievements.png)
+![The Achievements tab: a score bar, a list of achievements with badges, and the selected achievement's details](docs/screenshots/achievements.png)
 
 The Achievements tab with a score, the list sorted with unlocked entries first, and the selected achievement described on the right.
 
 A third tab lists every vanilla achievement with a pixel badge: gold and lit once unlocked, dim with a padlock while locked. Each of the four categories has its own emblem (Slayer, Collector, Explorer, Challenger) and a fixed worth in points, and the bar at the top shows your total and how many you have unlocked. Move with the movement keys, the D-pad or the mouse wheel, and the panel beside the list shows the selected achievement's description, category and points.
 
-![The unlock toast sliding in at the bottom of the screen](%stoast.png)
+![The unlock toast sliding in at the bottom of the screen](docs/screenshots/toast.png)
 
 Unlocking an achievement slides a small console style toast in at the bottom of the screen with its name and points, then fades. Turn it off with **Achievement toast** in the mod configuration.
 
@@ -78,7 +78,8 @@ Hold the Radial hotbar key to open a ring of your ten hotbar slots around the mi
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
 | Next or previous menu tab | Click a tab, or your bound keys (suggested X and Z) | RT, LT |
-| Move on the Crafting and Achievements tabs | W, A, S, D or the mouse wheel | D-pad or left stick |
+| Move on the Crafting tab | W, A, S, D or the mouse wheel | D-pad or left stick |
+| Move on the Achievements tab | W, S or the mouse wheel | D-pad or left stick |
 | Craft | Space or click | A |
 | Close the inventory | Esc | B |
 | Radial hotbar | Hold your bound key (suggested V), point with the mouse | Hold the bound button, point with the left stick |
