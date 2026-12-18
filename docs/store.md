@@ -2,11 +2,15 @@
 
 Gives Terraria 1.4.4 the Xbox 360 console interface through tModLoader. Your ten hotbar slots move to the top left with a gold frame on the selected slot, life becomes two rows of hearts and mana becomes a column of blue stars at the top right, the selected item name appears briefly below the hotbar, and the inventory sits in a blue and gold console panel with Inventory, Crafting and Achievements tabs. The Crafting tab is a console style crafting screen you can drive with a controller, the movement keys or the mouse, and a radial hotbar opens while you hold its key.
 
+![The Crafting tab with category icons, a recipe grid and the selected item's ingredients](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/crafting.png)
+
+The Crafting tab next to a furnace, work bench and anvil. Iron Broadsword is selected: it needs eight Iron Bars at an anvil, and its damage, speed and knockback show under Stats.
+
+## Hotbar and item banner
+
 ![The console hotbar, selected item banner, hearts and mana stars in a forest camp](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/hud.png)
 
 The hotbar at the top left with the selected slot framed in gold, the item name below it, and hearts and mana stars at the top right.
-
-## Hotbar and item banner
 
 The hotbar has ten pixel-art slots labelled `1` to `0`, with stack counts and the vanilla item icons. Pick a slot with the number keys, the mouse wheel or a click. Hovering a slot shows the item tooltip. The selected slot has a bright gold frame, and the item name appears below the row and fades after three seconds.
 
@@ -27,10 +31,6 @@ The console panel behind the vanilla inventory, with the equipment and crafting 
 Opening the inventory shows a dark navy panel with a gold and blue pixel border, the title and three tabs at the top, and a footer listing the keys for the current tab. The footer reads your own key bindings and shows controller buttons when you use a gamepad. On the Inventory tab the vanilla inventory slots, equipment, chests, shops and Settings button are drawn on top and keep working as normal.
 
 ## Crafting tab
-
-![The Crafting tab with category icons, a recipe grid and the selected item's ingredients](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/crafting.png)
-
-The Crafting tab next to a furnace, work bench and anvil. Iron Broadsword is selected: it needs eight Iron Bars at an anvil, and its damage, speed and knockback show under Stats.
 
 Click the Crafting tab, press RT on a controller, or press your Next menu tab key to switch to Crafting. A row of category icons sits at the top (All, Tools, Weapons, Armour, Accessories, Potions and food, Building and furniture, Materials), with a grid below of everything you can craft right now in that category. Move with the movement keys, the D-pad or the left stick; moving up from the top row selects the categories.
 
