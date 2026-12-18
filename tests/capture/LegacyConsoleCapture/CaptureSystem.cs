@@ -167,6 +167,8 @@ public class CaptureSystem : ModSystem
 
         if (Kind == CraftingShot)
         {
+            if (phase == 0 && timer == 5)
+                Recipe.FindRecipes();
             if (phase == 0 && timer == 10)
                 PlayerInput.Triggers.JustPressed.KeyStatus[NextTabTrigger] = true;
             if (phase == 0 && timer >= 20 && timer <= 80)
@@ -266,7 +268,8 @@ public class CaptureSystem : ModSystem
     // Keeps the pointer and the vanilla Settings button out of every capture.
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
     {
-        layers.RemoveAll(layer => layer.Name == "Vanilla: Cursor" || layer.Name == "Vanilla: Settings Button");
+        layers.RemoveAll(layer => layer.Name == "Vanilla: Cursor" || layer.Name == "Vanilla: Settings Button" || layer.Name.StartsWith("Vanilla: Map"));
+        Main.mapStyle = 0;
     }
 
     /// <summary>Sets the interface scale past the cap that Main.UIScale derives from the window size.</summary>
@@ -431,8 +434,6 @@ public class CaptureSystem : ModSystem
     {
         Main.playerInventory = true;
         Main.npcChatText = "";
-        // Nothing nearby to craft, so the vanilla recipe list does not crowd the panel's lower left.
-        Main.numAvailableRecipes = 0;
         if (phase == 0 && timer >= 45)
         {
             phase = 1;
