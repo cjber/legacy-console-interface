@@ -1,7 +1,7 @@
 <p align="center"><img src="media/icon-400.png" width="96" height="96" alt="Legacy Console Interface icon"></p>
 <h1 align="center">Legacy Console Interface</h1>
 
-Legacy Console Interface is a client-side tModLoader mod that gives Terraria 1.4.4 the Xbox 360 console interface. It puts your ten hotbar slots at the top left, draws life as two rows of hearts and mana as a column of blue stars at the top right, shows the selected item name briefly below the hotbar, and frames the inventory in a blue and gold console panel. The panel has Inventory and Crafting tabs: the Crafting tab is a console style crafting screen you can drive with a controller, the movement keys or the mouse. Holding the Radial hotbar key opens a ring of hotbar slots for picking a slot without the number keys.
+Legacy Console Interface is a client-side tModLoader mod that gives Terraria 1.4.4 the Xbox 360 console interface. It puts your ten hotbar slots at the top left, draws life as two rows of hearts and mana as a column of blue stars at the top right, shows the selected item name briefly below the hotbar, and frames the inventory in a blue and gold console panel. The panel has Inventory, Crafting and Achievements tabs: the Crafting tab is a console style crafting screen you can drive with a controller, the movement keys or the mouse. Holding the Radial hotbar key opens a ring of hotbar slots for picking a slot without the number keys.
 
 [![CI](https://github.com/cjber/legacy-console-interface/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/legacy-console-interface/actions/workflows/ci.yml)
 [![Release](https://github.com/cjber/legacy-console-interface/actions/workflows/release.yml/badge.svg)](https://github.com/cjber/legacy-console-interface/actions/workflows/release.yml)
@@ -53,6 +53,18 @@ Move through the grid with the movement keys, the D-pad or the left stick; movin
 
 Press Space, A or click to craft once; hold it to keep crafting after a short pause. Crafted items go straight into your inventory, and anything that does not fit stays on the cursor. Turn off **Craft into inventory** to have them land on the cursor as in vanilla. If an item sits in the Guide's slot, take it out first, as the list then shows every recipe that uses it rather than what you can make.
 
+## Achievements tab
+
+![The Achievements tab: a score bar, a list of achievements with badges, and the selected achievement's details](%sachievements.png)
+
+The Achievements tab with a score, the list sorted with unlocked entries first, and the selected achievement described on the right.
+
+A third tab lists every vanilla achievement with a pixel badge: gold and lit once unlocked, dim with a padlock while locked. Each of the four categories has its own emblem (Slayer, Collector, Explorer, Challenger) and a fixed worth in points, and the bar at the top shows your total and how many you have unlocked. Move with the movement keys, the D-pad or the mouse wheel, and the panel beside the list shows the selected achievement's description, category and points.
+
+![The unlock toast sliding in at the bottom of the screen](%stoast.png)
+
+Unlocking an achievement slides a small console style toast in at the bottom of the screen with its name and points, then fades. Turn it off with **Achievement toast** in the mod configuration.
+
 ## Radial hotbar
 
 ![The radial hotbar: ten hotbar slots in a ring in the middle of the screen, with one slot aimed](docs/screenshots/radial.png)
@@ -66,7 +78,7 @@ Hold the Radial hotbar key to open a ring of your ten hotbar slots around the mi
 | Action | Keyboard and mouse | Controller |
 | --- | --- | --- |
 | Next or previous menu tab | Click a tab, or your bound keys (suggested X and Z) | RT, LT |
-| Move on the Crafting tab | W, A, S, D or the mouse wheel | D-pad or left stick |
+| Move on the Crafting and Achievements tabs | W, A, S, D or the mouse wheel | D-pad or left stick |
 | Craft | Space or click | A |
 | Close the inventory | Esc | B |
 | Radial hotbar | Hold your bound key (suggested V), point with the mouse | Hold the bound button, point with the left stick |
@@ -94,6 +106,7 @@ All options are in **Settings > Mod Configuration > Legacy Console Interface**.
 | Legacy inventory panel | On | Draws the console panel behind the inventory. |
 | Console crafting menu | On | Adds the Inventory and Crafting tabs. Needs the legacy inventory panel. |
 | Craft into inventory | On | Puts crafted items straight into your inventory instead of on the cursor. |
+| Achievement toast | On | Slides a toast in when you unlock an achievement. |
 | Remember menu tab | Off | Opens the inventory on the tab you last used. |
 
 The health style is also listed as **Legacy Console** in the vanilla health style cycle. While Legacy health and mana is on, the mod selects it automatically. Turning the option off restores the style you had selected before.
@@ -119,5 +132,13 @@ python3 tools/make_art.py     # redraw the interface sprites and icons
 CI runs formatting, unit tests, the mod build with the pinned tModLoader in `scripts/tml-version.txt`, the server load smoke, actionlint, zizmor and gitleaks. A signed `vX.Y.Z` tag matching `LegacyConsoleInterface/build.txt` runs `release.yml`, which builds the mod and attaches the `.tmod` and changelog notes to the GitHub release.
 
 Interface textures, the panel and banner sprites, and the icon are drawn as hand-placed pixel art by `tools/make_art.py` (Pillow). Store copy is in [docs/store.md](docs/store.md) and store metadata is in [docs/store.json](docs/store.json).
+
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/legacy-console-interface/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)
 
 [Contributing](https://github.com/cjber/.github/blob/main/CONTRIBUTING.md) · [Security](https://github.com/cjber/.github/blob/main/SECURITY.md) · [MIT License](LICENSE)
