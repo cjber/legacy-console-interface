@@ -12,7 +12,7 @@ The hotbar at the top left with the selected slot framed in gold, the item name 
 
 ![The console panel behind the vanilla inventory slots](docs/screenshots/inventory.png)
 
-The console panel behind the vanilla inventory, with the equipment, crafting and Settings controls still in place.
+The console panel behind the vanilla inventory, with the equipment and crafting controls still in place.
 
 ## Install
 
@@ -45,7 +45,7 @@ The footer lists the keys for the current tab, read from your own key bindings, 
 
 ![The Crafting tab with category icons, a recipe grid and the selected item's ingredients](docs/screenshots/crafting.png)
 
-The Crafting tab next to a furnace, work bench and anvil. Green Torch is selected: ten of them need ten Torches and an Emerald and no crafting station.
+The Crafting tab next to a furnace, work bench and anvil. Iron Broadsword is selected: it needs eight Iron Bars at an anvil, and its damage, speed and knockback show under Stats.
 
 The Crafting tab replaces the vanilla crafting column with a console style screen. A row of category icons sits at the top: All, Tools, Weapons, Armour, Accessories, Potions and food, Building and furniture, and Materials. Below it is a grid of everything you can craft right now in that category, using the same rules as vanilla crafting: your inventory, an open chest or bank and the Void Bag count, and you need to stand near the right crafting stations.
 

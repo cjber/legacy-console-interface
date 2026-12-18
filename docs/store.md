@@ -20,7 +20,7 @@ The health style is also registered in the vanilla health style cycle as **Legac
 
 ![The console panel behind the vanilla inventory slots](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/inventory.png)
 
-The console panel behind the vanilla inventory, with the equipment, crafting and Settings controls still in place.
+The console panel behind the vanilla inventory, with the equipment and crafting controls still in place.
 
 ## Inventory panel
 
@@ -30,7 +30,7 @@ Opening the inventory shows a dark navy panel with a gold and blue pixel border,
 
 ![The Crafting tab with category icons, a recipe grid and the selected item's ingredients](https://raw.githubusercontent.com/cjber/legacy-console-interface/main/docs/screenshots/crafting.png)
 
-The Crafting tab next to a furnace, work bench and anvil. Green Torch is selected: ten of them need ten Torches and an Emerald and no crafting station.
+The Crafting tab next to a furnace, work bench and anvil. Iron Broadsword is selected: it needs eight Iron Bars at an anvil, and its damage, speed and knockback show under Stats.
 
 Click the Crafting tab, press RT on a controller, or press your Next menu tab key to switch to Crafting. A row of category icons sits at the top (All, Tools, Weapons, Armour, Accessories, Potions and food, Building and furniture, Materials), with a grid below of everything you can craft right now in that category. Move with the movement keys, the D-pad or the left stick; moving up from the top row selects the categories.
 

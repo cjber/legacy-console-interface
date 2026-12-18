@@ -52,8 +52,7 @@ public class LegacyHudSystem : ModSystem
         Vector2 position,
         bool large)
     {
-        LegacyUiConfig config = ModContent.GetInstance<LegacyUiConfig>();
-        if (config != null && LegacyHudLayout.ShouldDrawInventoryPanel(config.Enabled, config.LegacyInventoryPanel, Main.playerInventory, Main.gameMenu))
+        if (ConsoleMenuSystem.TabsEnabled && Main.playerInventory && !Main.gameMenu)
             return;
         orig(self, spriteBatch, position, large);
     }

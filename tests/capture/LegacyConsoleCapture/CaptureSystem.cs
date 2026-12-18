@@ -33,18 +33,13 @@ public class CaptureSystem : ModSystem
     private const string NextTabTrigger = "LegacyConsoleInterface/NextMenuTab";
     private const string RadialTrigger = "LegacyConsoleInterface/RadialHotbar";
 
-    // File name, shot kind and interface scale. The gallery runs the first four; LEGACY_CONSOLE_CAPTURE_ONLY
-    // (comma separated names without .png) picks any of these instead, for trying lead candidates.
-    private static readonly (string File, int Kind, float Scale)[] AllShots =
+    private static readonly (string File, int Kind)[] plan =
     {
-        ("hud.png", HudShot, InterfaceScale),
-        ("inventory.png", InventoryShot, InterfaceScale),
-        ("crafting.png", CraftingShot, InterfaceScale),
-        ("radial.png", RadialShot, InterfaceScale),
-        ("lead-radial.png", RadialShot, InterfaceScale),
+        ("hud.png", HudShot),
+        ("inventory.png", InventoryShot),
+        ("crafting.png", CraftingShot),
+        ("radial.png", RadialShot),
     };
-
-    private (string File, int Kind, float Scale)[] plan = AllShots[..4];
 
     private int Kind => plan[shotIndex].Kind;
 
@@ -73,13 +68,6 @@ public class CaptureSystem : ModSystem
         active = Environment.GetEnvironmentVariable("LEGACY_CONSOLE_CAPTURE") == "1" && !Main.dedServ;
         if (!active)
             return;
-
-        string only = Environment.GetEnvironmentVariable("LEGACY_CONSOLE_CAPTURE_ONLY") ?? "";
-        if (only.Length > 0)
-        {
-            string[] names = only.Split(',');
-            plan = Array.FindAll(AllShots, shot => Array.IndexOf(names, shot.File.Replace(".png", "")) >= 0);
-        }
 
         captureDir = Environment.GetEnvironmentVariable("LEGACY_CONSOLE_CAPTURE_DIR") ?? "";
         if (string.IsNullOrEmpty(captureDir))
@@ -146,7 +134,7 @@ public class CaptureSystem : ModSystem
             return;
         }
 
-        SetUiScale(plan[shotIndex].Scale);
+        SetUiScale(InterfaceScale);
         ApplyAmbientState();
         ClearClutter();
         KeepPlayerStill();
@@ -172,7 +160,7 @@ public class CaptureSystem : ModSystem
             if (phase == 0 && timer == 10)
                 PlayerInput.Triggers.JustPressed.KeyStatus[NextTabTrigger] = true;
             if (phase == 0 && timer >= 20 && timer <= 80)
-                FocusRecipe(ItemID.RubyStaff, ItemID.GoldBroadsword, ItemID.IronBroadsword);
+                FocusRecipe(ItemID.IronBroadsword);
         }
         else
         {
@@ -215,7 +203,7 @@ public class CaptureSystem : ModSystem
         timer = 0;
         waitingForSave = false;
         // On a fresh profile the game picks its own interface scale and ignores the one in config.json.
-        SetUiScale(plan[index].Scale);
+        SetUiScale(InterfaceScale);
         Main.HoverItem = new Item();
         Main.hoverItemName = "";
         Main.mouseText = false;
@@ -242,24 +230,17 @@ public class CaptureSystem : ModSystem
 
     /// <summary>Moves the crafting menu's focus to the recipe for an item, so the detail panel shows something with real stats.</summary>
     // The mod rebuilds its recipe list each frame it is open, so keep picking the first craftable candidate.
-    private void FocusRecipe(params int[] itemTypes)
+    private void FocusRecipe(int itemType)
     {
         Type menu = ModLoader.GetMod("LegacyConsoleInterface").Code.GetType("LegacyConsoleInterface.Common.ConsoleMenuSystem");
         const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
         object navigator = menu.GetField("Navigator", flags).GetValue(null);
         var recipes = (List<int>)menu.GetField("Recipes", flags).GetValue(null);
-        int index = -1;
-        foreach (int itemType in itemTypes)
-        {
-            index = recipes.FindIndex(recipe => Main.recipe[recipe].createItem.type == itemType);
-            if (index >= 0)
-                break;
-        }
-
+        int index = recipes.FindIndex(recipe => Main.recipe[recipe].createItem.type == itemType);
         if (index < 0)
         {
             if (timer == 80)
-                Mod.Logger.Warn($"{Prefix} no wanted recipe among {recipes.Count} listed");
+                Mod.Logger.Warn($"{Prefix} recipe not among {recipes.Count} listed");
             return;
         }
         navigator.GetType().GetMethod("SetFocus").Invoke(navigator, new object[] { index, recipes.Count });
@@ -334,7 +315,6 @@ public class CaptureSystem : ModSystem
         player.inventory[21].stack = 30;
         player.inventory[22].SetDefaults(ItemID.Sapphire);
         player.inventory[23].SetDefaults(ItemID.Ruby);
-        player.inventory[23].stack = 30;
         player.inventory[24].SetDefaults(ItemID.Amethyst);
         player.inventory[25].SetDefaults(ItemID.Topaz);
         player.inventory[26].SetDefaults(ItemID.Emerald);
