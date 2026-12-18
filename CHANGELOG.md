@@ -10,6 +10,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Changed
 
+- The crafting detail panel lists the selected item's damage, speed, knockback, tool power, defence and description under its ingredients and station.
 - The mod icon is now the heart sprite alone on a plain background.
 - The panel footer is taller so the vanilla Settings button sits inside it instead of across its top line.
 

@@ -131,6 +131,33 @@ public static class ConsoleMenuLayout
     public static string KeysLabel(IEnumerable<string> keys, int max = 4) =>
         string.Join("/", keys.Where(key => !string.IsNullOrEmpty(key)).Select(KeyLabel).Distinct().Take(max));
 
+    /// <summary>Localisation key for how fast an item swings, using the same bands as the vanilla tooltip.</summary>
+    public static string SpeedKey(int useAnimation) => useAnimation switch
+    {
+        <= 8 => "Speed.Insane",
+        <= 20 => "Speed.VeryFast",
+        <= 25 => "Speed.Fast",
+        <= 30 => "Speed.Average",
+        <= 35 => "Speed.Slow",
+        <= 45 => "Speed.VerySlow",
+        <= 55 => "Speed.ExtremelySlow",
+        _ => "Speed.Snail",
+    };
+
+    /// <summary>Localisation key for how hard an item knocks back, using the same bands as the vanilla tooltip.</summary>
+    public static string KnockbackKey(float knockBack) => knockBack switch
+    {
+        <= 0f => "Knockback.None",
+        <= 1.5f => "Knockback.ExtremelyWeak",
+        <= 3f => "Knockback.VeryWeak",
+        <= 4f => "Knockback.Weak",
+        <= 6f => "Knockback.Average",
+        <= 7f => "Knockback.Strong",
+        <= 9f => "Knockback.VeryStrong",
+        <= 11f => "Knockback.ExtremelyStrong",
+        _ => "Knockback.Insane",
+    };
+
     public static bool InCategory(CraftCategory filter, CraftCategory item) =>
         filter == CraftCategory.All || filter == item;
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.IO;
 using Microsoft.Xna.Framework;
@@ -41,7 +42,6 @@ public class CaptureSystem : ModSystem
         ("crafting.png", CraftingShot, InterfaceScale),
         ("radial.png", RadialShot, InterfaceScale),
         ("lead-radial.png", RadialShot, InterfaceScale),
-        ("lead-crafting.png", CraftingShot, InterfaceScale),
     };
 
     private (string File, int Kind, float Scale)[] plan = AllShots[..4];
@@ -169,11 +169,8 @@ public class CaptureSystem : ModSystem
         {
             if (phase == 0 && timer == 10)
                 PlayerInput.Triggers.JustPressed.KeyStatus[NextTabTrigger] = true;
-            // Step along the grid so the detail panel shows a recipe with several ingredients.
-            if (phase == 0 && (timer == 20 || timer == 24 || timer == 28 || timer == 32))
-                PlayerInput.Triggers.JustPressed.KeyStatus["Down"] = true;
-            if (phase == 0 && (timer == 36 || timer == 40 || timer == 44))
-                PlayerInput.Triggers.JustPressed.KeyStatus["Right"] = true;
+            if (phase == 0 && timer == 20)
+                FocusRecipe(ItemID.RubyStaff);
         }
         else
         {
@@ -241,6 +238,28 @@ public class CaptureSystem : ModSystem
         Mod.Logger.Info($"{Prefix} STAGED {plan[index].File}");
     }
 
+    /// <summary>Moves the crafting menu's focus to the recipe for an item, so the detail panel shows something with real stats.</summary>
+    private void FocusRecipe(int itemType)
+    {
+        Type menu = ModLoader.GetMod("LegacyConsoleInterface").Code.GetType("LegacyConsoleInterface.Common.ConsoleMenuSystem");
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
+        object navigator = menu.GetField("Navigator", flags).GetValue(null);
+        var recipes = (List<int>)menu.GetField("Recipes", flags).GetValue(null);
+        int index = recipes.FindIndex(recipe => Main.recipe[recipe].createItem.type == itemType);
+        if (index < 0)
+        {
+            Mod.Logger.Warn($"{Prefix} no recipe for item {itemType}");
+            return;
+        }
+        navigator.GetType().GetMethod("SetFocus").Invoke(navigator, new object[] { index, recipes.Count });
+    }
+
+    // Keeps the pointer and the vanilla Settings button out of every capture.
+    public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
+    {
+        layers.RemoveAll(layer => layer.Name == "Vanilla: Cursor" || layer.Name == "Vanilla: Settings Button");
+    }
+
     /// <summary>Sets the interface scale past the cap that Main.UIScale derives from the window size.</summary>
     private static void SetUiScale(float scale)
     {
@@ -303,6 +322,7 @@ public class CaptureSystem : ModSystem
         player.inventory[21].stack = 30;
         player.inventory[22].SetDefaults(ItemID.Sapphire);
         player.inventory[23].SetDefaults(ItemID.Ruby);
+        player.inventory[23].stack = 30;
         player.inventory[24].SetDefaults(ItemID.Amethyst);
         player.inventory[25].SetDefaults(ItemID.Topaz);
         player.inventory[26].SetDefaults(ItemID.Emerald);

@@ -49,6 +49,12 @@ HudRect frame = LegacyHudLayout.HotbarSelectedFrameRect(0, 1f);
 Check("selected frame is padded around the slot", frame == new HudRect(9f, 11f, 44f, 44f));
 
 // Resource counts and layout.
+Check("a fast swing reads very fast", ConsoleMenuLayout.SpeedKey(15) == "Speed.VeryFast");
+Check("a long swing reads very slow", ConsoleMenuLayout.SpeedKey(40) == "Speed.VerySlow");
+Check("a huge swing reads snail", ConsoleMenuLayout.SpeedKey(80) == "Speed.Snail");
+Check("zero knockback reads none", ConsoleMenuLayout.KnockbackKey(0f) == "Knockback.None");
+Check("average knockback band", ConsoleMenuLayout.KnockbackKey(5.5f) == "Knockback.Average");
+Check("huge knockback reads insane", ConsoleMenuLayout.KnockbackKey(15f) == "Knockback.Insane");
 Check("heart count clamps negative", LegacyHudLayout.HeartCount(-4) == 0);
 Check("heart count clamps above twenty", LegacyHudLayout.HeartCount(99) == 20);
 Check("star count clamps negative", LegacyHudLayout.StarCount(-1) == 0);
