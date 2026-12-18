@@ -43,8 +43,8 @@ public class CaptureSystem : ModSystem
         ("inventory.png", InventoryShot),
         ("crafting.png", CraftingShot),
         ("achievements.png", AchievementsShot),
-        ("toast.png", ToastShot),
         ("radial.png", RadialShot),
+        ("toast.png", ToastShot),
     };
 
     private int Kind => plan[shotIndex].Kind;
