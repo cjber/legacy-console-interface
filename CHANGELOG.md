@@ -4,6 +4,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-18
+
 ### Added
 
 - Achievements tab beside Inventory and Crafting: every achievement with a locked or unlocked badge, its points, an overall score and progress bar, and a detail panel. Move with the movement keys, D-pad or mouse wheel, or click a row.
