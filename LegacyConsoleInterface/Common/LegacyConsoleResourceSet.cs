@@ -49,7 +49,7 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         LegacyUiConfig config = ModContent.GetInstance<LegacyUiConfig>();
         if (config == null || !LegacyHudLayout.ShouldDrawResources(config.Enabled, config.LegacyHealthMana))
             return;
-        if (Main.LocalPlayer == null || Main.LocalPlayer.dead || Main.LocalPlayer.ghost || ConsoleMenuSystem.CraftingShown)
+        if (Main.LocalPlayer == null || Main.LocalPlayer.dead || Main.LocalPlayer.ghost || ConsoleMenuSystem.MenuContentShown)
             return;
         if (heartRed == null || heartGold == null || heartEmpty == null || !heartRed.IsLoaded || !heartGold.IsLoaded || !heartEmpty.IsLoaded)
             return;
@@ -95,7 +95,7 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         LegacyUiConfig config = ModContent.GetInstance<LegacyUiConfig>();
         if (config == null || !LegacyHudLayout.ShouldDrawResources(config.Enabled, config.LegacyHealthMana))
             return;
-        if (Main.LocalPlayer == null || Main.LocalPlayer.dead || Main.LocalPlayer.ghost || ConsoleMenuSystem.CraftingShown)
+        if (Main.LocalPlayer == null || Main.LocalPlayer.dead || Main.LocalPlayer.ghost || ConsoleMenuSystem.MenuContentShown)
             return;
         if (starBlue == null || starEmpty == null || !starBlue.IsLoaded || !starEmpty.IsLoaded)
             return;
@@ -123,7 +123,7 @@ public class LegacyConsoleResourceSet : ModResourceDisplaySet
         LegacyUiConfig config = ModContent.GetInstance<LegacyUiConfig>();
         if (config == null || !LegacyHudLayout.ShouldDrawResources(config.Enabled, config.LegacyHealthMana))
             return false;
-        if (Main.LocalPlayer == null || Main.LocalPlayer.dead || Main.LocalPlayer.ghost || ConsoleMenuSystem.CraftingShown)
+        if (Main.LocalPlayer == null || Main.LocalPlayer.dead || Main.LocalPlayer.ghost || ConsoleMenuSystem.MenuContentShown)
             return false;
 
         PlayerStatsSnapshot snapshot = PlayerStats;

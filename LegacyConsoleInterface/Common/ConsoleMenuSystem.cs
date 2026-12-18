@@ -16,7 +16,7 @@ using Terraria.UI;
 namespace LegacyConsoleInterface.Common;
 
 /// <summary>
-/// The console menus: Inventory and Crafting tabs on the legacy panel, the console crafting screen
+/// The console menus: Inventory, Crafting and Achievements tabs on the legacy panel, the console crafting screen
 /// driven by the D-pad, the movement keys or the mouse, and the hold-to-open radial hotbar.
 /// </summary>
 public class ConsoleMenuSystem : ModSystem
@@ -89,6 +89,12 @@ public class ConsoleMenuSystem : ModSystem
     public static bool CraftingShown =>
         Tab == MenuTab.Crafting && TabsEnabled && Main.playerInventory && !Main.gameMenu && !Main.dedServ;
 
+    /// <summary>True while a console tab other than Inventory replaces the vanilla inventory.</summary>
+    public static bool MenuContentShown =>
+        Tab != MenuTab.Inventory && TabsEnabled && Main.playerInventory && !Main.gameMenu && !Main.dedServ;
+
+    internal static bool DrawMenuContent() => Tab == MenuTab.Achievements ? AchievementMenu.Draw() : DrawCrafting();
+
     /// <summary>Reads menu input once per update, from ConsoleMenuPlayer.ProcessTriggers.</summary>
     internal static void ProcessInput(Player player)
     {
@@ -127,6 +133,8 @@ public class ConsoleMenuSystem : ModSystem
         if (!CraftingShown)
         {
             hoveredCell = -1;
+            if (Tab == MenuTab.Achievements)
+                AchievementMenu.ProcessInput(pressed, LegacyHudLayout.PanelBounds(Main.screenWidth, Main.screenHeight));
             return;
         }
 
@@ -179,6 +187,8 @@ public class ConsoleMenuSystem : ModSystem
         SoundEngine.PlaySound(SoundID.MenuTick);
         if (tab == MenuTab.Crafting)
             Recipe.FindRecipes();
+        if (tab == MenuTab.Achievements)
+            AchievementMenu.Enter();
     }
 
     private static void RebuildRecipes()
@@ -266,7 +276,7 @@ public class ConsoleMenuSystem : ModSystem
                     SwitchTab(tab);
             }
             float alpha = active ? 1f : hovered ? 0.85f : 0.6f;
-            string name = Language.GetTextValue(Ui + (tab == MenuTab.Inventory ? "TabInventory" : "TabCrafting"));
+            string name = Language.GetTextValue(Ui + "Tab" + tab);
             LegacyDraw.DrawBanner(spriteBatch, rect, name, 0.8f, active ? LegacyDraw.Gold : LegacyDraw.PaleBlue, alpha);
         }
     }
@@ -290,6 +300,10 @@ public class ConsoleMenuSystem : ModSystem
                 : ConsoleMenuLayout.KeysLabel(Bound("Up", "Left", "Down", "Right")), "Move"));
             parts.Add(Hint(ConsoleMenuLayout.KeysLabel(Bound(gamepad ? "MouseLeft" : "Jump"), 1), "Craft"));
         }
+        if (Tab == MenuTab.Achievements)
+            parts.Add(Hint(gamepad
+                ? ConsoleMenuLayout.KeysLabel(Bound("MenuUp", "Up"), 2)
+                : ConsoleMenuLayout.KeysLabel(Bound("Up", "Down")), "Move"));
         if (TabsEnabled)
         {
             string tabs = gamepad
@@ -484,13 +498,13 @@ public class ConsoleMenuSystem : ModSystem
         return y;
     }
 
-    private static float DrawHeading(SpriteBatch spriteBatch, string key, float x, float y)
+    internal static float DrawHeading(SpriteBatch spriteBatch, string key, float x, float y)
     {
         LegacyDraw.DrawText(spriteBatch, Language.GetTextValue(Ui + key), x, y, LegacyDraw.Gold, 0.8f);
         return y + 24f;
     }
 
-    private static float DrawWrapped(SpriteBatch spriteBatch, string text, float x, float y, float width, Color color, float scale)
+    internal static float DrawWrapped(SpriteBatch spriteBatch, string text, float x, float y, float width, Color color, float scale)
     {
         string line = "";
         foreach (string word in text.Split(' '))

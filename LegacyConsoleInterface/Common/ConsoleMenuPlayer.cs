@@ -19,7 +19,7 @@ public class ConsoleMenuPlayer : ModPlayer
             return;
 
         // The crafting screen moves its focus with the movement keys and crafts with Jump.
-        if (ConsoleMenuSystem.CraftingShown)
+        if (ConsoleMenuSystem.MenuContentShown)
         {
             Player.controlLeft = false;
             Player.controlRight = false;

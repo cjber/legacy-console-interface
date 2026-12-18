@@ -319,6 +319,232 @@ def icon_image() -> Image.Image:
     return image
 
 
+ACH = {
+    "o": (11, 16, 32, 255),
+    "H": (242, 204, 104, 255),
+    "P": (255, 232, 150, 255),
+    "L": (208, 156, 70, 255),
+    "M": (146, 102, 44, 255),
+    "D": (84, 60, 26, 255),
+    "w": (236, 244, 255, 255),
+    "b": (178, 200, 232, 255),
+    "s": (110, 138, 190, 255),
+    "n": (64, 90, 144, 255),
+    "r": (214, 50, 70, 255),
+    "R": (142, 31, 49, 255),
+    "c": (150, 226, 255, 255),
+    "d": (70, 168, 230, 255),
+    "e": (28, 98, 176, 255),
+    "a": (20, 35, 63, 255),
+    "k": (27, 42, 78, 255),
+    "g": (96, 104, 124, 255),
+    "G": (60, 68, 90, 255),
+    "F": (36, 42, 60, 255),
+}
+
+
+def draw_line(canvas: dict[tuple[int, int], str], start: tuple[int, int], end: tuple[int, int], key: str) -> None:
+    (x0, y0), (x1, y1) = start, end
+    steps = max(abs(x1 - x0), abs(y1 - y0))
+    for i in range(steps + 1):
+        t = i / steps if steps else 0
+        canvas[(round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t))] = key
+
+
+def canvas_image(canvas: dict[tuple[int, int], str], size: int, outline: bool = True) -> Image.Image:
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pixels = image.load()
+    if outline:
+        for x, y in outline_of(set(canvas), size):
+            pixels[x, y] = ACH["o"]
+    for (x, y), key in canvas.items():
+        if 0 <= x < size and 0 <= y < size:
+            pixels[x, y] = ACH[key]
+    return image
+
+
+def spans_to_canvas(spans: list[tuple[int, int, int]], pick) -> dict[tuple[int, int], str]:
+    return {(x, y): pick(x, y, x0, x1) for y, x0, x1 in spans for x in range(x0, x1 + 1)}
+
+
+def emblem_slayer() -> Image.Image:
+    c: dict[tuple[int, int], str] = {}
+    for dx, key in ((0, "w"), (1, "b")):
+        draw_line(c, (16 + dx, 2), (7 + dx, 11), key)
+    draw_line(c, (17, 3), (8, 12), "s")
+    draw_line(c, (4, 9), (11, 16), "H")
+    draw_line(c, (5, 10), (12, 17), "L")
+    draw_line(c, (7, 13), (3, 17), "M")
+    draw_line(c, (8, 14), (4, 18), "D")
+    c[(2, 18)] = "P"
+    c[(3, 18)] = "H"
+    c[(2, 19)] = "L"
+    return canvas_image(c, 22)
+
+
+def emblem_collector() -> Image.Image:
+    spans = [(3, 6, 15), (4, 5, 16), (5, 4, 17), (6, 3, 18), (7, 3, 18), (8, 4, 17), (9, 5, 16),
+             (10, 6, 15), (11, 7, 14), (12, 8, 13), (13, 9, 12), (14, 10, 11)]
+
+    def pick(x: int, y: int, x0: int, x1: int) -> str:
+        if y <= 5:
+            return "c" if x < 11 else "d"
+        if y <= 8:
+            return "w" if y == 6 and x in (7, 8) else ("d" if x < 8 else ("c" if x < 14 else "e"))
+        return "d" if x < 11 else "e"
+    return canvas_image(spans_to_canvas(spans, pick), 22)
+
+
+def emblem_explorer() -> Image.Image:
+    c: dict[tuple[int, int], str] = {}
+    cx = cy = 10.5
+    for y in range(22):
+        for x in range(22):
+            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d <= 9.4:
+                c[(x, y)] = "H" if d >= 8.0 and x + y < 21 else ("M" if d >= 8.0 else "k")
+    for step in range(8):
+        c[(10 - (step // 2), 3 + step)] = "r"
+        c[(11 + (step // 2), 3 + step)] = "r"
+    for step in range(8):
+        c[(10 - (3 - step // 2), 10 + step)] = "w"
+        c[(11 + (3 - step // 2), 10 + step)] = "w"
+    for x, y in ((10, 10), (11, 10), (10, 11), (11, 11)):
+        c[(x, y)] = "P"
+    return canvas_image(c, 22)
+
+
+def emblem_challenger() -> Image.Image:
+    spans = [(2, 4, 17), (3, 4, 17), (4, 4, 17), (5, 4, 17), (6, 4, 17), (7, 4, 17), (8, 4, 17),
+             (9, 5, 16), (10, 5, 16), (11, 6, 15), (12, 6, 15), (13, 7, 14), (14, 8, 13), (15, 9, 12), (16, 10, 11)]
+
+    def pick(x: int, y: int, x0: int, x1: int) -> str:
+        if x <= x0 + 1 or y == 2:
+            return "b"
+        if x >= x1 - 1:
+            return "n"
+        return "s"
+    c = spans_to_canvas(spans, pick)
+    for y in range(4, 12):
+        c[(10, y)] = "H"
+        c[(11, y)] = "L"
+    for x in range(7, 15):
+        c[(x, 6)] = "H"
+        c[(x, 7)] = "L"
+    return canvas_image(c, 22)
+
+
+def emblem_generic() -> Image.Image:
+    star = star_image({"o": ACH["M"], "s": ACH["L"], "m": ACH["H"], "l": ACH["P"], "h": ACH["w"]})
+    image = Image.new("RGBA", (22, 22), (0, 0, 0, 0))
+    star = star.convert("RGBA")
+    pixels = star.load()
+    for y in range(18):
+        for x in range(18):
+            if pixels[x, y] == ACH["M"]:
+                pixels[x, y] = ACH["o"]
+    image.alpha_composite(star, (2, 2))
+    return image
+
+
+def badge_image(unlocked: bool) -> Image.Image:
+    """The 40 px badge frame: a bevelled octagon with a navy centre, gold when unlocked and steel when locked."""
+    ramp = ("H", "L", "M", "D") if unlocked else ("g", "g", "G", "F")
+    size = 40
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pixels = image.load()
+    cut = 6
+    for y in range(size):
+        for x in range(size):
+            ex = min(x, size - 1 - x)
+            ey = min(y, size - 1 - y)
+            if ex + ey < cut:
+                continue
+            depth = min(ex, ey, (ex + ey - cut) // 2) if ex + ey < cut + 8 else min(ex, ey)
+            if depth == 0 or ex + ey == cut:
+                key = "o"
+            elif depth == 1:
+                key = ramp[0] if x + y < size else ramp[1]
+            elif depth == 2:
+                key = ramp[2] if x + y < size else ramp[3]
+            else:
+                key = "k" if (x + y) % 2 == 0 else "a"
+                if not unlocked:
+                    key = "a"
+            pixels[x, y] = ACH[key]
+    return image
+
+
+LOCK_ROWS = [
+    "...oooo...",
+    "..oggggo..",
+    "..og..go..",
+    "..og..go..",
+    ".oooooooo.",
+    ".owwwwwwo.",
+    ".owwwwwso.",
+    ".owwoosso.",
+    ".owwoosso.",
+    ".owwwssso.",
+    ".oossssso.",
+    "..oooooo..",
+]
+
+COIN_ROWS = [
+    "....oooooo....",
+    "..ooPPPPHHoo..",
+    ".oPPHHHHHHLLo.",
+    ".oPHHLLLLHLLo.",
+    "oPHHLMMMMLHLLo",
+    "oPHLMLLLLMLHLo",
+    "oHHLMLHHLMLLMo",
+    "oHHLMLHHLMLLMo",
+    "oHLLMLLLLMLMMo",
+    "oHLLLMMMMLLMDo",
+    ".oLLLLLLLLMDo.",
+    ".oLMLLLLMMDDo.",
+    "..ooMMMMDDoo..",
+    "....oooooo....",
+]
+
+
+def rows_image(rows: list[str]) -> Image.Image:
+    width = len(rows[0])
+    assert all(len(row) == width for row in rows), "ragged sprite rows"
+    image = Image.new("RGBA", (width, len(rows)), (0, 0, 0, 0))
+    pixels = image.load()
+    for y, row in enumerate(rows):
+        for x, key in enumerate(row):
+            if key != ".":
+                pixels[x, y] = ACH[key]
+    return image
+
+
+def toast_image() -> Image.Image:
+    size = 16
+    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    pixels = image.load()
+    for y in range(size):
+        for x in range(size):
+            ex = min(x, size - 1 - x)
+            ey = min(y, size - 1 - y)
+            if ex + ey < 2:
+                continue
+            depth = min(ex, ey)
+            if depth == 0:
+                key = "o"
+            elif depth == 1:
+                key = "P" if (y == 1 or x == 1) else "H"
+            elif depth == 2:
+                key = "H" if (y == 2 or x == 2) else "L"
+            elif depth == 3:
+                key = "M" if (y == 3 or x == 3) else "D"
+            else:
+                key = "a"
+            pixels[x, y] = ACH[key]
+    return image
+
+
 def main() -> None:
     COMMON.mkdir(parents=True, exist_ok=True)
     MEDIA.mkdir(parents=True, exist_ok=True)
@@ -332,6 +558,16 @@ def main() -> None:
     panel_image().save(COMMON / "LegacyPanel.png")
     banner_image().save(COMMON / "LegacyBanner.png")
     trim_image().save(COMMON / "LegacyTrim.png")
+    badge_image(True).save(COMMON / "AchBadge.png")
+    badge_image(False).save(COMMON / "AchBadgeLocked.png")
+    emblem_generic().save(COMMON / "AchEmblemNone.png")
+    emblem_slayer().save(COMMON / "AchEmblemSlayer.png")
+    emblem_collector().save(COMMON / "AchEmblemCollector.png")
+    emblem_explorer().save(COMMON / "AchEmblemExplorer.png")
+    emblem_challenger().save(COMMON / "AchEmblemChallenger.png")
+    rows_image(LOCK_ROWS).save(COMMON / "AchLock.png")
+    rows_image(COIN_ROWS).save(COMMON / "AchPoints.png")
+    toast_image().save(COMMON / "AchToast.png")
 
     icon = icon_image()
     icon.resize((80, 80), Image.NEAREST).save(MOD / "icon.png")

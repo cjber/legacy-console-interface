@@ -4,6 +4,12 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Achievements tab beside Inventory and Crafting: every achievement with a locked or unlocked badge, its points, an overall score and progress bar, and a detail panel. Move with the movement keys, D-pad or mouse wheel, or click a row.
+- Unlock toast: a gold and blue banner slides up from the bottom of the screen with the achievement's name and points. Turn it off with the new Achievement toast option.
+- Hand-drawn badge frames, category emblems, padlock, points coin and toast frame.
+
 ### Fixed
 
 - The vanilla achievement advisor icon is hidden while the console tab row is shown, so it no longer covers the tabs.

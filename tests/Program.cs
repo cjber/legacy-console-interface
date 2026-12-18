@@ -245,10 +245,11 @@ Check("tracker reset clears the remembered style", resetTracker.PreviousKey == "
 
 // Console menu tabs.
 Check("next tab from inventory is crafting", ConsoleMenuLayout.CycleTab(MenuTab.Inventory, 1) == MenuTab.Crafting);
-Check("next tab wraps to inventory", ConsoleMenuLayout.CycleTab(MenuTab.Crafting, 1) == MenuTab.Inventory);
-Check("previous tab wraps to crafting", ConsoleMenuLayout.CycleTab(MenuTab.Inventory, -1) == MenuTab.Crafting);
+Check("next tab from crafting is achievements", ConsoleMenuLayout.CycleTab(MenuTab.Crafting, 1) == MenuTab.Achievements);
+Check("next tab wraps to inventory", ConsoleMenuLayout.CycleTab(MenuTab.Achievements, 1) == MenuTab.Inventory);
+Check("previous tab wraps to achievements", ConsoleMenuLayout.CycleTab(MenuTab.Inventory, -1) == MenuTab.Achievements);
 HudRect wide = new(0f, 0f, 1600f, 900f);
-CheckNear("tabs are centred on a wide screen", ConsoleMenuLayout.TabRect(0, wide).X, 645f);
+CheckNear("tabs are centred on a wide screen", ConsoleMenuLayout.TabRect(0, wide).X, 565f);
 CheckNear("tabs stay right of the vanilla inventory", ConsoleMenuLayout.TabRect(0, new HudRect(0f, 0f, 800f, 600f)).X, 520f);
 Check("second tab follows the first", ConsoleMenuLayout.TabRect(1, wide).X > ConsoleMenuLayout.TabRect(0, wide).Right);
 
@@ -361,6 +362,49 @@ Check("pointing down selects slot five", ConsoleMenuLayout.RadialSlotAt(0f, 60f,
 Check("pointing up and left selects slot nine", ConsoleMenuLayout.RadialSlotAt(-20f, -60f, 10) == 9);
 Check("the dead zone selects nothing", ConsoleMenuLayout.RadialSlotAt(5f, 5f, 10) == -1);
 Check("NaN selects nothing", ConsoleMenuLayout.RadialSlotAt(float.NaN, 0f, 10) == -1);
+
+// Achievements.
+Check("points per category", AchievementRules.PointsFor(AchievementKind.Slayer) == 10
+    && AchievementRules.PointsFor(AchievementKind.Collector) == 15
+    && AchievementRules.PointsFor(AchievementKind.Explorer) == 15
+    && AchievementRules.PointsFor(AchievementKind.Challenger) == 20
+    && AchievementRules.PointsFor(AchievementKind.None) == 10);
+var entries = new[]
+{
+    new AchievementEntry("A", AchievementKind.Slayer, false, 0),
+    new AchievementEntry("B", AchievementKind.Challenger, true, 1),
+    new AchievementEntry("C", AchievementKind.Explorer, true, 2),
+    new AchievementEntry("D", AchievementKind.Collector, false, 3),
+};
+var sorted = AchievementRules.Sorted(entries);
+Check("unlocked achievements sort first in vanilla order", string.Join("", sorted.Select(e => e.Name)) == "BCAD");
+var (earnedPoints, totalPoints) = AchievementRules.Score(entries);
+Check("score adds earned and total points", earnedPoints == 35 && totalPoints == 60);
+CheckNear("progress is earned over total", AchievementRules.Progress(35, 60), 35f / 60f);
+CheckNear("progress with no achievements is zero", AchievementRules.Progress(0, 0), 0f);
+CheckNear("toast starts hidden", AchievementRules.ToastRise(0), 0f);
+CheckNear("toast is fully shown while held", AchievementRules.ToastRise(100), 1f);
+CheckNear("toast slides out at the end", AchievementRules.ToastRise(AchievementRules.ToastTicks - 12), 0.5f);
+CheckNear("toast is gone after its time", AchievementRules.ToastRise(AchievementRules.ToastTicks), 0f);
+HudRect toastShown = AchievementRules.ToastRect(1600f, 900f, 1f);
+Check("toast sits centred above the bottom edge", toastShown.X == 620f && toastShown.Bottom == 876f);
+HudRect achievementList = AchievementRules.ListArea(ConsoleMenuLayout.CraftingArea(new HudRect(0f, 0f, 1600f, 900f)));
+int achievementRows = AchievementRules.VisibleRows(achievementList);
+Check("the list shows several rows", achievementRows >= 5);
+HudRect secondRow = AchievementRules.RowRect(1, 0, achievementList);
+Check("a point in a row selects it", AchievementRules.RowAt(secondRow.X + 10f, secondRow.Y + 10f, achievementList, achievementRows, 0, 20) == 1);
+Check("a point in the gap selects nothing", AchievementRules.RowAt(secondRow.X + 10f, secondRow.Y - 2f, achievementList, achievementRows, 0, 20) == -1);
+Check("a row past the end selects nothing", AchievementRules.RowAt(secondRow.X + 10f, secondRow.Y + 10f, achievementList, achievementRows, 0, 1) == -1);
+ListFocus listFocus = new();
+listFocus.Move(-1, 5);
+Check("list focus stops at the top", listFocus.Focus == 0);
+listFocus.Move(1, 5);
+listFocus.Move(1, 5);
+Check("list focus moves down", listFocus.Focus == 2);
+listFocus.Set(40, 5);
+Check("list focus stops at the end", listFocus.Focus == 4);
+listFocus.Clamp(2);
+Check("list focus clamps when the list shrinks", listFocus.Focus == 1);
 
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
 return failures == 0 ? 0 : 1;
