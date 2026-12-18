@@ -15,6 +15,7 @@ using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.IO;
 using Terraria.ModLoader;
+using Terraria.ModLoader.Config;
 using Terraria.UI;
 
 namespace LegacyConsoleCapture;
