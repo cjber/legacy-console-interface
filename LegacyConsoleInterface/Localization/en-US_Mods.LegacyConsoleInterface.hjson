@@ -97,6 +97,7 @@ Configs: {
 			Label: Achievement toast
 			Tooltip: Shows a console style banner with the achievement name and points when you unlock one
 		}
+
 		RememberMenuTab: {
 			Label: Remember menu tab
 			Tooltip: Opens the inventory on the tab you last used instead of the Inventory tab
@@ -109,6 +110,7 @@ UI: {
 	TabInventory: Inventory
 	TabCrafting: Crafting
 	TabAchievements: Achievements
+
 	Achievements: {
 		Score: "{0} / {1} points"
 		Count: "{0} of {1} unlocked"
@@ -119,6 +121,7 @@ UI: {
 		Status: Status
 		StatusUnlocked: Unlocked
 		StatusLocked: Locked
+
 		Kinds: {
 			None: General
 			Slayer: Slayer
@@ -127,6 +130,7 @@ UI: {
 			Challenger: Challenger
 		}
 	}
+
 	Ingredients: Ingredients
 	Stations: Crafting station
 	ByHand: None needed

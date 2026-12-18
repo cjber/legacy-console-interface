@@ -83,14 +83,6 @@ public class LegacyConsoleTestSystem : ModSystem
         Check("menu tab keys are registered", ConsoleMenuSystem.PreviousTabKey != null && ConsoleMenuSystem.NextTabKey != null);
         Check("radial hotbar key is registered", ConsoleMenuSystem.RadialHotbarKey != null);
         Check("achievement toast is on by default", config?.AchievementToast == true);
-        if (!Main.dedServ)
-        {
-            AchievementMenu.Rebuild();
-            var list = Main.Achievements.CreateAchievementsList();
-            Check("the achievement list is not empty", list.Count > 0);
-            bool named = list.Count > 0 && list.TrueForAll(a => IsLocalised(a.FriendlyName.Key) && IsLocalised(a.Description.Key));
-            Check("every achievement has a name and description", named);
-        }
         Check("eight crafting categories", ConsoleMenuLayout.Categories.Length == 8);
 
         var keys = new System.Collections.Generic.List<string>

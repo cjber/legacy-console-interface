@@ -450,6 +450,12 @@ public class CaptureSystem : ModSystem
         Main.npcChatText = "";
         if (phase == 0 && timer == 2)
         {
+            List<Achievement> all = Main.Achievements.CreateAchievementsList();
+            if (all.Count == 0 || all.Any(a => string.IsNullOrWhiteSpace(a.FriendlyName.Value) || string.IsNullOrWhiteSpace(a.Description.Value)))
+            {
+                Fail("the achievement list is empty or has an unnamed achievement");
+                return;
+            }
             Complete(Pick(AchievementCategory.Explorer, 0, 3));
             Complete(Pick(AchievementCategory.Collector, 0, 2));
             Complete(Pick(AchievementCategory.Slayer, 0, 3));
