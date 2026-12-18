@@ -447,8 +447,41 @@ public class ConsoleMenuSystem : ModSystem
                 y = DrawWrapped(spriteBatch, condition.Description.Value, x, y, width, condition.IsMet() ? LegacyDraw.Cream : LegacyDraw.Short, 0.75f);
         }
 
+        y = DrawStats(spriteBatch, result, x, y + 10f, width);
+
         if (!string.IsNullOrEmpty(hintKey))
             DrawWrapped(spriteBatch, Language.GetTextValue(Ui + hintKey), x, y + 10f, width, LegacyDraw.Short, 0.75f);
+    }
+
+    /// <summary>The crafted item's damage, speed, knockback, tool power and description, as the tooltip lists them.</summary>
+    private static float DrawStats(SpriteBatch spriteBatch, Item item, float x, float y, float width)
+    {
+        List<string> lines = new();
+        if (item.damage > 0 && item.DamageType != null && !item.accessory && item.ammo == 0)
+        {
+            lines.Add(item.damage + " " + item.DamageType.DisplayName.Value);
+            if (item.useAnimation > 0)
+                lines.Add(Language.GetTextValue(Ui + ConsoleMenuLayout.SpeedKey(item.useAnimation)));
+            lines.Add(Language.GetTextValue(Ui + ConsoleMenuLayout.KnockbackKey(item.knockBack)));
+        }
+        if (item.pick > 0)
+            lines.Add(Language.GetTextValue(Ui + "PickPower", item.pick));
+        if (item.axe > 0)
+            lines.Add(Language.GetTextValue(Ui + "AxePower", item.axe * 5));
+        if (item.hammer > 0)
+            lines.Add(Language.GetTextValue(Ui + "HammerPower", item.hammer));
+        if (item.defense > 0)
+            lines.Add(Language.GetTextValue(Ui + "Defense", item.defense));
+        if (item.ToolTip != null)
+            for (int line = 0; line < item.ToolTip.Lines; line++)
+                lines.Add(item.ToolTip.GetLine(line));
+
+        if (lines.Count == 0)
+            return y;
+        y = DrawHeading(spriteBatch, "Stats", x, y);
+        foreach (string line in lines)
+            y = DrawWrapped(spriteBatch, line, x, y, width, LegacyDraw.Cream, 0.75f);
+        return y;
     }
 
     private static float DrawHeading(SpriteBatch spriteBatch, string key, float x, float y)

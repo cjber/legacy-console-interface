@@ -45,6 +45,12 @@ public static class LegacyHudLayout
     public const float ElementGap = 6f;
     public const float LifeTextHeight = 16f;
 
+    // Vanilla draws the loadout buttons in a column at the right edge and the armour, vanity and dye slots
+    // from y 174 down while the inventory is open. The hearts move left of the loadout column and below
+    // the tab row, and the stars lie in a row under them, so nothing draws over those slots or the tabs.
+    public const float InventoryResourceInset = 44f;
+    public const float InventoryResourceTop = ConsoleMenuLayout.TabTop + ConsoleMenuLayout.TabHeight + 8f;
+
     public const int HeartColumns = 10;
     public const int MaxHearts = 20;
     public const int StarRows = 10;
@@ -55,6 +61,10 @@ public static class LegacyHudLayout
     public const int BannerMaxSeconds = 6;
     public const int DefaultBannerSeconds = 3;
     public const int BannerDuration = DefaultBannerSeconds * TicksPerSecond;
+
+    /// <summary>The width the resource display is laid out against: narrower while the inventory is open.</summary>
+    public static float ResourceScreenWidth(float screenWidth, bool inventoryOpen) =>
+        inventoryOpen ? screenWidth - InventoryResourceInset : screenWidth;
 
     public static float EffectiveScale(float scale)
     {
@@ -144,43 +154,49 @@ public static class LegacyHudLayout
 
     private static float ScaledLifeTextHeight(float scale) => LifeTextHeight * EffectiveScale(scale);
 
-    public static HudRect LifeBlockRect(int heartCount, float screenWidth, float scale = 1f)
+    /// <summary>The top edge of the resource display: lower while the inventory is open.</summary>
+    public static float ResourceTopFor(bool inventoryOpen) => inventoryOpen ? InventoryResourceTop : ResourceTop;
+
+    public static HudRect LifeBlockRect(int heartCount, float screenWidth, float scale = 1f, bool inventoryOpen = false)
     {
         int count = HeartCount(heartCount);
+        float resourceTop = ResourceTopFor(inventoryOpen);
         if (count == 0)
-            return new HudRect(Math.Max(ResourceMargin, screenWidth - ResourceMargin), ResourceTop, 0f, 0f);
+            return new HudRect(Math.Max(ResourceMargin, screenWidth - ResourceMargin), resourceTop, 0f, 0f);
         float pitch = ResourcePitch(scale);
         float width = LifeColumns(count) * pitch;
         float height = LifeRows(count) * pitch;
         float x = Math.Max(ResourceMargin, screenWidth - ResourceMargin - width);
-        return new HudRect(x, ResourceTop, width, height);
+        return new HudRect(x, resourceTop, width, height);
     }
 
-    public static HudRect ManaBlockRect(int starCount, int heartCount, float screenWidth, bool reserveLifeText, float scale = 1f)
+    public static HudRect ManaBlockRect(int starCount, int heartCount, float screenWidth, bool reserveLifeText, float scale = 1f, bool inventoryOpen = false)
     {
         int count = StarCount(starCount);
         float lifeBottom = HeartCount(heartCount) > 0
-            ? LifeBlockRect(heartCount, screenWidth, scale).Bottom
-            : ResourceTop;
+            ? LifeBlockRect(heartCount, screenWidth, scale, inventoryOpen).Bottom
+            : ResourceTopFor(inventoryOpen);
         float top = lifeBottom + ElementGap;
         if (reserveLifeText && HeartCount(heartCount) > 0)
             top += ScaledLifeTextHeight(scale);
         if (count == 0)
             return new HudRect(Math.Max(ResourceMargin, screenWidth - ResourceMargin), top, 0f, 0f);
         float pitch = ResourcePitch(scale);
-        int columns = (count + StarRows - 1) / StarRows;
+        // A column down the edge normally; one row under the hearts while the inventory is open.
+        int columns = inventoryOpen ? count : (count + StarRows - 1) / StarRows;
+        int rows = inventoryOpen ? 1 : Math.Min(count, StarRows);
         float width = columns * pitch;
-        float height = Math.Min(count, StarRows) * pitch;
+        float height = rows * pitch;
         float x = Math.Max(ResourceMargin, screenWidth - ResourceMargin - width);
         return new HudRect(x, top, width, height);
     }
 
-    public static HudRect HeartRect(int index, int heartCount, float screenWidth, float scale = 1f)
+    public static HudRect HeartRect(int index, int heartCount, float screenWidth, float scale = 1f, bool inventoryOpen = false)
     {
         int count = HeartCount(heartCount);
         if (index < 0 || index >= count)
             return default;
-        HudRect block = LifeBlockRect(count, screenWidth, scale);
+        HudRect block = LifeBlockRect(count, screenWidth, scale, inventoryOpen);
         float pitch = ResourcePitch(scale);
         float iconSize = ScaledResourceIconSize(scale);
         int column = index % HeartColumns;
@@ -193,16 +209,16 @@ public static class LegacyHudLayout
             iconSize);
     }
 
-    public static HudRect ManaStarRect(int index, int starCount, int heartCount, float screenWidth, bool reserveLifeText, float scale = 1f)
+    public static HudRect ManaStarRect(int index, int starCount, int heartCount, float screenWidth, bool reserveLifeText, float scale = 1f, bool inventoryOpen = false)
     {
         int count = StarCount(starCount);
         if (index < 0 || index >= count)
             return default;
-        HudRect block = ManaBlockRect(count, heartCount, screenWidth, reserveLifeText, scale);
+        HudRect block = ManaBlockRect(count, heartCount, screenWidth, reserveLifeText, scale, inventoryOpen);
         float pitch = ResourcePitch(scale);
         float iconSize = ScaledResourceIconSize(scale);
-        int column = index / StarRows;
-        int row = index % StarRows;
+        int column = inventoryOpen ? index : index / StarRows;
+        int row = inventoryOpen ? 0 : index % StarRows;
         float pad = (pitch - iconSize) * 0.5f;
         return new HudRect(
             block.X + column * pitch + pad,
@@ -243,12 +259,13 @@ public static class LegacyHudLayout
         int starCount,
         float screenWidth,
         bool reserveLifeText,
-        float scale = 1f)
+        float scale = 1f,
+        bool inventoryOpen = false)
     {
-        HudRect life = LifeBlockRect(heartCount, screenWidth, scale).Inflate(2f);
+        HudRect life = LifeBlockRect(heartCount, screenWidth, scale, inventoryOpen).Inflate(2f);
         if (HeartCount(heartCount) > 0 && life.Contains(mouseX, mouseY))
             return ResourceHover.Life;
-        HudRect mana = ManaBlockRect(starCount, heartCount, screenWidth, reserveLifeText, scale).Inflate(2f);
+        HudRect mana = ManaBlockRect(starCount, heartCount, screenWidth, reserveLifeText, scale, inventoryOpen).Inflate(2f);
         if (StarCount(starCount) > 0 && mana.Contains(mouseX, mouseY))
             return ResourceHover.Mana;
         return ResourceHover.None;

@@ -106,6 +106,35 @@ UI: {
 	Ingredients: Ingredients
 	Stations: Crafting station
 	ByHand: None needed
+	Stats: Stats
+	PickPower: "{0}% pickaxe power"
+	AxePower: "{0}% axe power"
+	HammerPower: "{0}% hammer power"
+	Defense: "{0} defense"
+
+	Speed: {
+		Insane: Insanely fast speed
+		VeryFast: Very fast speed
+		Fast: Fast speed
+		Average: Average speed
+		Slow: Slow speed
+		VerySlow: Very slow speed
+		ExtremelySlow: Extremely slow speed
+		Snail: Snail speed
+	}
+
+	Knockback: {
+		None: No knockback
+		ExtremelyWeak: Extremely weak knockback
+		VeryWeak: Very weak knockback
+		Weak: Weak knockback
+		Average: Average knockback
+		Strong: Strong knockback
+		VeryStrong: Very strong knockback
+		ExtremelyStrong: Extremely strong knockback
+		Insane: Insane knockback
+	}
+
 	Conditions: Also needs
 	NoRecipes: Nothing in this category can be crafted right now. Pick up more materials or stand near a crafting station.
 	GuideSlotHint: Take the item out of the Guide's slot to craft.

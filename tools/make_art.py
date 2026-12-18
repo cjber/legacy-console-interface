@@ -2,7 +2,7 @@
 """Draw the Legacy Console Interface pixel art: slots, hearts, mana stars, panel, banner and icons.
 
 Every sprite is placed pixel by pixel at the game's native UI resolution with a small flat palette:
-no gradients, no anti-aliasing and no glow. The icon is the mod's own slot and heart sprite on a
+no gradients, no anti-aliasing and no glow. The icon is the mod's own heart sprite on a
 plain background, scaled with nearest-neighbour so the pixels stay crisp.
 """
 from __future__ import annotations
@@ -308,33 +308,14 @@ def trim_image() -> Image.Image:
 
 
 def icon_image() -> Image.Image:
+    """The mod's own heart sprite, doubled, on a plain navy field: one subject, no frame."""
     background = (41, 57, 91, 255)
     size = 40
     image = Image.new("RGBA", (size, size), background)
-    pixels = image.load()
-    x0 = y0 = 5
-    width = height = 30
-    for y in range(y0, y0 + height):
-        for x in range(x0, x0 + width):
-            edge_x = min(x - x0, x0 + width - 1 - x)
-            edge_y = min(y - y0, y0 + height - 1 - y)
-            depth = min(edge_x, edge_y)
-            if depth == 0:
-                color = (11, 16, 32, 255)
-            elif depth == 1:
-                color = (255, 224, 110, 255) if (y == y0 + 1 or x == x0 + 1) else (242, 196, 86, 255)
-            elif depth == 2:
-                color = (208, 156, 70, 255)
-            elif depth == 3:
-                color = (20, 26, 44, 255)
-            elif depth == 4:
-                color = (27, 42, 78, 255)
-            elif depth == 5:
-                color = (70, 99, 164, 255) if (y == y0 + 5 or x == x0 + 5) else (42, 63, 112, 255)
-            else:
-                color = (42, 63, 112, 255) if ((x + y) // 2) % 2 == 0 else (48, 71, 124, 255)
-            pixels[x, y] = color
-    image.alpha_composite(heart_image(HEART_RED), (11, 11))
+    heart = heart_image(HEART_RED)
+    box = heart.getbbox()
+    heart = heart.crop(box).resize((heart.crop(box).width * 2, heart.crop(box).height * 2), Image.NEAREST)
+    image.alpha_composite(heart, ((size - heart.width) // 2, (size - heart.height) // 2))
     return image
 
 

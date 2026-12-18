@@ -64,7 +64,6 @@ cat > "$save/config.json" <<'JSON'
   "WindowBorderless": true,
   "DisplayWidth": 1600,
   "DisplayHeight": 900,
-  "UIScale": 1.0,
   "Zoom": 1.0,
   "MapEnabled": false,
   "AutoSave": false,
@@ -81,13 +80,53 @@ JSON
 export LD_LIBRARY_PATH="$run_tml/Libraries/Native/Linux${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null
 
-# tModLoader's client needs a running Steam client. Start a temporary headless one on its own
-# Xvfb display when none is running, and stop only the processes started here.
+# Defined before Steam and Xvfb start, so a failed start still cleans up what exists.
 steam_display=
 steam_xvfb_pid=
 started_steam=0
-steam_pids_before=$scratch/steam-pids-before.txt
-ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }' > "$steam_pids_before"
+gen_pid=
+client_pid=
+cleanup() {
+  set +e
+  trap '' INT TERM
+  trap - EXIT
+  if [[ -n ${gen_pid:-} ]] && kill -0 "$gen_pid" 2>/dev/null; then
+    printf 'exit\n' >&3 2>/dev/null
+    sleep 1
+    kill "$gen_pid" 2>/dev/null
+    wait "$gen_pid" 2>/dev/null
+  fi
+  exec 3>&-
+  rm -f "$scratch/gen.stdin"
+  if [[ -n ${client_pid:-} ]]; then
+    kill -- -"$client_pid" 2>/dev/null
+    kill "$client_pid" 2>/dev/null
+    wait "$client_pid" 2>/dev/null
+  fi
+  if (( started_steam )); then
+    DISPLAY=":$steam_display" steam -shutdown >/dev/null 2>&1 || true
+    sleep 4
+    # Only the Steam on this script's own display: one opened elsewhere meanwhile stays up.
+    mapfile -t ours < <(for pid in $(ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }'); do
+      tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null | grep -qx "DISPLAY=:$steam_display" && echo "$pid"
+    done)
+    if (( ${#ours[@]} )); then
+      kill "${ours[@]}" 2>/dev/null
+      sleep 2
+      kill -9 "${ours[@]}" 2>/dev/null
+    fi
+    if [[ -n ${steam_xvfb_pid:-} ]] && kill -0 "$steam_xvfb_pid" 2>/dev/null; then
+      kill "$steam_xvfb_pid" 2>/dev/null || true
+      wait "$steam_xvfb_pid" 2>/dev/null || true
+    fi
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# tModLoader's client needs a running Steam client. Start a temporary headless one on its own
+# Xvfb display when none is running, and stop only the processes started here.
 if ! ps -eo comm= | grep -qx steamwebhelper; then
   started_steam=1
   for n in $(seq 120 199); do
@@ -120,47 +159,6 @@ if ! ps -eo comm= | grep -qx steamwebhelper; then
     exit 1
   fi
 fi
-
-gen_pid=
-client_pid=
-cleanup() {
-  set +e
-  trap - EXIT INT TERM
-  if [[ -n ${gen_pid:-} ]] && kill -0 "$gen_pid" 2>/dev/null; then
-    printf 'exit\n' >&3 2>/dev/null
-    sleep 1
-    kill "$gen_pid" 2>/dev/null
-    wait "$gen_pid" 2>/dev/null
-  fi
-  exec 3>&-
-  rm -f "$scratch/gen.stdin"
-  if [[ -n ${client_pid:-} ]]; then
-    kill -- -"$client_pid" 2>/dev/null
-    kill "$client_pid" 2>/dev/null
-    wait "$client_pid" 2>/dev/null
-  fi
-  if (( started_steam )); then
-    DISPLAY=":$steam_display" steam -shutdown >/dev/null 2>&1 || true
-    sleep 4
-    mapfile -t ours < <(ps -eo pid=,comm= | awk '$2 == "steam" || $2 == "steamwebhelper" { print $1 }')
-    for pid in "${ours[@]}"; do
-      if ! grep -qx "$pid" "$steam_pids_before" 2>/dev/null; then
-        kill "$pid" 2>/dev/null || true
-      fi
-    done
-    sleep 2
-    for pid in "${ours[@]}"; do
-      if ! grep -qx "$pid" "$steam_pids_before" 2>/dev/null; then
-        kill -9 "$pid" 2>/dev/null || true
-      fi
-    done
-    if [[ -n ${steam_xvfb_pid:-} ]] && kill -0 "$steam_xvfb_pid" 2>/dev/null; then
-      kill "$steam_xvfb_pid" 2>/dev/null || true
-      wait "$steam_xvfb_pid" 2>/dev/null || true
-    fi
-  fi
-}
-trap cleanup EXIT INT TERM
 
 # Generate a fresh small world on a dedicated server so the client opens the same fixed scene.
 genlog=$scratch/gen.log
@@ -202,7 +200,7 @@ sleep 2
 run_client() {
   local log=$save/client-world.log
   export CAPTURE_SAVE="$save" CAPTURE_TML="$run_tml" CAPTURE_WORLD="$world"
-  setsid xvfb-run -a -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
+  setsid xvfb-run -n $((300 + RANDOM % 600)) -a -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
     export HOME="$CAPTURE_SAVE/home"
     export XDG_DATA_HOME="$CAPTURE_SAVE/home/.local/share"
     export XDG_CONFIG_HOME="$CAPTURE_SAVE/home/.config"
@@ -229,7 +227,7 @@ run_client() {
     if grep -q 'LEGACY_CONSOLE_CAPTURE FAIL' "$log" 2>/dev/null; then
       break
     fi
-    if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|An error occurred while loading' "$log" 2>/dev/null; then
+    if grep -q 'Please ensure Steam is logged in and running\|Fatal Error\|Invalid MIT-MAGIC-COOKIE\|Failed to create graphics device\|Video Diver: offscreen\|An error occurred while loading' "$log" 2>/dev/null; then
       break
     fi
     if ! kill -0 "$client_pid" 2>/dev/null; then
@@ -272,7 +270,7 @@ from PIL import Image, ImageStat
 
 out = Path(sys.argv[1])
 dest = Path("docs/screenshots")
-names = ["hud.png", "inventory.png", "config.png", "crafting.png", "radial.png"]
+names = ["hud.png", "inventory.png", "crafting.png", "radial.png"]
 failed = False
 for name in names:
     path = out / name
@@ -289,14 +287,21 @@ for name in names:
     pixels = len(raw) // 3
     dark = sum(1 for i in range(0, len(raw), 3) if (raw[i] + raw[i + 1] + raw[i + 2]) / 3.0 < 20) / pixels
     print(f"{name}: {w}x{h} mean={mean:.1f} std={std:.1f} dark={dark:.2f}")
+    quads = [im.crop((x0, y0, x0 + w // 2, y0 + h // 2)) for x0 in (0, w // 2) for y0 in (0, h // 2)]
+    for quad in quads:
+        q = list(quad.resize((80, 45)).getdata())
+        if sum(1 for r, g, b in q if r + g + b < 8) / len(q) > 0.6:
+            print(f"  rejected: a quadrant is mostly black", file=sys.stderr)
+            failed = True
+            break
     if w < 1600 or h < 900:
         print("  rejected: too small", file=sys.stderr)
         failed = True
     if mean < 20.0 or std < 8.0:
         print("  rejected: dark or blank", file=sys.stderr)
         failed = True
-    if dark > 0.5:
-        print(f"  rejected: more than half dark pixels ({dark:.2f})", file=sys.stderr)
+    if dark > 0.15:
+        print(f"  rejected: more than 15 percent dark pixels ({dark:.2f})", file=sys.stderr)
         failed = True
 if failed:
     sys.exit(1)

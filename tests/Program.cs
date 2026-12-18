@@ -49,6 +49,12 @@ HudRect frame = LegacyHudLayout.HotbarSelectedFrameRect(0, 1f);
 Check("selected frame is padded around the slot", frame == new HudRect(9f, 11f, 44f, 44f));
 
 // Resource counts and layout.
+Check("a fast swing reads very fast", ConsoleMenuLayout.SpeedKey(15) == "Speed.VeryFast");
+Check("a long swing reads very slow", ConsoleMenuLayout.SpeedKey(40) == "Speed.VerySlow");
+Check("a huge swing reads snail", ConsoleMenuLayout.SpeedKey(80) == "Speed.Snail");
+Check("zero knockback reads none", ConsoleMenuLayout.KnockbackKey(0f) == "Knockback.None");
+Check("average knockback band", ConsoleMenuLayout.KnockbackKey(5.5f) == "Knockback.Average");
+Check("huge knockback reads insane", ConsoleMenuLayout.KnockbackKey(15f) == "Knockback.Insane");
 Check("heart count clamps negative", LegacyHudLayout.HeartCount(-4) == 0);
 Check("heart count clamps above twenty", LegacyHudLayout.HeartCount(99) == 20);
 Check("star count clamps negative", LegacyHudLayout.StarCount(-1) == 0);
@@ -285,6 +291,29 @@ HudRect craftArea = ConsoleMenuLayout.CraftingArea(wide);
 HudRect detailArea = ConsoleMenuLayout.DetailArea(craftArea);
 Check("detail pane sits on the right", MathF.Abs(detailArea.Right - craftArea.Right) < 0.001f && detailArea.Width == ConsoleMenuLayout.DetailWidth);
 Check("grid stays left of the detail pane", ConsoleMenuLayout.GridArea(craftArea).Right <= detailArea.X);
+// While the inventory is open the resources sit left of the loadout column, below the tab row and above the
+// armour, vanity and dye slots that vanilla draws from y 174 at the right edge.
+foreach (float uiWidth in new[] { 1066f, 800f })
+{
+    float resourceWidth = LegacyHudLayout.ResourceScreenWidth(uiWidth, true);
+    HudRect openLife = LegacyHudLayout.LifeBlockRect(20, resourceWidth, 1.25f, true);
+    HudRect openMana = LegacyHudLayout.ManaBlockRect(20, 20, resourceWidth, true, 1.25f, true);
+    HudRect equipment = new(uiWidth - 186f, 174f, 186f, 448f);
+    HudRect openPanel = new(0f, 0f, uiWidth, 600f);
+    for (int tab = 0; tab < ConsoleMenuLayout.TabCount; tab++)
+    {
+        HudRect tabRect = ConsoleMenuLayout.TabRect(tab, openPanel);
+        Check($"hearts stay clear of tab {tab} at width {uiWidth}", openLife.Y >= tabRect.Bottom);
+    }
+
+    Check($"stars sit under the hearts at width {uiWidth}", openMana.Y >= openLife.Bottom && openMana.Height == LegacyHudLayout.HeartPitch * 1.25f);
+    Check($"stars stay above the armour slots at width {uiWidth}", openMana.Bottom <= equipment.Y);
+    Check($"hearts stay above the armour slots at width {uiWidth}", openLife.Bottom <= equipment.Y);
+}
+
+Check("resources move left of the loadout column while the inventory is open",
+    LegacyHudLayout.ResourceScreenWidth(800f, true) == 800f - LegacyHudLayout.InventoryResourceInset
+    && LegacyHudLayout.ResourceScreenWidth(800f, false) == 800f);
 
 // Crafting focus.
 CraftingNavigator nav = new();

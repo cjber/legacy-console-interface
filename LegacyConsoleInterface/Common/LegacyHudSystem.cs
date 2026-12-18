@@ -33,9 +33,28 @@ public class LegacyHudSystem : ModSystem
     private int lastSelectedType = -1;
     private bool warnedMissingResourceSetter;
 
+    public override void Load()
+    {
+        On_AchievementAdvisor.DrawOneAchievement += HideAchievementAdvisor;
+    }
+
     public override void Unload()
     {
+        On_AchievementAdvisor.DrawOneAchievement -= HideAchievementAdvisor;
         resourceSetTracker.Reset();
+    }
+
+    // The vanilla achievement advisor icon sits over the legacy panel's tab row, so it is left out while the panel is shown.
+    private static void HideAchievementAdvisor(
+        On_AchievementAdvisor.orig_DrawOneAchievement orig,
+        AchievementAdvisor self,
+        SpriteBatch spriteBatch,
+        Vector2 position,
+        bool large)
+    {
+        if (ConsoleMenuSystem.TabsEnabled && Main.playerInventory && !Main.gameMenu)
+            return;
+        orig(self, spriteBatch, position, large);
     }
 
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)

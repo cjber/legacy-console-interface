@@ -12,11 +12,7 @@ The hotbar at the top left with the selected slot framed in gold, the item name 
 
 ![The console panel behind the vanilla inventory slots](docs/screenshots/inventory.png)
 
-The console panel behind the vanilla inventory, with the equipment, crafting and Settings controls still in place.
-
-![The Legacy Console Interface settings page in tModLoader](docs/screenshots/config.png)
-
-Every part has its own switch, and the hotbar and resource display can be scaled, moved and faded.
+The console panel behind the vanilla inventory, with the equipment and crafting controls still in place.
 
 ## Install
 
@@ -49,7 +45,7 @@ The footer lists the keys for the current tab, read from your own key bindings, 
 
 ![The Crafting tab with category icons, a recipe grid and the selected item's ingredients](docs/screenshots/crafting.png)
 
-The Crafting tab next to a furnace, work bench and anvil. Blue Torch is selected: it needs a Torch and a Sapphire and no crafting station.
+The Crafting tab next to a furnace, work bench and anvil. Iron Broadsword is selected: it needs eight Iron Bars at an anvil, and its damage, speed and knockback show under Stats.
 
 The Crafting tab replaces the vanilla crafting column with a console style screen. A row of category icons sits at the top: All, Tools, Weapons, Armour, Accessories, Potions and food, Building and furniture, and Materials. Below it is a grid of everything you can craft right now in that category, using the same rules as vanilla crafting: your inventory, an open chest or bank and the Void Bag count, and you need to stand near the right crafting stations.
 
@@ -59,9 +55,9 @@ Press Space, A or click to craft once; hold it to keep crafting after a short pa
 
 ## Radial hotbar
 
-![The radial hotbar: ten hotbar slots in a ring around the player, with the Picksaw slot aimed](docs/screenshots/radial.png)
+![The radial hotbar: ten hotbar slots in a ring in the middle of the screen, with one slot aimed](docs/screenshots/radial.png)
 
-The radial hotbar while its key is held. The aimed slot is framed and its name shows in the middle.
+The radial hotbar while its key is held. The slot you point at is framed and its name shows in the middle.
 
 Hold the Radial hotbar key to open a ring of your ten hotbar slots around the middle of the screen. Point at a slot with the mouse or the left stick and let go to select it; the name of the slot you are pointing at shows in the middle. Using items is paused while the ring is open.
 

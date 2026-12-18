@@ -1,7 +1,7 @@
 using System;
-using System.IO;
-using System.Linq;
+using System.Collections.Generic;
 using System.Reflection;
+using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
@@ -13,7 +13,6 @@ using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.IO;
 using Terraria.ModLoader;
-using Terraria.ModLoader.Config;
 using Terraria.UI;
 
 namespace LegacyConsoleCapture;
@@ -27,21 +26,22 @@ public class CaptureSystem : ModSystem
 {
     private const string Prefix = "LEGACY_CONSOLE_CAPTURE";
     private const string CapturePlayerName = "Capture";
-    // Last: the open config UI pauses world updates, so no shot can follow it.
+    private const int HudShot = 0;
+    private const int InventoryShot = 1;
     private const int CraftingShot = 2;
     private const int RadialShot = 3;
-    private const int ConfigShot = 4;
     private const string NextTabTrigger = "LegacyConsoleInterface/NextMenuTab";
     private const string RadialTrigger = "LegacyConsoleInterface/RadialHotbar";
 
-    private static readonly string[] ShotFiles =
+    private static readonly (string File, int Kind)[] plan =
     {
-        "hud.png",
-        "inventory.png",
-        "crafting.png",
-        "radial.png",
-        "config.png",
+        ("hud.png", HudShot),
+        ("inventory.png", InventoryShot),
+        ("crafting.png", CraftingShot),
+        ("radial.png", RadialShot),
     };
+
+    private int Kind => plan[shotIndex].Kind;
 
     private bool active;
     private string captureDir = "";
@@ -56,6 +56,12 @@ public class CaptureSystem : ModSystem
     private int groundY;
     private Vector2 cameraFocus;
     private bool stationsPlaced;
+
+    // The ground sits this far down the frame, so the lit surface fills the bottom of every shot instead of
+    // the black underground. The camera zoom matches Main.GameZoomTarget in ApplyAmbientState.
+    private const float GroundLine = 0.86f;
+    private const float WorldZoom = 1.5f;
+    private const float InterfaceScale = 1.5f;
 
     public override void Load()
     {
@@ -116,7 +122,7 @@ public class CaptureSystem : ModSystem
 
         if (shotIndex < 0)
         {
-            if (savedCount >= ShotFiles.Length)
+            if (savedCount >= plan.Length)
             {
                 done = true;
                 Mod.Logger.Info($"{Prefix} DONE");
@@ -128,16 +134,14 @@ public class CaptureSystem : ModSystem
             return;
         }
 
-        if (shotIndex == ConfigShot)
-            return;
-
+        SetUiScale(InterfaceScale);
         ApplyAmbientState();
         ClearClutter();
         KeepPlayerStill();
         timer++;
-        if (shotIndex == 0)
+        if (Kind == HudShot)
             UpdateHudShot();
-        else if (shotIndex == RadialShot)
+        else if (Kind == RadialShot)
             UpdateRadialShot();
         else
             UpdateInventoryShot();
@@ -149,19 +153,22 @@ public class CaptureSystem : ModSystem
         if (!active || done || Main.dedServ || Main.gameMenu || shotIndex < 0)
             return;
 
-        if (shotIndex == CraftingShot)
+        if (Kind == CraftingShot)
         {
+            if (phase == 0 && timer == 5)
+                Recipe.FindRecipes();
             if (phase == 0 && timer == 10)
                 PlayerInput.Triggers.JustPressed.KeyStatus[NextTabTrigger] = true;
-            if (phase == 0 && timer == 20)
-                PlayerInput.Triggers.JustPressed.KeyStatus["Right"] = true;
+            if (phase == 0 && timer >= 20 && timer <= 80)
+                FocusRecipe(ItemID.IronBroadsword);
         }
-        else if (shotIndex == RadialShot && timer >= 10)
+        else
         {
-            PlayerInput.Triggers.Current.KeyStatus[RadialTrigger] = true;
-            // Aim at the second hotbar slot; the draw-time zoom recomputes Main.mouseX from these.
-            PlayerInput.MouseX = Main.screenWidth / 2 + 50;
-            PlayerInput.MouseY = Main.screenHeight / 2 - 70;
+            if (Kind == RadialShot && timer >= 10)
+                PlayerInput.Triggers.Current.KeyStatus[RadialTrigger] = true;
+            // Park the pointer in the corner so no cursor or hover tooltip covers the scene.
+            PlayerInput.MouseX = Main.screenWidth - 2;
+            PlayerInput.MouseY = Main.screenHeight - 2;
             Main.mouseX = PlayerInput.MouseX;
             Main.mouseY = PlayerInput.MouseY;
         }
@@ -195,6 +202,8 @@ public class CaptureSystem : ModSystem
         phase = 0;
         timer = 0;
         waitingForSave = false;
+        // On a fresh profile the game picks its own interface scale and ignores the one in config.json.
+        SetUiScale(InterfaceScale);
         Main.HoverItem = new Item();
         Main.hoverItemName = "";
         Main.mouseText = false;
@@ -210,13 +219,47 @@ public class CaptureSystem : ModSystem
         SetPlayerGear(player);
         if (baseX == 0)
             StageWorld(player);
-        if (index == CraftingShot && !stationsPlaced)
+        if (plan[index].Kind == CraftingShot && !stationsPlaced)
             PlaceStations();
 
         ApplyAmbientState();
         MovePlayerForShot(player);
         Lighting.Clear();
-        Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
+        Mod.Logger.Info($"{Prefix} STAGED {plan[index].File}");
+    }
+
+    /// <summary>Moves the crafting menu's focus to the recipe for an item, so the detail panel shows something with real stats.</summary>
+    // The mod rebuilds its recipe list each frame it is open, so keep picking the first craftable candidate.
+    private void FocusRecipe(int itemType)
+    {
+        Type menu = ModLoader.GetMod("LegacyConsoleInterface").Code.GetType("LegacyConsoleInterface.Common.ConsoleMenuSystem");
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
+        object navigator = menu.GetField("Navigator", flags).GetValue(null);
+        var recipes = (List<int>)menu.GetField("Recipes", flags).GetValue(null);
+        int index = recipes.FindIndex(recipe => Main.recipe[recipe].createItem.type == itemType);
+        if (index < 0)
+        {
+            if (timer == 80)
+                Mod.Logger.Warn($"{Prefix} recipe not among {recipes.Count} listed");
+            return;
+        }
+        navigator.GetType().GetMethod("SetFocus").Invoke(navigator, new object[] { index, recipes.Count });
+    }
+
+    // Keeps the pointer and the vanilla Settings button out of every capture.
+    public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
+    {
+        layers.RemoveAll(layer => layer.Name == "Vanilla: Cursor" || layer.Name == "Vanilla: Settings Button" || layer.Name.StartsWith("Vanilla: Map"));
+        Main.mapStyle = 0;
+    }
+
+    /// <summary>Sets the interface scale past the cap that Main.UIScale derives from the window size.</summary>
+    private static void SetUiScale(float scale)
+    {
+        Main.UIScale = scale;
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
+        typeof(Main).GetField("_uiScaleUsed", flags).SetValue(null, scale);
+        typeof(Main).GetField("_uiScaleMatrix", flags).SetValue(null, Matrix.CreateScale(scale, scale, 1f));
     }
 
     private void SetPlayerGear(Player player)
@@ -281,6 +324,34 @@ public class CaptureSystem : ModSystem
         player.inventory[29].SetDefaults(ItemID.CopperBar);
         player.inventory[29].stack = 12;
 
+        int[] pantry =
+        {
+            ItemID.Mushroom, ItemID.Acorn, ItemID.Daybloom, ItemID.Moonglow, ItemID.Blinkroot, ItemID.Waterleaf,
+            ItemID.Fireblossom, ItemID.Bottle, ItemID.Cobweb, ItemID.Lens, ItemID.Silk, ItemID.Wire,
+            ItemID.Switch, ItemID.Sign, ItemID.Furnace, ItemID.WorkBench, ItemID.IronAnvil, ItemID.Chest,
+            ItemID.Lever, ItemID.Candle,
+        };
+        int[] pantryStacks = { 20, 14, 6, 5, 4, 7, 3, 10, 60, 4, 20, 99, 5, 3, 1, 1, 1, 2, 4, 2 };
+        for (int i = 0; i < pantry.Length; i++)
+        {
+            player.inventory[30 + i].SetDefaults(pantry[i]);
+            player.inventory[30 + i].stack = Math.Min(pantryStacks[i], player.inventory[30 + i].maxStack);
+        }
+
+        player.armor[3].SetDefaults(ItemID.HermesBoots);
+        player.armor[4].SetDefaults(ItemID.CloudinaBottle);
+        player.armor[5].SetDefaults(ItemID.BandofRegeneration);
+        player.armor[6].SetDefaults(ItemID.ShinyRedBalloon);
+        player.armor[7].SetDefaults(ItemID.CobaltShield);
+        player.armor[10].SetDefaults(ItemID.FamiliarWig);
+        player.armor[11].SetDefaults(ItemID.FamiliarShirt);
+        player.armor[12].SetDefaults(ItemID.FamiliarPants);
+        player.dye[0].SetDefaults(ItemID.RedDye);
+        player.dye[1].SetDefaults(ItemID.BlueDye);
+        player.miscEquips[0].SetDefaults(ItemID.ZephyrFish);
+        player.miscEquips[1].SetDefaults(ItemID.ShadowOrb);
+        player.miscEquips[4].SetDefaults(ItemID.GrapplingHook);
+
         player.inventory[50].SetDefaults(ItemID.GoldCoin);
         player.inventory[50].stack = 63;
         player.inventory[51].SetDefaults(ItemID.SilverCoin);
@@ -295,7 +366,7 @@ public class CaptureSystem : ModSystem
 
     private void MovePlayerForShot(Player player)
     {
-        int tileX = shotIndex == CraftingShot ? baseX + 18 : baseX + 1;
+        int tileX = Kind == CraftingShot ? baseX + 18 : baseX + 1;
         player.position = new Vector2(tileX * 16f + 8f - player.width / 2f, groundY * 16f - player.height);
         player.velocity = Vector2.Zero;
         player.fallStart = (int)(player.position.Y / 16f);
@@ -303,8 +374,8 @@ public class CaptureSystem : ModSystem
         player.direction = 1;
         player.itemAnimation = 0;
         player.itemTime = 0;
-        player.selectedItem = shotIndex == 0 ? 1 : 0;
-        cameraFocus = new Vector2((baseX + 1.5f) * 16f, (groundY - 6.5f) * 16f);
+        player.selectedItem = Kind == HudShot ? 1 : 0;
+        cameraFocus = new Vector2((baseX + 1.5f) * 16f, groundY * 16f - (GroundLine - 0.5f) * Main.screenHeight / WorldZoom);
     }
 
     private void UpdateHudShot()
@@ -325,7 +396,7 @@ public class CaptureSystem : ModSystem
         if (phase == 1 && timer >= 45)
         {
             phase = 2;
-            RequestSave(ShotFiles[shotIndex]);
+            RequestSave(plan[shotIndex].File);
         }
     }
 
@@ -335,7 +406,7 @@ public class CaptureSystem : ModSystem
         if (phase == 0 && timer >= 50)
         {
             phase = 1;
-            RequestSave(ShotFiles[shotIndex]);
+            RequestSave(plan[shotIndex].File);
         }
     }
 
@@ -346,53 +417,8 @@ public class CaptureSystem : ModSystem
         if (phase == 0 && timer >= 45)
         {
             phase = 1;
-            RequestSave(ShotFiles[shotIndex]);
+            RequestSave(plan[shotIndex].File);
         }
-    }
-
-    private void UpdateConfigShotFrame()
-    {
-        timer++;
-        Main.playerInventory = false;
-        ApplyAmbientState();
-        if (phase == 0)
-        {
-            if (timer >= 20)
-            {
-                if (!OpenModConfig())
-                {
-                    Fail("could not open the Legacy Console Interface config");
-                    return;
-                }
-
-                Mod.Logger.Info($"{Prefix} opened config");
-                phase = 1;
-                timer = 0;
-            }
-            return;
-        }
-
-        if (phase == 1 && timer >= 60)
-        {
-            phase = 2;
-            RequestSave(ShotFiles[shotIndex]);
-        }
-    }
-
-    private static bool OpenModConfig()
-    {
-        Type configType = FindModType("LegacyConsoleInterface.Common.LegacyUiConfig");
-        object config = GetConfig(configType);
-        if (config == null)
-            return false;
-
-        MethodInfo open = configType.GetMethod(
-            "Open",
-            new[] { typeof(Action), typeof(string), typeof(bool), typeof(bool) });
-        if (open == null)
-            return false;
-        open.Invoke(config, new object[] { null, null, true, true });
-        return true;
     }
 
     private void KeepPlayerStill()
@@ -418,7 +444,7 @@ public class CaptureSystem : ModSystem
         Main.maxRaining = 0f;
         Main.cloudAlpha = 0f;
         Main.GraveyardVisualIntensity = 0f;
-        Main.GameZoomTarget = 1.5f;
+        Main.GameZoomTarget = WorldZoom;
         Main.SmartCursorWanted_Mouse = false;
         Player player = Main.LocalPlayer;
         player.statLifeMax = 500;
@@ -465,8 +491,6 @@ public class CaptureSystem : ModSystem
         if (!active || done || Main.dedServ)
             return;
 
-        if (shotIndex == ConfigShot && !waitingForSave)
-            UpdateConfigShotFrame();
         if (!waitingForSave)
             return;
 
@@ -487,7 +511,7 @@ public class CaptureSystem : ModSystem
         shotIndex = -1;
         phase = 0;
         timer = 0;
-        if (savedCount >= ShotFiles.Length)
+        if (savedCount >= plan.Length)
         {
             done = true;
             Mod.Logger.Info($"{Prefix} DONE");
@@ -646,9 +670,8 @@ public class CaptureSystem : ModSystem
 
         WorldGen.PlaceObject(left + 4, groundY - 2, TileID.Tables, true, 0);
         WorldGen.PlaceObject(left + 3, groundY - 2, TileID.Chairs, true, 0);
-        WorldGen.PlaceObject(left + 1, groundY - 2, TileID.Containers, true, 0);
-        WorldGen.PlaceTile(left + 7, groundY - 5, TileID.Torches, true);
-        WorldGen.PlaceTile(right - 3, groundY - 5, TileID.Torches, true);
+        WorldGen.PlaceTile(left + 3, groundY - 5, TileID.Torches, true);
+        WorldGen.PlaceTile(right - 2, groundY - 5, TileID.Torches, true);
         WorldGen.PlaceObject(left + 8, groundY - 2, TileID.WorkBenches, true, 0);
         FrameArea(left - 3, top - 3, right + 3, groundY + 2);
     }
@@ -669,7 +692,6 @@ public class CaptureSystem : ModSystem
         bool campfire = PlaceNear(baseX + 6, groundY - 1, TileID.Campfire);
         Mod.Logger.Info($"{Prefix} campfire placed={campfire}");
         WorldGen.PlaceObject(baseX - 2, groundY - 1, TileID.WorkBenches, true, 0);
-        WorldGen.PlaceObject(baseX + 12, groundY - 1, TileID.Containers, true, 1);
         WorldGen.PlaceObject(baseX + 13, groundY - 1, TileID.Chairs, true, 0);
         for (int i = 0; i < 2; i++)
         {
@@ -729,26 +751,5 @@ public class CaptureSystem : ModSystem
                     WorldGen.SquareTileFrame(x, y, resetFrame: true);
             }
         }
-    }
-
-    private static Type FindModType(string fullName)
-    {
-        return AppDomain.CurrentDomain.GetAssemblies()
-            .Select(assembly => assembly.GetType(fullName, throwOnError: false))
-            .FirstOrDefault(type => type != null);
-    }
-
-    private static object GetConfig(Type type)
-    {
-        if (type == null)
-            return null;
-
-        FieldInfo instance = type.GetField("Instance", BindingFlags.Public | BindingFlags.Static);
-        if (instance?.GetValue(null) is ModConfig fieldConfig)
-            return fieldConfig;
-
-        MethodInfo getInstance = typeof(ModContent).GetMethods()
-            .FirstOrDefault(method => method.Name == "GetInstance" && method.IsGenericMethodDefinition && method.GetParameters().Length == 0);
-        return getInstance?.MakeGenericMethod(type).Invoke(null, null);
     }
 }

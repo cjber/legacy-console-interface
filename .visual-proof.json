@@ -1,0 +1,94 @@
+{
+  "schema": "mod-visual-proof/1",
+  "standard": "mod-look/1",
+  "input_digest": "dd3f1ccf8cc78e5d03f40bd9f284598a5fa11a6633de1eb7db86fa01b22dc942",
+  "source_commit": "52fd2ae22f11a6b24c22457a9c2cad158a5a36d2",
+  "capture": {
+    "script": "scripts/capture.sh",
+    "where": "local",
+    "finished_at": "2026-12-18T03:05:32Z"
+  },
+  "review": {
+    "reviewer": "model:claude-opus-5-5",
+    "reviewed_at": "2026-12-18T03:05:47Z",
+    "coverage": {
+      "verdict": "pass",
+      "note": "Inventory, crafting, radial hotbar and the HUD tooltip cover the mod's features."
+    }
+  },
+  "images": [
+    {
+      "path": "docs/screenshots/crafting.png",
+      "kind": "capture",
+      "sha256": "1542e46051fd3ccb591656d78e43adbc27ce82b60bddd18b637348dd1afc2397",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Full-screen crafting tab: recipe grid with the Iron Broadsword selected, its ingredients, station and stats in the side panel, and key hints along the bottom."
+    },
+    {
+      "path": "docs/screenshots/hud.png",
+      "kind": "capture",
+      "sha256": "7b427340d3a42488408320a13306a71323bcd89025dfb28dbaeb1338694b7539",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Forest daytime with a hotbar tooltip naming the Terra Blade; the rest of the screen is clear, with no cursor and no chat."
+    },
+    {
+      "path": "docs/screenshots/inventory.png",
+      "kind": "capture",
+      "sha256": "2b3351e5e37ce23dcb084c9684d7c68b332b05fb2e0268ee8fed53ba5de32da0",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Inventory tab: the inventory grid, coins and ammo, equipment column and health bars inside the console frame. The empty middle is the mod's own layout."
+    },
+    {
+      "path": "docs/screenshots/radial.png",
+      "kind": "capture",
+      "sha256": "daeb6f1920181b2a1edb6de5326961566b3d05fdd1adb35675afbaae562019cf",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Radial hotbar ring around the player at dusk, with the Torch slot highlighted and named."
+    },
+    {
+      "path": "media/icon-400.png",
+      "kind": "icon",
+      "sha256": "7485ae948b857d6ccc4d5d0909976d60d1cad68096b4cb47fb46befce3229a88",
+      "checks": {
+        "LOOK-10": "pass"
+      },
+      "note": "A single pixel-art heart on navy, readable at 64 px, with no text or frame."
+    }
+  ]
+}

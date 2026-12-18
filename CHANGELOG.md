@@ -4,6 +4,17 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- The vanilla achievement advisor icon is hidden while the console tab row is shown, so it no longer covers the tabs.
+- While the inventory is open the hearts sit below the tab row and the mana stars run in one row under them, so neither draws over the tabs, the loadout buttons or the armour, vanity and dye slots. The crafting tab hides them to keep its detail panel clear.
+
+### Changed
+
+- The crafting detail panel lists the selected item's damage, speed, knockback, tool power, defence and description under its ingredients and station.
+- The mod icon is now the heart sprite alone on a plain background.
+- The panel footer is taller so the vanilla Settings button sits inside it instead of across its top line.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added
