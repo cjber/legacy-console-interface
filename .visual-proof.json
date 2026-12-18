@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "4e70a5f74fc97a34983cc43e8f26f07fb7e903e2bcbf6375dddf2b58b2491d88",
+  "input_digest": "c7084332ee7120aad85b39d1c0743de9f578dbdeae84e95a33437567aa7ce5bb",
   "digest_scheme": 3,
-  "source_commit": "c4ddc8dfb21a4def05db6b08224fb5f4850bbdfb",
+  "source_commit": "e9e3256dc61f701d5febcab77a07caa16d2e423f",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T18:19:08Z"
+    "finished_at": "2026-12-18T19:02:48Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T18:19:35Z",
+    "reviewed_at": "2026-12-18T19:03:48Z",
     "coverage": {
       "verdict": "pass",
       "note": "HUD, inventory, crafting, achievements, radial hotbar and the unlock toast each have their own capture."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/achievements.png",
       "kind": "capture",
-      "sha256": "6f8a2f3c1e31daf51e116d2be6e3923f91d109698ea8a0a6bdce452eceb5ce62",
+      "sha256": "93f4e9f024b71bb17e1c1f1de4fd2f863de1d7c59ab073730fc883477c6202ce",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/crafting.png",
       "kind": "capture",
-      "sha256": "b1049a874ea8d5dc893c77f36d29064c3bb3524e418145fdf4665f0fc985f3b2",
+      "sha256": "47a64e16a07043087ea717223574341409d9aabb54275976bae8776783bfae89",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/hud.png",
       "kind": "capture",
-      "sha256": "2d566500c995e3663593083ab430057c153cdf95f7809d69041d97363f102879",
+      "sha256": "4a61ea27ef4e10a26f58e69d8d153dd980a307eadf90154b26e92ad3b10377d9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/inventory.png",
       "kind": "capture",
-      "sha256": "8c5a29391262cb6c45e1a6b47cb99f81cf3831c939682b4b8b6110f1724cd6d9",
+      "sha256": "db5335f72e4c3f787bb1c0b64be9d043e2cfc6b9d75824ac476a396843289f00",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/radial.png",
       "kind": "capture",
-      "sha256": "164865aea74a74d190a480ab0c497a9dff62ac24d4b2a9853abc6e246d953657",
+      "sha256": "1b60963378807e3aace094004f355ea19a0ef091d93c26af93e5b23f49dcac23",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/toast.png",
       "kind": "capture",
-      "sha256": "9ba4af40cfedf61012bcbb297709d01c4d53ca24ed986003685b9e9e3cad7a37",
+      "sha256": "06eb86a116422e649449620af001acba99c378e10825e17ac84c7b1671a56ab3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
