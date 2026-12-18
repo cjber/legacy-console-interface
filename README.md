@@ -6,9 +6,9 @@ Legacy Console Interface is a client-side tModLoader mod that gives Terraria 1.4
 [![CI](https://github.com/cjber/legacy-console-interface/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/legacy-console-interface/actions/workflows/ci.yml)
 [![Release](https://github.com/cjber/legacy-console-interface/actions/workflows/release.yml/badge.svg)](https://github.com/cjber/legacy-console-interface/actions/workflows/release.yml)
 
-![The console hotbar, selected item banner, hearts and mana stars in a forest camp](docs/screenshots/hud.png)
+![The Crafting tab with category icons, a recipe grid and the selected item's ingredients](docs/screenshots/crafting.png)
 
-The hotbar at the top left with the selected slot framed in gold, the item name below it, and hearts and mana stars at the top right.
+The Crafting tab next to a furnace, work bench and anvil. Iron Broadsword is selected: it needs eight Iron Bars at an anvil, and its damage, speed and knockback show under Stats.
 
 ![The console panel behind the vanilla inventory slots](docs/screenshots/inventory.png)
 
@@ -33,6 +33,10 @@ From source, with the .NET 8 SDK and tModLoader 1.4.4 installed: clone this repo
 
 ## What you see
 
+![The console hotbar, selected item banner, hearts and mana stars in a forest camp](docs/screenshots/hud.png)
+
+The hotbar at the top left with the selected slot framed in gold, the item name below it, and hearts and mana stars at the top right.
+
 The hotbar is a row of ten hand-drawn pixel slots at the top left. Each slot has a small key label from `1` to `0`, stack counts sit at the bottom right, and hovering or clicking selects the slot. The selected slot has a bright gold frame, and the item name appears below the row.
 
 Life is shown as two rows of ten hearts at the top right. Beyond 400 life the extra hearts turn gold as Life Fruit raises your maximum; partial damage and partial mana still fill from the top of the heart or star. Mana is a vertical column of blue stars below the hearts. Hovering the hearts or stars shows the vanilla life and mana tooltip.
@@ -42,10 +46,6 @@ The inventory panel fills the screen with a dark navy background, a gold and blu
 The footer lists the keys for the current tab, read from your own key bindings, and switches to controller buttons when you use a gamepad.
 
 ## Crafting tab
-
-![The Crafting tab with category icons, a recipe grid and the selected item's ingredients](docs/screenshots/crafting.png)
-
-The Crafting tab next to a furnace, work bench and anvil. Iron Broadsword is selected: it needs eight Iron Bars at an anvil, and its damage, speed and knockback show under Stats.
 
 The Crafting tab replaces the vanilla crafting column with a console style screen. A row of category icons sits at the top: All, Tools, Weapons, Armour, Accessories, Potions and food, Building and furniture, and Materials. Below it is a grid of everything you can craft right now in that category, using the same rules as vanilla crafting: your inventory, an open chest or bank and the Void Bag count, and you need to stand near the right crafting stations.
 
