@@ -169,8 +169,8 @@ public class CaptureSystem : ModSystem
         {
             if (phase == 0 && timer == 10)
                 PlayerInput.Triggers.JustPressed.KeyStatus[NextTabTrigger] = true;
-            if (phase == 0 && timer == 20)
-                FocusRecipe(ItemID.RubyStaff);
+            if (phase == 0 && timer >= 20 && timer <= 80)
+                FocusRecipe(ItemID.RubyStaff, ItemID.GoldBroadsword, ItemID.IronBroadsword);
         }
         else
         {
@@ -239,16 +239,25 @@ public class CaptureSystem : ModSystem
     }
 
     /// <summary>Moves the crafting menu's focus to the recipe for an item, so the detail panel shows something with real stats.</summary>
-    private void FocusRecipe(int itemType)
+    // The mod rebuilds its recipe list each frame it is open, so keep picking the first craftable candidate.
+    private void FocusRecipe(params int[] itemTypes)
     {
         Type menu = ModLoader.GetMod("LegacyConsoleInterface").Code.GetType("LegacyConsoleInterface.Common.ConsoleMenuSystem");
         const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
         object navigator = menu.GetField("Navigator", flags).GetValue(null);
         var recipes = (List<int>)menu.GetField("Recipes", flags).GetValue(null);
-        int index = recipes.FindIndex(recipe => Main.recipe[recipe].createItem.type == itemType);
+        int index = -1;
+        foreach (int itemType in itemTypes)
+        {
+            index = recipes.FindIndex(recipe => Main.recipe[recipe].createItem.type == itemType);
+            if (index >= 0)
+                break;
+        }
+
         if (index < 0)
         {
-            Mod.Logger.Warn($"{Prefix} no recipe for item {itemType}");
+            if (timer == 80)
+                Mod.Logger.Warn($"{Prefix} no wanted recipe among {recipes.Count} listed");
             return;
         }
         navigator.GetType().GetMethod("SetFocus").Invoke(navigator, new object[] { index, recipes.Count });
@@ -422,6 +431,8 @@ public class CaptureSystem : ModSystem
     {
         Main.playerInventory = true;
         Main.npcChatText = "";
+        // Nothing nearby to craft, so the vanilla recipe list does not crowd the panel's lower left.
+        Main.numAvailableRecipes = 0;
         if (phase == 0 && timer >= 45)
         {
             phase = 1;

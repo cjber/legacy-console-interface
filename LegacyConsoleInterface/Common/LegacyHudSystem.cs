@@ -73,6 +73,10 @@ public class LegacyHudSystem : ModSystem
             }
         }
 
+        // The legacy panel has no minimap, and the vanilla one sits under the tab row while the inventory is open.
+        if (ConsoleMenuSystem.TabsEnabled && Main.playerInventory)
+            layers.RemoveAll(layer => layer.Name == "Vanilla: Map / Minimap");
+
         // The console crafting screen takes the place of the vanilla inventory, so the vanilla
         // inventory and the info and builder toggles beside it are left out while it is shown.
         if (ConsoleMenuSystem.CraftingShown)

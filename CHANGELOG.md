@@ -6,6 +6,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ### Fixed
 
+- The vanilla minimap no longer draws over the tab row while the inventory panel is open.
 - While the inventory is open the hearts sit below the tab row and the mana stars run in one row under them, so neither draws over the tabs, the loadout buttons or the armour, vanity and dye slots. The crafting tab hides them to keep its detail panel clear.
 
 ### Changed
