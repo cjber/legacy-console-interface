@@ -15,7 +15,6 @@ using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.IO;
 using Terraria.ModLoader;
-using Terraria.ModLoader.Config;
 using Terraria.UI;
 
 namespace LegacyConsoleCapture;
@@ -480,8 +479,9 @@ public class CaptureSystem : ModSystem
     // Turns the mod's own unlock toast on or off, so the list shot is not covered by the unlocks it stages.
     private static void SetToast(bool on)
     {
-        ModConfig config = ModContent.GetContent<ModConfig>().First(c => c.Mod.Name == "LegacyConsoleInterface" && c.Name == "LegacyUiConfig");
-        config.GetType().GetProperty("AchievementToast").SetValue(config, on);
+        Type type = ModLoader.GetMod("LegacyConsoleInterface").Code.GetType("LegacyConsoleInterface.Common.LegacyUiConfig");
+        object config = typeof(ModContent).GetMethod("GetInstance").MakeGenericMethod(type).Invoke(null, null);
+        type.GetProperty("AchievementToast").SetValue(config, on);
     }
 
     private void UpdateRadialShot()
