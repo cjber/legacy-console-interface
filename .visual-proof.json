@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "c7084332ee7120aad85b39d1c0743de9f578dbdeae84e95a33437567aa7ce5bb",
+  "input_digest": "2afdb5ca39bc49714eea33a5fe2c87d2b7eecfa05e705d48aac7b09aa3342a60",
   "digest_scheme": 3,
-  "source_commit": "e9e3256dc61f701d5febcab77a07caa16d2e423f",
+  "source_commit": "ad9912a9e1ddc7032226f3c22beb1993c8fd05fa",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T19:02:48Z"
+    "finished_at": "2026-12-18T19:51:50Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T19:03:48Z",
+    "reviewed_at": "2026-12-18T19:59:33Z",
     "coverage": {
       "verdict": "pass",
-      "note": "HUD, inventory, crafting, achievements, radial hotbar and the unlock toast each have their own capture."
+      "note": "every README feature is shown"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/achievements.png",
       "kind": "capture",
-      "sha256": "93f4e9f024b71bb17e1c1f1de4fd2f863de1d7c59ab073730fc883477c6202ce",
+      "sha256": "79482c69f3b7517415edbe0dfa8f18d1cc094f1dde24227b1889456f2b84e7e3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Achievements tab: score bar with 125 of 1710 points, eight rows with category badges and points, and the selected achievement's details beside the list. No overlap, no vanilla chat text."
+      "note": "Achievements tab with score and detail"
     },
     {
       "path": "docs/screenshots/crafting.png",
       "kind": "capture",
-      "sha256": "47a64e16a07043087ea717223574341409d9aabb54275976bae8776783bfae89",
+      "sha256": "749553e248d345a4c546760bee6635d75e39c0db70573c44b23a078a97279d04",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Crafting tab: recipe grid with the Iron Broadsword selected and its ingredients, station and stats in the side panel."
+      "note": "Crafting tab lead"
     },
     {
       "path": "docs/screenshots/hud.png",
       "kind": "capture",
-      "sha256": "4a61ea27ef4e10a26f58e69d8d153dd980a307eadf90154b26e92ad3b10377d9",
+      "sha256": "53da8956ffb047196d860bfe5d5a6b56f714f6c22477945eb20892c086956ac5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The console HUD at dusk in a lit forest camp: ten slot hotbar with the gold selected frame and item banner top left, hearts and mana stars top right."
+      "note": "Console HUD in a forest camp"
     },
     {
       "path": "docs/screenshots/inventory.png",
       "kind": "capture",
-      "sha256": "db5335f72e4c3f787bb1c0b64be9d043e2cfc6b9d75824ac476a396843289f00",
+      "sha256": "5c633a52563a668ba166f7f2909a165fb6e8775a4242fb495f973579a21fab57",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Inventory tab inside the console panel with the three tabs, hearts and mana stars, and the vanilla slots on top."
+      "note": "Inventory panel"
     },
     {
       "path": "docs/screenshots/radial.png",
       "kind": "capture",
-      "sha256": "1b60963378807e3aace094004f355ea19a0ef091d93c26af93e5b23f49dcac23",
+      "sha256": "22306d5b7eb5500734e539c85768e6f039dc3b97f7136310d8a697d2b3bdd868",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The radial hotbar in daylight: ten slots in a ring with one aimed and its name in the middle."
+      "note": "Radial hotbar"
     },
     {
       "path": "docs/screenshots/toast.png",
       "kind": "capture",
-      "sha256": "06eb86a116422e649449620af001acba99c378e10825e17ac84c7b1671a56ab3",
+      "sha256": "a182faa1097eec757e4c584561b0f850a259f7e5443e5fc43338d1f01e3f8d4b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,7 +112,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The unlock toast at the bottom of the forest camp scene with its badge, name and points, over the console HUD."
+      "note": "Unlock toast"
     },
     {
       "path": "media/icon-400.png",
@@ -121,7 +121,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "A single pixel-art heart on navy, readable at 64 px, with no text or frame."
+      "note": "pixel icon on a plain background, readable at 64 px"
     }
   ]
 }
