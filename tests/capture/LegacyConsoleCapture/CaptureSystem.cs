@@ -421,7 +421,12 @@ public class CaptureSystem : ModSystem
         if (phase == 0)
         {
             if (timer == 5)
+            {
+                SetToast(true);
                 Complete(Pick(AchievementCategory.Slayer, 4, 1));
+            }
+            if (timer >= 5)
+                Main.chatMonitor.Clear();
             if (timer >= 75)
             {
                 phase = 1;
@@ -456,16 +461,26 @@ public class CaptureSystem : ModSystem
                 Fail("the achievement list is empty or has an unnamed achievement");
                 return;
             }
+            SetToast(false);
             Complete(Pick(AchievementCategory.Explorer, 0, 3));
             Complete(Pick(AchievementCategory.Collector, 0, 2));
             Complete(Pick(AchievementCategory.Slayer, 0, 3));
             Complete(Pick(AchievementCategory.Challenger, 0, 1));
         }
+        if (timer >= 2)
+            Main.chatMonitor.Clear();
         if (phase == 0 && timer >= 60)
         {
             phase = 1;
             RequestSave(plan[shotIndex].File);
         }
+    }
+
+    // Turns the mod's own unlock toast on or off, so the list shot is not covered by the unlocks it stages.
+    private static void SetToast(bool on)
+    {
+        ModConfig config = ModContent.GetContent<ModConfig>().First(c => c.Mod.Name == "LegacyConsoleInterface" && c.Name == "LegacyUiConfig");
+        config.GetType().GetProperty("AchievementToast").SetValue(config, on);
     }
 
     private void UpdateRadialShot()

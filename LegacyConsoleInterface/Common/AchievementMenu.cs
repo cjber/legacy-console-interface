@@ -56,9 +56,6 @@ public class AchievementMenu : ModSystem
         Shown.Clear();
     }
 
-    /// <summary>Queues the toast for one achievement, as an unlock would.</summary>
-    internal static void ShowToast(Achievement achievement) => ToastQueue.Enqueue(achievement);
-
     internal static void Rebuild()
     {
         Shown.Clear();
