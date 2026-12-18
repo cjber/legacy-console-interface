@@ -82,6 +82,7 @@ public class LegacyConsoleTestSystem : ModSystem
 
         Check("menu tab keys are registered", ConsoleMenuSystem.PreviousTabKey != null && ConsoleMenuSystem.NextTabKey != null);
         Check("radial hotbar key is registered", ConsoleMenuSystem.RadialHotbarKey != null);
+        Check("achievement toast is on by default", config?.AchievementToast == true);
         Check("eight crafting categories", ConsoleMenuLayout.Categories.Length == 8);
 
         var keys = new System.Collections.Generic.List<string>
@@ -128,6 +129,12 @@ public class LegacyConsoleTestSystem : ModSystem
             "Mods.LegacyConsoleInterface.Keybinds.RadialHotbar.DisplayName",
             "Mods.LegacyConsoleInterface.UI.TabInventory",
             "Mods.LegacyConsoleInterface.UI.TabCrafting",
+            "Mods.LegacyConsoleInterface.UI.TabAchievements",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.AchievementToast.Label",
+            "Mods.LegacyConsoleInterface.Configs.LegacyUiConfig.AchievementToast.Tooltip",
+            "Mods.LegacyConsoleInterface.UI.Achievements.ToastTitle",
+            "Mods.LegacyConsoleInterface.UI.Achievements.StatusUnlocked",
+            "Mods.LegacyConsoleInterface.UI.Achievements.StatusLocked",
             "Mods.LegacyConsoleInterface.UI.Ingredients",
             "Mods.LegacyConsoleInterface.UI.Stations",
             "Mods.LegacyConsoleInterface.UI.ByHand",
@@ -141,6 +148,8 @@ public class LegacyConsoleTestSystem : ModSystem
             "Mods.LegacyConsoleInterface.UI.Hints.Back",
             "Mods.LegacyConsoleInterface.ResourceDisplaySets.LegacyConsoleResourceSet.DisplayName",
         };
+        foreach (AchievementKind kind in Enum.GetValues<AchievementKind>())
+            keys.Add("Mods.LegacyConsoleInterface.UI.Achievements.Kinds." + kind);
         foreach (CraftCategory category in ConsoleMenuLayout.Categories)
             keys.Add("Mods.LegacyConsoleInterface.UI.Categories." + category);
         foreach (string key in keys)

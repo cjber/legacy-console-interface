@@ -94,18 +94,22 @@ public class LegacyHudSystem : ModSystem
 
         // The console crafting screen takes the place of the vanilla inventory, so the vanilla
         // inventory and the info and builder toggles beside it are left out while it is shown.
-        if (ConsoleMenuSystem.CraftingShown)
+        if (ConsoleMenuSystem.MenuContentShown)
         {
             int inventoryIndex = layers.FindIndex(layer => layer.Name == InventoryLayerName);
             if (inventoryIndex >= 0)
             {
                 layers[inventoryIndex] = new LegacyGameInterfaceLayer(
                     CraftingLayerName,
-                    ConsoleMenuSystem.DrawCrafting,
+                    ConsoleMenuSystem.DrawMenuContent,
                     InterfaceScaleType.UI);
             }
             layers.RemoveAll(layer => layer.Name == "Vanilla: Info Accessories Bar" || layer.Name == "Vanilla: Builder Accessories Bar");
         }
+
+        int toastIndex = layers.FindIndex(layer => layer.Name == "Vanilla: Mouse Text");
+        if (toastIndex >= 0)
+            layers.Insert(toastIndex, new LegacyGameInterfaceLayer("LegacyConsole: Achievement Toast", AchievementMenu.DrawToast, InterfaceScaleType.UI));
 
         if (config.LegacyInventoryPanel)
         {

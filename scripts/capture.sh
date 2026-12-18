@@ -206,7 +206,7 @@ run_client() {
     export XDG_CONFIG_HOME="$CAPTURE_SAVE/home/.config"
     export XDG_CACHE_HOME="$CAPTURE_SAVE/home/.cache"
     export LD_LIBRARY_PATH="$CAPTURE_TML/Libraries/Native/Linux${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-    export SDL_AUDIODRIVER=dummy SDL_VIDEODRIVER=x11 GDK_BACKEND=x11 XDG_SESSION_TYPE=x11
+    export SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE=/dev/null SDL_VIDEODRIVER=x11 GDK_BACKEND=x11 XDG_SESSION_TYPE=x11
     export ALSOFT_DRIVERS=null
     export LEGACY_CONSOLE_CAPTURE=1
     export LEGACY_CONSOLE_CAPTURE_DIR="'"$out"'"
@@ -270,7 +270,7 @@ from PIL import Image, ImageStat
 
 out = Path(sys.argv[1])
 dest = Path("docs/screenshots")
-names = ["hud.png", "inventory.png", "crafting.png", "radial.png"]
+names = ["hud.png", "inventory.png", "crafting.png", "achievements.png", "radial.png", "toast.png"]
 failed = False
 for name in names:
     path = out / name

@@ -1,12 +1,43 @@
 {
   "name": "Legacy Console Interface",
-  "summary": "Brings the Xbox 360 Terraria interface to tModLoader 1.4.4: a top-left ten slot hotbar, hearts and mana stars at the top right, a selected item banner, a radial hotbar and a blue and gold inventory panel with a controller-friendly crafting tab.",
-  "categories": ["Interface", "Utility"],
-  "game_versions": ["1.4.4"],
+  "summary": "Brings the Xbox 360 Terraria interface to tModLoader 1.4.4: a top-left ten slot hotbar, hearts and mana stars at the top right, a selected item banner, a radial hotbar and a blue and gold inventory panel with a controller-friendly crafting tab, an achievements tab and an unlock toast.",
+  "categories": [
+    "Interface",
+    "Utility"
+  ],
+  "game_versions": [
+    "1.4.4"
+  ],
   "gallery": [
-    {"file": "docs/screenshots/hud.png", "title": "Console HUD", "description": "The ten slot hotbar, selected item banner, hearts and mana stars in a forest camp."},
-    {"file": "docs/screenshots/inventory.png", "title": "Inventory panel", "description": "The blue and gold console panel behind the vanilla inventory slots."},
-    {"file": "docs/screenshots/crafting.png", "title": "Crafting tab", "description": "Category icons, a recipe grid and the selected item with its ingredients."},
-    {"file": "docs/screenshots/radial.png", "title": "Radial hotbar", "description": "Ten hotbar slots in a ring in the middle of the screen, with one slot aimed."}
+    {
+      "file": "docs/screenshots/hud.png",
+      "title": "Console HUD",
+      "description": "The ten slot hotbar, selected item banner, hearts and mana stars in a forest camp."
+    },
+    {
+      "file": "docs/screenshots/inventory.png",
+      "title": "Inventory panel",
+      "description": "The blue and gold console panel behind the vanilla inventory slots."
+    },
+    {
+      "file": "docs/screenshots/crafting.png",
+      "title": "Crafting tab",
+      "description": "Category icons, a recipe grid and the selected item with its ingredients."
+    },
+    {
+      "file": "docs/screenshots/achievements.png",
+      "title": "Achievements tab",
+      "description": "A score bar, the achievement list with category badges and the selected achievement's details."
+    },
+    {
+      "file": "docs/screenshots/toast.png",
+      "title": "Unlock toast",
+      "description": "The toast that slides in at the bottom of the screen when you unlock an achievement."
+    },
+    {
+      "file": "docs/screenshots/radial.png",
+      "title": "Radial hotbar",
+      "description": "Ten hotbar slots in a ring in the middle of the screen, with one slot aimed."
+    }
   ]
 }

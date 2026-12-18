@@ -65,6 +65,9 @@ public class LegacyUiConfig : ModConfig
     public bool ConsoleCraftingMenu { get; set; } = true;
 
     [DefaultValue(true)]
+    public bool AchievementToast { get; set; } = true;
+
+    [DefaultValue(true)]
     public bool CraftIntoInventory { get; set; } = true;
 
     [DefaultValue(false)]

@@ -81,8 +81,9 @@ Configs: {
 			Label: Console crafting menu
 			Tooltip:
 				'''
-				Adds Inventory and Crafting tabs to the legacy inventory panel.
+				Adds Inventory, Crafting and Achievements tabs to the legacy inventory panel.
 				The Crafting tab lists what you can craft by category and works with a controller, the movement keys or the mouse.
+				The Achievements tab lists every achievement with its points.
 				Needs the legacy inventory panel.
 				'''
 		}
@@ -90,6 +91,11 @@ Configs: {
 		CraftIntoInventory: {
 			Label: Craft into inventory
 			Tooltip: Puts items made on the Crafting tab straight into your inventory instead of on the cursor
+		}
+
+		AchievementToast: {
+			Label: Achievement toast
+			Tooltip: Shows a console style banner with the achievement name and points when you unlock one
 		}
 
 		RememberMenuTab: {
@@ -103,6 +109,28 @@ UI: {
 	InventoryTitle: LEGACY CONSOLE
 	TabInventory: Inventory
 	TabCrafting: Crafting
+	TabAchievements: Achievements
+
+	Achievements: {
+		Score: "{0} / {1} points"
+		Count: "{0} of {1} unlocked"
+		ToastTitle: Achievement unlocked
+		Category: Category
+		Worth: Worth
+		Points: "{0} points"
+		Status: Status
+		StatusUnlocked: Unlocked
+		StatusLocked: Locked
+
+		Kinds: {
+			None: General
+			Slayer: Slayer
+			Collector: Collector
+			Explorer: Explorer
+			Challenger: Challenger
+		}
+	}
+
 	Ingredients: Ingredients
 	Stations: Crafting station
 	ByHand: None needed

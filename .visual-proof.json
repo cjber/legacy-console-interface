@@ -1,26 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "dd3f1ccf8cc78e5d03f40bd9f284598a5fa11a6633de1eb7db86fa01b22dc942",
-  "source_commit": "52fd2ae22f11a6b24c22457a9c2cad158a5a36d2",
+  "input_digest": "c7084332ee7120aad85b39d1c0743de9f578dbdeae84e95a33437567aa7ce5bb",
+  "digest_scheme": 3,
+  "source_commit": "e9e3256dc61f701d5febcab77a07caa16d2e423f",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T03:05:32Z"
+    "finished_at": "2026-12-18T19:02:48Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T03:05:47Z",
+    "reviewer": "model:claude-sonnet-5-5",
+    "reviewed_at": "2026-12-18T19:03:48Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Inventory, crafting, radial hotbar and the HUD tooltip cover the mod's features."
+      "note": "HUD, inventory, crafting, achievements, radial hotbar and the unlock toast each have their own capture."
     }
   },
   "images": [
     {
-      "path": "docs/screenshots/crafting.png",
+      "path": "docs/screenshots/achievements.png",
       "kind": "capture",
-      "sha256": "1542e46051fd3ccb591656d78e43adbc27ce82b60bddd18b637348dd1afc2397",
+      "sha256": "93f4e9f024b71bb17e1c1f1de4fd2f863de1d7c59ab073730fc883477c6202ce",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +32,28 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Full-screen crafting tab: recipe grid with the Iron Broadsword selected, its ingredients, station and stats in the side panel, and key hints along the bottom."
+      "note": "Achievements tab: score bar with 125 of 1710 points, eight rows with category badges and points, and the selected achievement's details beside the list. No overlap, no vanilla chat text."
+    },
+    {
+      "path": "docs/screenshots/crafting.png",
+      "kind": "capture",
+      "sha256": "47a64e16a07043087ea717223574341409d9aabb54275976bae8776783bfae89",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Crafting tab: recipe grid with the Iron Broadsword selected and its ingredients, station and stats in the side panel."
     },
     {
       "path": "docs/screenshots/hud.png",
       "kind": "capture",
-      "sha256": "7b427340d3a42488408320a13306a71323bcd89025dfb28dbaeb1338694b7539",
+      "sha256": "4a61ea27ef4e10a26f58e69d8d153dd980a307eadf90154b26e92ad3b10377d9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Forest daytime with a hotbar tooltip naming the Terra Blade; the rest of the screen is clear, with no cursor and no chat."
+      "note": "The console HUD at dusk in a lit forest camp: ten slot hotbar with the gold selected frame and item banner top left, hearts and mana stars top right."
     },
     {
       "path": "docs/screenshots/inventory.png",
       "kind": "capture",
-      "sha256": "2b3351e5e37ce23dcb084c9684d7c68b332b05fb2e0268ee8fed53ba5de32da0",
+      "sha256": "db5335f72e4c3f787bb1c0b64be9d043e2cfc6b9d75824ac476a396843289f00",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Inventory tab: the inventory grid, coins and ammo, equipment column and health bars inside the console frame. The empty middle is the mod's own layout."
+      "note": "Inventory tab inside the console panel with the three tabs, hearts and mana stars, and the vanilla slots on top."
     },
     {
       "path": "docs/screenshots/radial.png",
       "kind": "capture",
-      "sha256": "daeb6f1920181b2a1edb6de5326961566b3d05fdd1adb35675afbaae562019cf",
+      "sha256": "1b60963378807e3aace094004f355ea19a0ef091d93c26af93e5b23f49dcac23",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,7 +96,23 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Radial hotbar ring around the player at dusk, with the Torch slot highlighted and named."
+      "note": "The radial hotbar in daylight: ten slots in a ring with one aimed and its name in the middle."
+    },
+    {
+      "path": "docs/screenshots/toast.png",
+      "kind": "capture",
+      "sha256": "06eb86a116422e649449620af001acba99c378e10825e17ac84c7b1671a56ab3",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The unlock toast at the bottom of the forest camp scene with its badge, name and points, over the console HUD."
     },
     {
       "path": "media/icon-400.png",

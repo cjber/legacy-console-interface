@@ -8,6 +8,7 @@ public enum MenuTab
 {
     Inventory,
     Crafting,
+    Achievements,
 }
 
 /// <summary>Crafting menu filters, in the order the category row draws them.</summary>
@@ -41,7 +42,7 @@ public readonly record struct ItemTraits(
 /// </summary>
 public static class ConsoleMenuLayout
 {
-    public const int TabCount = 2;
+    public const int TabCount = 3;
     public const float TabWidth = 150f;
     public const float TabHeight = 28f;
     public const float TabGap = 10f;

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Terraria.Achievements;
 using System.Reflection;
 using System.IO;
 using Microsoft.Xna.Framework;
@@ -30,6 +32,8 @@ public class CaptureSystem : ModSystem
     private const int InventoryShot = 1;
     private const int CraftingShot = 2;
     private const int RadialShot = 3;
+    private const int AchievementsShot = 4;
+    private const int ToastShot = 5;
     private const string NextTabTrigger = "LegacyConsoleInterface/NextMenuTab";
     private const string RadialTrigger = "LegacyConsoleInterface/RadialHotbar";
 
@@ -38,7 +42,9 @@ public class CaptureSystem : ModSystem
         ("hud.png", HudShot),
         ("inventory.png", InventoryShot),
         ("crafting.png", CraftingShot),
+        ("achievements.png", AchievementsShot),
         ("radial.png", RadialShot),
+        ("toast.png", ToastShot),
     };
 
     private int Kind => plan[shotIndex].Kind;
@@ -141,8 +147,12 @@ public class CaptureSystem : ModSystem
         timer++;
         if (Kind == HudShot)
             UpdateHudShot();
+        else if (Kind == ToastShot)
+            UpdateToastShot();
         else if (Kind == RadialShot)
             UpdateRadialShot();
+        else if (Kind == AchievementsShot)
+            UpdateAchievementsShot();
         else
             UpdateInventoryShot();
     }
@@ -153,7 +163,12 @@ public class CaptureSystem : ModSystem
         if (!active || done || Main.dedServ || Main.gameMenu || shotIndex < 0)
             return;
 
-        if (Kind == CraftingShot)
+        if (Kind == AchievementsShot)
+        {
+            if (phase == 0 && (timer == 10 || timer == 14))
+                PlayerInput.Triggers.JustPressed.KeyStatus[NextTabTrigger] = true;
+        }
+        else if (Kind == CraftingShot)
         {
             if (phase == 0 && timer == 5)
                 Recipe.FindRecipes();
@@ -374,7 +389,7 @@ public class CaptureSystem : ModSystem
         player.direction = 1;
         player.itemAnimation = 0;
         player.itemTime = 0;
-        player.selectedItem = Kind == HudShot ? 1 : 0;
+        player.selectedItem = Kind == HudShot || Kind == ToastShot ? 1 : 0;
         cameraFocus = new Vector2((baseX + 1.5f) * 16f, groundY * 16f - (GroundLine - 0.5f) * Main.screenHeight / WorldZoom);
     }
 
@@ -398,6 +413,75 @@ public class CaptureSystem : ModSystem
             phase = 2;
             RequestSave(plan[shotIndex].File);
         }
+    }
+
+    // Unlocks one achievement mid-shot so the mod's own toast draws, as it does in play.
+    private void UpdateToastShot()
+    {
+        if (phase == 0)
+        {
+            if (timer == 5)
+            {
+                SetToast(true);
+                Complete(Pick(AchievementCategory.Slayer, 4, 1));
+            }
+            if (timer >= 5)
+                Main.chatMonitor.Clear();
+            if (timer >= 75)
+            {
+                phase = 1;
+                RequestSave(plan[shotIndex].File);
+            }
+        }
+    }
+
+    // The test-only helper unlocks achievements through the conditions the game itself checks.
+    private static void Complete(IEnumerable<Achievement> achievements)
+    {
+        FieldInfo conditions = typeof(Achievement).GetField("_conditions", BindingFlags.NonPublic | BindingFlags.Instance);
+        foreach (Achievement achievement in achievements)
+        {
+            foreach (AchievementCondition condition in ((Dictionary<string, AchievementCondition>)conditions.GetValue(achievement)).Values)
+                condition.Complete();
+        }
+    }
+
+    private static IEnumerable<Achievement> Pick(AchievementCategory category, int skip, int take) =>
+        Main.Achievements.CreateAchievementsList().Where(a => a.Category == category).Skip(skip).Take(take);
+
+    private void UpdateAchievementsShot()
+    {
+        Main.playerInventory = true;
+        Main.npcChatText = "";
+        if (phase == 0 && timer == 2)
+        {
+            List<Achievement> all = Main.Achievements.CreateAchievementsList();
+            if (all.Count == 0 || all.Any(a => string.IsNullOrWhiteSpace(a.FriendlyName.Value) || string.IsNullOrWhiteSpace(a.Description.Value)))
+            {
+                Fail("the achievement list is empty or has an unnamed achievement");
+                return;
+            }
+            SetToast(false);
+            Complete(Pick(AchievementCategory.Explorer, 0, 3));
+            Complete(Pick(AchievementCategory.Collector, 0, 2));
+            Complete(Pick(AchievementCategory.Slayer, 0, 3));
+            Complete(Pick(AchievementCategory.Challenger, 0, 1));
+        }
+        if (timer >= 2)
+            Main.chatMonitor.Clear();
+        if (phase == 0 && timer >= 60)
+        {
+            phase = 1;
+            RequestSave(plan[shotIndex].File);
+        }
+    }
+
+    // Turns the mod's own unlock toast on or off, so the list shot is not covered by the unlocks it stages.
+    private static void SetToast(bool on)
+    {
+        Type type = ModLoader.GetMod("LegacyConsoleInterface").Code.GetType("LegacyConsoleInterface.Common.LegacyUiConfig");
+        object config = typeof(ModContent).GetMethod("GetInstance").MakeGenericMethod(type).Invoke(null, null);
+        type.GetProperty("AchievementToast").SetValue(config, on);
     }
 
     private void UpdateRadialShot()
@@ -431,8 +515,9 @@ public class CaptureSystem : ModSystem
 
     private void ApplyAmbientState()
     {
+        // The scene shots catch the sun low and the camp lit; the menu shots keep the midday sky behind the panel.
         Main.dayTime = true;
-        Main.time = 27000.0;
+        Main.time = Kind == HudShot || Kind == ToastShot ? 49500.0 : 27000.0;
         Main.dayRate = 0.0;
         Main.bloodMoon = false;
         Main.eclipse = false;
