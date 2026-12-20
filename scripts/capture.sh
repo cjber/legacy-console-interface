@@ -56,7 +56,12 @@ cp dist/legacy-console-interface.tmod "$save/Mods/LegacyConsoleInterface.tmod"
 printf '[\n  "LegacyConsoleInterface",\n  "LegacyConsoleCapture"\n]\n' > "$save/Mods/enabled.json"
 ln -sfn "$HOME/.local/share/Steam/linux64" "$save/home/.steam/sdk64"
 
-cat > "$save/config.json" <<'JSON'
+tml_version=$(sed -n 's/^tml_version=//p' scripts/tml-version.txt)
+if [[ -z $tml_version ]]; then
+  echo "tml_version is missing from scripts/tml-version.txt" >&2
+  exit 1
+fi
+cat > "$save/config.json" <<JSON
 {
   "Language": "en-US",
   "Fullscreen": false,
@@ -73,7 +78,7 @@ cat > "$save/config.json" <<'JSON'
   "SeenFirstLaunchModderWelcomeMessage": true,
   "ShowFirstLaunchWelcomeMessage": false,
   "BetaUpgradeWelcomed144": true,
-  "LastLaunchedTModLoaderVersion": "2026.10.3.1"
+  "LastLaunchedTModLoaderVersion": "$tml_version"
 }
 JSON
 
