@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
 export PATH="$DOTNET_ROOT:$PATH"
 
-dotnet format whitespace . --folder --verify-no-changes
+# Owned sources only: --folder ignores .gitignore and would walk .tml-save, .cache and .build.
+dotnet format whitespace . --folder --include LegacyConsoleInterface/ tests/ --verify-no-changes
 dotnet run --project tests
 
 tml=${TML_DIR:-$HOME/.local/share/Steam/steamapps/common/tModLoader}
@@ -20,6 +21,8 @@ fi
 # Package into a repo-local save directory so the build never writes to your own tModLoader data.
 save=$PWD/.tml-save
 dotnet build LegacyConsoleInterface/LegacyConsoleInterface.csproj -p:TmlDir="$tml" "-p:ExtraBuildModFlags=-tmlsavedirectory $save"
+# The test-only capture helper is built here too, so a compile error shows up before a long capture run.
+dotnet build tests/capture/LegacyConsoleCapture/LegacyConsoleCapture.csproj -p:TmlDir="$tml" "-p:ExtraBuildModFlags=-tmlsavedirectory $save"
 mkdir -p dist
 cp "$save/Mods/LegacyConsoleInterface.tmod" dist/legacy-console-interface.tmod
 echo "packaged dist/legacy-console-interface.tmod"
