@@ -16,7 +16,7 @@ The console panel behind the vanilla inventory, with the equipment and crafting 
 
 ## Install
 
-Requires tModLoader for Terraria 1.4.4, built and tested against tModLoader 2026.10.3.1.
+Requires tModLoader for Terraria 1.4.4.
 
 From a release: download `legacy-console-interface.tmod` from the latest GitHub release and copy it into your tModLoader `Mods` folder. Open tModLoader and enable **Legacy Console Interface** under Workshop > Manage Mods.
 
