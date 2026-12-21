@@ -334,7 +334,10 @@ public class LegacyHudSystem : ModSystem
         float boxX = Math.Max(6f, bounds.X + (bounds.Width - boxWidth) * 0.5f);
         float boxY = bounds.Bottom + 8f;
 
-        LegacyDraw.DrawBanner(spriteBatch, new HudRect(boxX, boxY, boxWidth, boxHeight), text, textScale, LegacyDraw.Cream, alpha);
+        HudRect banner = LegacyHudLayout.ClearBuffs(
+            new HudRect(boxX, boxY, boxWidth, boxHeight),
+            Main.LocalPlayer.buffType);
+        LegacyDraw.DrawBanner(spriteBatch, banner, text, textScale, LegacyDraw.Cream, alpha);
     }
 
     private bool DrawInventoryBackdrop()

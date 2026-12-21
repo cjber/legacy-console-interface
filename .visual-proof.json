@@ -1,27 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "2afdb5ca39bc49714eea33a5fe2c87d2b7eecfa05e705d48aac7b09aa3342a60",
-  "digest_scheme": 3,
-  "source_commit": "ad9912a9e1ddc7032226f3c22beb1993c8fd05fa",
+  "input_digest": "caa74413dcc7d5907a24ba099a1122cfccb933ca00f5ff468e27975812c5b144",
+  "source_commit": "0b651119b691c3f8beaed4cd596bfe678b76a5a9",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T19:51:50Z"
+    "finished_at": "2026-12-21T18:39:29Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T19:59:33Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-21T18:40:04Z",
     "coverage": {
       "verdict": "pass",
-      "note": "every README feature is shown"
+      "note": "Hotbar, hearts and mana, inventory, recipes, achievements, unlock banner and radial selection each have a distinct view."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/achievements.png",
       "kind": "capture",
-      "sha256": "79482c69f3b7517415edbe0dfa8f18d1cc094f1dde24227b1889456f2b84e7e3",
+      "sha256": "bb9bcf332f235d12778c96cab620ffd85e7138e0eedf74c4a3e26d2c722e613d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -30,14 +29,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Achievements tab with score and detail"
+      "note": "Timber detail and unlocked points align beside the list and progress bar."
     },
     {
       "path": "docs/screenshots/crafting.png",
       "kind": "capture",
-      "sha256": "749553e248d345a4c546760bee6635d75e39c0db70573c44b23a078a97279d04",
+      "sha256": "bf6337c629a01230da4bf037a0f684719200209c98791487f5c43e77863bb264",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -46,14 +46,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Crafting tab lead"
+      "note": "Lead. The sword selection, materials and anvil are readable beside the full grid with the controls below."
     },
     {
       "path": "docs/screenshots/hud.png",
       "kind": "capture",
-      "sha256": "53da8956ffb047196d860bfe5d5a6b56f714f6c22477945eb20892c086956ac5",
+      "sha256": "6755e8687d7a2423443eea650498f40a35b8d08065c02ff2057e48ab85cf7dfc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -62,14 +63,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Console HUD in a forest camp"
+      "note": "Terra Blade text clears all four icons in the forest camp. Both resources are visible."
     },
     {
       "path": "docs/screenshots/inventory.png",
       "kind": "capture",
-      "sha256": "5c633a52563a668ba166f7f2909a165fb6e8775a4242fb495f973579a21fab57",
+      "sha256": "df7337065b854fc319c9e4f2a4261a214754c0b833205ec3cfa9f91f61e77369",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -78,14 +80,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Inventory panel"
+      "note": "The native slots, gear and coins remain visible against the navy panel and the back hint is clear."
     },
     {
       "path": "docs/screenshots/radial.png",
       "kind": "capture",
-      "sha256": "22306d5b7eb5500734e539c85768e6f039dc3b97f7136310d8a697d2b3bdd868",
+      "sha256": "67999573737fafa4d20113eaaf18c27b339ac38d812bc2c8f7c8fc3653026f88",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -94,14 +97,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Radial hotbar"
+      "note": "Ten slots frame the selected torch label against the mountain backdrop."
     },
     {
       "path": "docs/screenshots/toast.png",
       "kind": "capture",
-      "sha256": "a182faa1097eec757e4c584561b0f850a259f7e5443e5fc43338d1f01e3f8d4b",
+      "sha256": "10f0caf94bbdcf73c5577ffef518f32e049e7a7b84de1115fed8daebd7401858",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -110,9 +114,10 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Unlock toast"
+      "note": "Boned and its value appear below the character. Picksaw clears the active buffs."
     },
     {
       "path": "media/icon-400.png",
@@ -121,7 +126,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "pixel icon on a plain background, readable at 64 px"
+      "note": "The stepped heart outline and red facets remain distinct on navy at 64 pixels."
     }
   ]
 }

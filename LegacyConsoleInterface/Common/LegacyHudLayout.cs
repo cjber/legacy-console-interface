@@ -274,6 +274,24 @@ public static class LegacyHudLayout
     public static int BannerDurationTicks(int seconds) =>
         Math.Clamp(seconds, BannerMinSeconds, BannerMaxSeconds) * TicksPerSecond;
 
+    // Terraria 1.4.4 DrawInterface_Resources_Buffs reserves 50 pixels per row for icons and timers.
+    public static HudRect ClearBuffs(HudRect banner, ReadOnlySpan<int> buffTypes)
+    {
+        const int columns = 11;
+        const int rowHeight = 50;
+        for (int i = 0; i < buffTypes.Length; i++)
+        {
+            if (buffTypes[i] <= 0)
+                continue;
+
+            int x = 32 + 38 * (i % columns);
+            int y = 76 + rowHeight * (i / columns);
+            if (banner.X < x + 32 && banner.Right > x && banner.Y < y + rowHeight && banner.Bottom > y)
+                banner = banner with { Y = y + rowHeight };
+        }
+        return banner;
+    }
+
     public static float BannerAlpha(int ticksLeft, int duration = BannerDuration)
     {
         if (duration <= 0 || ticksLeft <= 0)

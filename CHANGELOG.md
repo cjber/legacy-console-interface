@@ -4,6 +4,13 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- The achievement unlock toast waits while the inventory is open and pauses with the game, so it no longer covers the menu controls.
+- Crafting and menu navigation respond to the mouse and keyboard while Autopause is on.
+- Crafting uses the recipe under the pointer when you click. Dragging across gaps or hiding the interface cancels a hold.
+- The selected item banner moves below active buff icons, so the item name no longer covers them.
+
 ## [1.3.0] - 2026-12-18
 
 ### Added

@@ -246,6 +246,8 @@ public class AchievementMenu : ModSystem
     /// <summary>Advances and draws the unlock toast at the bottom centre of the screen.</summary>
     internal static bool DrawToast()
     {
+        if (Main.playerInventory)
+            return true;
         if (toast == null)
         {
             if (!ToastQueue.TryDequeue(out toast))
@@ -258,9 +260,8 @@ public class AchievementMenu : ModSystem
             toast = null;
             return true;
         }
-        toastTick++;
-        if (Main.gamePaused)
-            toastTick--;
+        if (!Main.gamePaused)
+            toastTick++;
 
         SpriteBatch spriteBatch = Main.spriteBatch;
         HudRect box = AchievementRules.ToastRect(Main.screenWidth, Main.screenHeight, rise);

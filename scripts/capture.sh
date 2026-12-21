@@ -64,6 +64,9 @@ cd "$(dirname "$0")/.."
 
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
 export PATH="$DOTNET_ROOT:$PATH"
+# Keep the helper build from leaving a compiler server running.
+export DOTNET_CLI_USE_MSBUILD_SERVER=0
+export UseSharedCompilation=false
 tml=${TML_DIR:-$HOME/.local/share/Steam/steamapps/common/tModLoader}
 if [[ ! -f $tml/tModLoader.dll || ! -f $tml/tMLMod.targets ]]; then
   echo "tModLoader not found at $tml (set TML_DIR to your tModLoader install)" >&2

@@ -7,6 +7,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent.UI;
 using Terraria.GameInput;
+using Terraria.Graphics.Capture;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.Map;
@@ -48,9 +49,11 @@ public class ConsoleMenuSystem : ModSystem
     private static int columns = 1;
     private static int visibleRows = 1;
     private static int firstRow;
-    private static int hoveredCell = -1;
+    private static HudRect gridArea;
     private static int craftHeldTicks = -1;
     private static int heldRecipe = -1;
+    private enum CraftTrigger { Pointer, Jump, Gamepad }
+    private static CraftTrigger craftTrigger;
     private static bool inventoryWasOpen;
     private static string hintKey = "";
     private static int radialHover = -1;
@@ -95,9 +98,23 @@ public class ConsoleMenuSystem : ModSystem
 
     internal static bool DrawMenuContent() => Tab == MenuTab.Achievements ? AchievementMenu.Draw() : DrawCrafting();
 
-    /// <summary>Reads menu input once per update, from ConsoleMenuPlayer.ProcessTriggers.</summary>
+    private static void ClearPendingCraft()
+    {
+        craftHeldTicks = -1;
+        heldRecipe = -1;
+    }
+
+    /// <summary>Reads menu input once per update, including paused inventory updates.</summary>
     internal static void ProcessInput(Player player)
     {
+        if (Main.hideUI || CaptureManager.Instance.Active)
+        {
+            RadialOpen = false;
+            radialHover = -1;
+            ClearPendingCraft();
+            return;
+        }
+
         LegacyUiConfig config = Config;
         if (config == null)
             return;
@@ -109,8 +126,8 @@ public class ConsoleMenuSystem : ModSystem
             if (inventoryWasOpen && !config.RememberMenuTab)
                 Tab = MenuTab.Inventory;
             inventoryWasOpen = false;
-            craftHeldTicks = -1;
-            hoveredCell = -1;
+            ClearPendingCraft();
+            gridArea = default;
             hintKey = "";
             return;
         }
@@ -132,7 +149,8 @@ public class ConsoleMenuSystem : ModSystem
 
         if (!CraftingShown)
         {
-            hoveredCell = -1;
+            ClearPendingCraft();
+            gridArea = default;
             if (Tab == MenuTab.Achievements)
                 AchievementMenu.ProcessInput(pressed);
             return;
@@ -151,29 +169,51 @@ public class ConsoleMenuSystem : ModSystem
             SoundEngine.PlaySound(SoundID.MenuTick);
         }
 
-        // Space on a keyboard, A on a gamepad, or holding the mouse on the focused recipe.
-        TriggersSet held = PlayerInput.Triggers.Current;
-        bool buttonHeld = PlayerInput.UsingGamepadUI ? held.MouseLeft : held.Jump;
-        bool mouseHeld = !PlayerInput.UsingGamepadUI && Main.mouseLeft && hoveredCell >= 0;
-        if (mouseHeld && craftHeldTicks < 0)
+        bool gamepad = PlayerInput.UsingGamepadUI;
+        // Match PlayerInput.SetZoom_UI rounding at fractional UI scales.
+        float scale = 1f / Main.UIScale;
+        int hoveredCell = gamepad
+            ? -1
+            : ConsoleMenuLayout.CellAt((int)(PlayerInput.MouseX * scale), (int)(PlayerInput.MouseY * scale),
+                gridArea, columns, visibleRows, firstRow, Recipes.Count);
+        bool clicked = pressed.MouseLeft && hoveredCell >= 0;
+        if (clicked)
             Navigator.SetFocus(hoveredCell, Recipes.Count);
 
-        if ((buttonHeld || mouseHeld) && !Navigator.OnCategories && Recipes.Count > 0)
+        if (Navigator.OnCategories || Recipes.Count == 0)
         {
-            int focused = Recipes[Navigator.Focus];
-            craftHeldTicks++;
-            if (craftHeldTicks == 0)
-                heldRecipe = focused;
-            // As in vanilla, a hold repeats only the recipe it started on, and only for stackable results.
-            Recipe recipe = Main.recipe[focused];
-            bool allowed = focused == heldRecipe && (craftHeldTicks == 0 || recipe.createItem.maxStack > 1);
-            if (allowed && ConsoleMenuLayout.ShouldCraftWhileHeld(craftHeldTicks))
-                TryCraft(player, recipe, config);
+            ClearPendingCraft();
+            return;
+        }
+
+        int focused = Recipes[Navigator.Focus];
+        if (clicked || pressed.Jump || (gamepad && pressed.MouseLeft))
+        {
+            craftTrigger = clicked ? CraftTrigger.Pointer : pressed.Jump ? CraftTrigger.Jump : CraftTrigger.Gamepad;
+            heldRecipe = focused;
+            craftHeldTicks = 0;
         }
         else
         {
-            craftHeldTicks = -1;
+            TriggersSet held = PlayerInput.Triggers.Current;
+            bool stillHeld = craftTrigger switch
+            {
+                CraftTrigger.Pointer => held.MouseLeft && hoveredCell == Navigator.Focus,
+                CraftTrigger.Jump => held.Jump,
+                _ => gamepad && held.MouseLeft,
+            };
+            if (!stillHeld || heldRecipe != focused)
+            {
+                ClearPendingCraft();
+                return;
+            }
+            craftHeldTicks++;
         }
+
+        // A hold may repeat only the recipe it started on, and only for stackable results.
+        Recipe recipe = Main.recipe[focused];
+        if ((craftHeldTicks == 0 || recipe.createItem.maxStack > 1) && ConsoleMenuLayout.ShouldCraftWhileHeld(craftHeldTicks))
+            TryCraft(player, recipe, config);
     }
 
     private static void SwitchTab(MenuTab tab)
@@ -181,8 +221,8 @@ public class ConsoleMenuSystem : ModSystem
         if (tab == Tab)
             return;
         Tab = tab;
-        craftHeldTicks = -1;
-        hoveredCell = -1;
+        ClearPendingCraft();
+        gridArea = default;
         hintKey = "";
         SoundEngine.PlaySound(SoundID.MenuTick);
         if (tab == MenuTab.Crafting)
@@ -321,13 +361,19 @@ public class ConsoleMenuSystem : ModSystem
     internal static bool DrawCrafting()
     {
         if (!CraftingShown)
+        {
+            gridArea = default;
             return true;
+        }
         Player player = Main.LocalPlayer;
         SpriteBatch spriteBatch = Main.spriteBatch;
         HudRect panel = LegacyHudLayout.PanelBounds(Main.screenWidth, Main.screenHeight);
         HudRect area = ConsoleMenuLayout.CraftingArea(panel);
         if (area.Width <= 0f || area.Height <= 0f)
+        {
+            gridArea = default;
             return true;
+        }
         player.mouseInterface = true;
         bool mouse = !PlayerInput.UsingGamepadUI;
 
@@ -336,6 +382,7 @@ public class ConsoleMenuSystem : ModSystem
         DrawCategories(spriteBatch, area, mouse);
 
         HudRect grid = ConsoleMenuLayout.GridArea(area);
+        gridArea = grid;
         columns = ConsoleMenuLayout.GridColumns(grid);
         visibleRows = ConsoleMenuLayout.GridRows(grid);
 
@@ -349,7 +396,7 @@ public class ConsoleMenuSystem : ModSystem
         int totalRows = (Recipes.Count + columns - 1) / columns;
         firstRow = Math.Clamp(firstRow, 0, Math.Max(0, totalRows - visibleRows));
 
-        hoveredCell = mouse
+        int hoveredCell = mouse
             ? ConsoleMenuLayout.CellAt(Main.mouseX, Main.mouseY, grid, columns, visibleRows, firstRow, Recipes.Count)
             : -1;
         int start = firstRow * columns;
