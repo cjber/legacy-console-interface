@@ -7,6 +7,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent.UI;
 using Terraria.GameInput;
+using Terraria.Graphics.Capture;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.Map;
@@ -51,7 +52,8 @@ public class ConsoleMenuSystem : ModSystem
     private static HudRect gridArea;
     private static int craftHeldTicks = -1;
     private static int heldRecipe = -1;
-    private static bool craftByMouse;
+    private enum CraftTrigger { Pointer, Jump, Gamepad }
+    private static CraftTrigger craftTrigger;
     private static bool inventoryWasOpen;
     private static string hintKey = "";
     private static int radialHover = -1;
@@ -100,13 +102,12 @@ public class ConsoleMenuSystem : ModSystem
     {
         craftHeldTicks = -1;
         heldRecipe = -1;
-        craftByMouse = false;
     }
 
     /// <summary>Reads menu input once per update, including paused inventory updates.</summary>
     internal static void ProcessInput(Player player)
     {
-        if (Main.hideUI)
+        if (Main.hideUI || CaptureManager.Instance.Active)
         {
             RadialOpen = false;
             radialHover = -1;
@@ -169,9 +170,12 @@ public class ConsoleMenuSystem : ModSystem
         }
 
         bool gamepad = PlayerInput.UsingGamepadUI;
+        // Match PlayerInput.SetZoom_UI rounding at fractional UI scales.
+        float scale = 1f / Main.UIScale;
         int hoveredCell = gamepad
             ? -1
-            : ConsoleMenuLayout.CellAt(PlayerInput.MouseX / Main.UIScale, PlayerInput.MouseY / Main.UIScale, gridArea, columns, visibleRows, firstRow, Recipes.Count);
+            : ConsoleMenuLayout.CellAt((int)(PlayerInput.MouseX * scale), (int)(PlayerInput.MouseY * scale),
+                gridArea, columns, visibleRows, firstRow, Recipes.Count);
         bool clicked = pressed.MouseLeft && hoveredCell >= 0;
         if (clicked)
             Navigator.SetFocus(hoveredCell, Recipes.Count);
@@ -183,18 +187,21 @@ public class ConsoleMenuSystem : ModSystem
         }
 
         int focused = Recipes[Navigator.Focus];
-        if (clicked || (gamepad ? pressed.MouseLeft : pressed.Jump))
+        if (clicked || pressed.Jump || (gamepad && pressed.MouseLeft))
         {
-            craftByMouse = clicked;
+            craftTrigger = clicked ? CraftTrigger.Pointer : pressed.Jump ? CraftTrigger.Jump : CraftTrigger.Gamepad;
             heldRecipe = focused;
             craftHeldTicks = 0;
         }
         else
         {
             TriggersSet held = PlayerInput.Triggers.Current;
-            bool stillHeld = craftByMouse
-                ? held.MouseLeft && hoveredCell == Navigator.Focus
-                : gamepad ? held.MouseLeft : held.Jump;
+            bool stillHeld = craftTrigger switch
+            {
+                CraftTrigger.Pointer => held.MouseLeft && hoveredCell == Navigator.Focus,
+                CraftTrigger.Jump => held.Jump,
+                _ => gamepad && held.MouseLeft,
+            };
             if (!stillHeld || heldRecipe != focused)
             {
                 ClearPendingCraft();
