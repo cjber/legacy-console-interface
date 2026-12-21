@@ -217,6 +217,20 @@ Check("banner duration clamps above six seconds", LegacyHudLayout.BannerDuration
 CheckNear("long banner holds before fading", LegacyHudLayout.BannerAlpha(60, 180), 1f);
 CheckNear("long banner fades at the end", LegacyHudLayout.BannerAlpha(15, 180), 0.5f);
 
+// Selected item banner and buffs.
+HudRect buffBanner = new(156f, 60f, 100f, 28f);
+int[] fourBuffs = { 1, 2, 3, 4 };
+Check("banner clears the fourth buff and its timer",
+    LegacyHudLayout.ClearBuffs(buffBanner, fourBuffs) == (buffBanner with { Y = 126f }));
+Check("empty fourth buff slot leaves the banner in place",
+    LegacyHudLayout.ClearBuffs(buffBanner, new[] { 1, 2, 3, 0 }) == buffBanner);
+HudRect rightBanner = buffBanner with { X = 350f };
+Check("banner beside buffs stays in place", LegacyHudLayout.ClearBuffs(rightBanner, fourBuffs) == rightBanner);
+int[] fifteenBuffs = new int[15];
+Array.Fill(fifteenBuffs, 1);
+Check("banner clears the second row after moving past the first",
+    LegacyHudLayout.ClearBuffs(buffBanner, fifteenBuffs) == (buffBanner with { Y = 176f }));
+
 // Health style restore.
 ResourceSetTracker tracker = new();
 Check("tracker selects the legacy style", tracker.NextKey("New", true, "Legacy") == "Legacy");
