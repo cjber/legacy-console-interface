@@ -13,6 +13,16 @@ public class ConsoleMenuPlayer : ModPlayer
             ConsoleMenuSystem.ProcessInput(Player);
     }
 
+    public override void UpdateAutopause()
+    {
+        // Paused updates skip ProcessTriggers but still draw and accept inventory input.
+        if (!Main.playerInventory || Main.ingameOptionsWindow || Main.inFancyUI || Main.blockInput
+            || Main.drawingPlayerChat || Main.editSign || Main.editChest || PlayerInput.WritingText)
+            return;
+
+        ConsoleMenuSystem.ProcessInput(Player);
+    }
+
     public override void SetControls()
     {
         if (Player.whoAmI != Main.myPlayer)

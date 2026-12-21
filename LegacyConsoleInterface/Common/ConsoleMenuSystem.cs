@@ -95,7 +95,7 @@ public class ConsoleMenuSystem : ModSystem
 
     internal static bool DrawMenuContent() => Tab == MenuTab.Achievements ? AchievementMenu.Draw() : DrawCrafting();
 
-    /// <summary>Reads menu input once per update, from ConsoleMenuPlayer.ProcessTriggers.</summary>
+    /// <summary>Reads menu input once per update, including paused inventory updates.</summary>
     internal static void ProcessInput(Player player)
     {
         LegacyUiConfig config = Config;
