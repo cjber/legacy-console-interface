@@ -108,6 +108,8 @@ public class ConsoleMenuSystem : ModSystem
     {
         if (Main.hideUI)
         {
+            RadialOpen = false;
+            radialHover = -1;
             ClearPendingCraft();
             return;
         }
