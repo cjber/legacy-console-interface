@@ -28,7 +28,7 @@ The console panel behind the vanilla inventory, with the equipment and crafting 
 
 ## Inventory panel
 
-Opening the inventory shows a dark navy panel with a gold and blue pixel border, the title and three tabs at the top, and a footer listing the keys for the current tab. The footer reads your own key bindings and shows controller buttons when you use a gamepad. On the Inventory tab the vanilla inventory slots, equipment, chests, shops and Settings button are drawn on top and keep working as normal.
+Opening the inventory shows a dark navy panel with a gold and blue pixel border, three tabs at the top, and a footer with the title and the keys for the current tab. The footer reads your own key bindings and shows controller buttons when you use a gamepad. On the Inventory tab the vanilla inventory slots, equipment, chests, shops and Settings button are drawn on top and keep working as normal.
 
 ## Crafting tab
 

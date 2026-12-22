@@ -49,7 +49,7 @@ public static class LegacyHudLayout
     // from y 174 down while the inventory is open. The hearts move left of the loadout column and below
     // the tab row, and the stars lie in a row under them, so nothing draws over those slots or the tabs.
     public const float InventoryResourceInset = 44f;
-    public const float InventoryResourceTop = ConsoleMenuLayout.TabTop + ConsoleMenuLayout.TabHeight + 8f;
+    public const float InventoryResourceTop = ConsoleMenuLayout.ContentTop - 8f;
 
     public const int HeartColumns = 10;
     public const int MaxHearts = 20;

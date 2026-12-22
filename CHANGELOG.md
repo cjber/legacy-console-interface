@@ -4,6 +4,11 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- The inventory tabs sit above the game's map buttons, so clicking Achievements at 1280x720 opens the tab instead of the full map. The panel title moved to the footer.
+- On a narrow UI, such as 800x600, the inventory tabs shrink to fit, so the Achievements tab no longer sits off screen.
+
 ## [1.3.1] - 2026-12-21
 
 ### Fixed

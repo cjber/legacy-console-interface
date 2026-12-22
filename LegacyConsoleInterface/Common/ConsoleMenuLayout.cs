@@ -46,11 +46,16 @@ public static class ConsoleMenuLayout
     public const float TabWidth = 150f;
     public const float TabHeight = 28f;
     public const float TabGap = 10f;
-    public const float TabTop = 36f;
+    // Vanilla draws its inventory map buttons at x screenWidth - 440 from about y 40 to 72, inside the tab
+    // row's span on screens around 1280 wide, and takes their clicks, so the tabs sit above them.
+    public const float TabTop = 10f;
+    public const float ContentTop = 80f;
+    // The title sits in the footer, right of vanilla's recipe column.
+    public const float TitleLeft = 80f;
 
-    // The vanilla inventory grid spans about x 20 to 500 at UI scale; the tabs start right of it so a
+    // The vanilla inventory grid ends about x 490 at UI scale; the tabs start right of it so a
     // click on a tab never lands on an inventory slot.
-    public const float TabMinLeft = 520f;
+    public const float TabMinLeft = 500f;
 
     public const float CellSize = LegacyHudLayout.SlotSize;
     public const float CellGap = 4f;
@@ -164,16 +169,18 @@ public static class ConsoleMenuLayout
 
     public static HudRect TabRect(int index, HudRect panel)
     {
-        float total = TabCount * TabWidth + (TabCount - 1) * TabGap;
-        float left = Math.Max(panel.X + (panel.Width - total) * 0.5f, panel.X + TabMinLeft);
-        float x = left + index * (TabWidth + TabGap);
-        return new HudRect(x, panel.Y + TabTop, TabWidth, TabHeight);
+        float gaps = (TabCount - 1) * TabGap;
+        float left = Math.Max(panel.X + (panel.Width - TabCount * TabWidth - gaps) * 0.5f, panel.X + TabMinLeft);
+        // A narrow UI, such as 800 wide, has less than a full row right of the grid, so the tabs shrink.
+        float width = Math.Min(TabWidth, (panel.Right - LegacyHudLayout.PanelBorder - left - gaps) / TabCount);
+        float x = left + index * (width + TabGap);
+        return new HudRect(x, panel.Y + TabTop, width, TabHeight);
     }
 
     /// <summary>The crafting tab's content area, between the tab row and the footer.</summary>
     public static HudRect CraftingArea(HudRect panel)
     {
-        float top = panel.Y + TabTop + TabHeight + 16f;
+        float top = panel.Y + ContentTop;
         float bottom = panel.Bottom - LegacyHudLayout.PanelBorder - FooterHeight - 12f;
         float width = Math.Max(0f, panel.Width - ContentInset * 2f);
         return new HudRect(panel.X + ContentInset, top, width, Math.Max(0f, bottom - top));
