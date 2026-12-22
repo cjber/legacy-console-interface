@@ -393,11 +393,6 @@ public class LegacyHudSystem : ModSystem
         if (panel.Width <= 0f || panel.Height <= 0f)
             return true;
 
-        string title = Language.GetTextValue("Mods.LegacyConsoleInterface.UI.InventoryTitle");
-        const float titleScale = 0.82f;
-        Vector2 titleSize = LegacyDraw.MeasureText(title, titleScale);
-        LegacyDraw.DrawText(spriteBatch, title, panel.X + (panel.Width - titleSize.X) * 0.5f, panel.Y + ConsoleMenuLayout.TitleTop, LegacyDraw.Gold, titleScale);
-
         ConsoleMenuSystem.DrawTabs(spriteBatch, panel);
 
         float footerHeight = ConsoleMenuLayout.FooterHeight;
@@ -412,6 +407,11 @@ public class LegacyHudSystem : ModSystem
             footerTop + 4f + (footerHeight - 4f - footerSize.Y) * 0.5f - 1f,
             LegacyDraw.PaleBlue,
             footerScale);
+
+        string title = Language.GetTextValue("Mods.LegacyConsoleInterface.UI.InventoryTitle");
+        const float titleScale = 0.82f;
+        Vector2 titleSize = LegacyDraw.MeasureText(title, titleScale);
+        LegacyDraw.DrawText(spriteBatch, title, panel.X + ConsoleMenuLayout.TitleLeft, footerTop + 4f + (footerHeight - 4f - titleSize.Y) * 0.5f - 1f, LegacyDraw.Gold, titleScale);
         return true;
     }
 }

@@ -41,7 +41,7 @@ The hotbar is a row of ten hand-drawn pixel slots at the top left. Each slot has
 
 Life is shown as two rows of ten hearts at the top right. Beyond 400 life the extra hearts turn gold as Life Fruit raises your maximum; partial damage and partial mana still fill from the top of the heart or star. Mana is a vertical column of blue stars below the hearts. Hovering the hearts or stars shows the vanilla life and mana tooltip.
 
-The inventory panel fills the screen with a dark navy background, a gold and blue pixel border, the title at the top and an `Esc  Back` hint in the footer. The vanilla inventory slots and equipment controls are drawn on top, so dragging items, crafting and the Settings button keep working. The selected item banner uses the same gold and blue pixel style.
+The inventory panel fills the screen with a dark navy background, a gold and blue pixel border, and the title and an `Esc  Back` hint in the footer. The vanilla inventory slots and equipment controls are drawn on top, so dragging items, crafting and the Settings button keep working. The selected item banner uses the same gold and blue pixel style.
 
 The footer lists the keys for the current tab, read from your own key bindings, and switches to controller buttons when you use a gamepad.
 

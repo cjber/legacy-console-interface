@@ -47,11 +47,11 @@ public static class ConsoleMenuLayout
     public const float TabHeight = 28f;
     public const float TabGap = 10f;
     // Vanilla draws its inventory map buttons at x screenWidth - 440 from about y 40 to 72, inside the tab
-    // row's span on screens around 1280 wide, and takes their clicks. The tabs sit above them and the
-    // title, which is not clickable, goes under the tabs.
+    // row's span on screens around 1280 wide, and takes their clicks, so the tabs sit above them.
     public const float TabTop = 10f;
-    public const float TitleTop = 44f;
     public const float ContentTop = 80f;
+    // The title sits in the footer, right of vanilla's recipe column.
+    public const float TitleLeft = 80f;
 
     // The vanilla inventory grid spans about x 20 to 500 at UI scale; the tabs start right of it so a
     // click on a tab never lands on an inventory slot.
