@@ -396,7 +396,7 @@ public class LegacyHudSystem : ModSystem
         string title = Language.GetTextValue("Mods.LegacyConsoleInterface.UI.InventoryTitle");
         const float titleScale = 0.82f;
         Vector2 titleSize = LegacyDraw.MeasureText(title, titleScale);
-        LegacyDraw.DrawText(spriteBatch, title, panel.X + (panel.Width - titleSize.X) * 0.5f, panel.Y + 10f, LegacyDraw.Gold, titleScale);
+        LegacyDraw.DrawText(spriteBatch, title, panel.X + (panel.Width - titleSize.X) * 0.5f, panel.Y + ConsoleMenuLayout.TitleTop, LegacyDraw.Gold, titleScale);
 
         ConsoleMenuSystem.DrawTabs(spriteBatch, panel);
 

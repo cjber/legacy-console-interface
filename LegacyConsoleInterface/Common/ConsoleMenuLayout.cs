@@ -46,7 +46,12 @@ public static class ConsoleMenuLayout
     public const float TabWidth = 150f;
     public const float TabHeight = 28f;
     public const float TabGap = 10f;
-    public const float TabTop = 36f;
+    // Vanilla draws its inventory map buttons at x screenWidth - 440 from about y 40 to 72, inside the tab
+    // row's span on screens around 1280 wide, and takes their clicks. The tabs sit above them and the
+    // title, which is not clickable, goes under the tabs.
+    public const float TabTop = 10f;
+    public const float TitleTop = 44f;
+    public const float ContentTop = 80f;
 
     // The vanilla inventory grid spans about x 20 to 500 at UI scale; the tabs start right of it so a
     // click on a tab never lands on an inventory slot.
@@ -173,7 +178,7 @@ public static class ConsoleMenuLayout
     /// <summary>The crafting tab's content area, between the tab row and the footer.</summary>
     public static HudRect CraftingArea(HudRect panel)
     {
-        float top = panel.Y + TabTop + TabHeight + 16f;
+        float top = panel.Y + ContentTop;
         float bottom = panel.Bottom - LegacyHudLayout.PanelBorder - FooterHeight - 12f;
         float width = Math.Max(0f, panel.Width - ContentInset * 2f);
         return new HudRect(panel.X + ContentInset, top, width, Math.Max(0f, bottom - top));
