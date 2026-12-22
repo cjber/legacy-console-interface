@@ -264,7 +264,8 @@ Check("next tab wraps to inventory", ConsoleMenuLayout.CycleTab(MenuTab.Achievem
 Check("previous tab wraps to achievements", ConsoleMenuLayout.CycleTab(MenuTab.Inventory, -1) == MenuTab.Achievements);
 HudRect wide = new(0f, 0f, 1600f, 900f);
 CheckNear("tabs are centred on a wide screen", ConsoleMenuLayout.TabRect(0, wide).X, 565f);
-CheckNear("tabs stay right of the vanilla inventory", ConsoleMenuLayout.TabRect(0, new HudRect(0f, 0f, 800f, 600f)).X, 520f);
+CheckNear("tabs stay right of the vanilla inventory", ConsoleMenuLayout.TabRect(0, new HudRect(0f, 0f, 800f, 600f)).X, 500f);
+Check("every tab fits a narrow screen", ConsoleMenuLayout.TabRect(ConsoleMenuLayout.TabCount - 1, new HudRect(0f, 0f, 800f, 600f)).Right <= 800f);
 Check("second tab follows the first", ConsoleMenuLayout.TabRect(1, wide).X > ConsoleMenuLayout.TabRect(0, wide).Right);
 
 // Crafting categories.

@@ -362,19 +362,21 @@ public class LegacyHudSystem : ModSystem
 
         float border = LegacyHudLayout.PanelBorder;
         float footerHeight = ConsoleMenuLayout.FooterHeight;
-        float footerTop = panel.Bottom - border - footerHeight;
+        float footerTop = panel.Bottom - LegacyHudLayout.PanelBorder - footerHeight;
+        float TextTop(float height) => footerTop + 4f + (footerHeight - 4f - height) * 0.5f - 1f;
 
-        LegacyDraw.FillRect(spriteBatch, 0f, 0f, Main.screenWidth, Main.screenHeight, new Color(4, 8, 18) * 0.55f);
-        LegacyDraw.FillRect(spriteBatch, panel, LegacyDraw.PanelFill * 0.95f);
-        LegacyDraw.FillRect(
-            spriteBatch,
-            panel.X + border,
-            footerTop + 4f,
-            panel.Width - border * 2f,
-            footerHeight - 4f,
-            LegacyDraw.FooterFill * 0.95f);
-        LegacyDraw.DrawTiledStrip(spriteBatch, trimTexture, panel.X + border, footerTop, panel.Width - border * 2f, Color.White);
-        LegacyDraw.DrawNineSliceFrame(spriteBatch, panelTexture, panel, LegacyHudLayout.PanelBorder, Color.White);
+        string title = Language.GetTextValue("Mods.LegacyConsoleInterface.UI.InventoryTitle");
+        const float titleScale = 0.82f;
+        Vector2 titleSize = LegacyDraw.MeasureText(title, titleScale);
+        float titleLeft = panel.X + ConsoleMenuLayout.TitleLeft;
+        LegacyDraw.DrawText(spriteBatch, title, titleLeft, TextTop(titleSize.Y), LegacyDraw.Gold, titleScale);
+
+        string footer = ConsoleMenuSystem.FooterText();
+        const float footerScale = 0.68f;
+        Vector2 footerSize = LegacyDraw.MeasureText(footer, footerScale);
+        // Centred, unless a long line of hints on a narrow UI would run into the title.
+        float footerLeft = Math.Max(panel.X + (panel.Width - footerSize.X) * 0.5f, titleLeft + titleSize.X + 24f);
+        LegacyDraw.DrawText(spriteBatch, footer, footerLeft, TextTop(footerSize.Y), LegacyDraw.PaleBlue, footerScale);
         return true;
     }
 
