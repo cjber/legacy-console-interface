@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "171dc16d05c3a5ce18abedf239fe8828e08e26561437c90654b18ce281e14826",
-  "source_commit": "32883a2c1b953386ebb8f0b66ddade1f90b605c6",
+  "input_digest": "64962a2d98626bb307c8ba2588897e96116ce94cb7d98928d3949bc6bbbae1f0",
+  "source_commit": "9cbe8f901352c1b6e1cc34897e498ae93400eee4",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-22T19:28:54Z"
+    "finished_at": "2026-12-22T19:37:41Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-22T19:29:11Z",
+    "reviewed_at": "2026-12-22T19:37:48Z",
     "coverage": {
       "verdict": "pass",
       "note": "Hotbar, hearts and mana, inventory, recipes, achievements, unlock banner and radial selection each have a distinct view."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/achievements.png",
       "kind": "capture",
-      "sha256": "bdd97690fea8aec8357573236e288033a218e295f48d718b7897adbc4351996f",
+      "sha256": "ba089e38dd34cbd1cde1cef044fb3099b8022c00d2ac8801fd61acfbaaa9aff5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/crafting.png",
       "kind": "capture",
-      "sha256": "94e4862f4f20b1ad2967a04a9ee80de0410c090a3b50fbe37d59fd5da2a32b8f",
+      "sha256": "a026a36f120f6e80d6e0f57b93861dceefc57b63c73e1c59bc59e9ef80b3e2ac",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -54,7 +54,7 @@
     {
       "path": "docs/screenshots/hud.png",
       "kind": "capture",
-      "sha256": "1adb3c9bd673d4e72499f4d4749846462c52872fa96e3c7cc477cd7c19d0a776",
+      "sha256": "bc53d18aede8b48215fbc17d8bfe97c38f2ed7866b5dd47547ad018ad45201a5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -71,7 +71,7 @@
     {
       "path": "docs/screenshots/inventory.png",
       "kind": "capture",
-      "sha256": "5de90fd1e216e356dcf17651560a650cb0fc1d266835cf04fa55b520b7f8ef21",
+      "sha256": "7b747bd91475b7051d1395e00f22fc5eae0834a934166b9d092aab81299e3ed9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -88,7 +88,7 @@
     {
       "path": "docs/screenshots/radial.png",
       "kind": "capture",
-      "sha256": "57ec76a564904285494a83fadf5edfa5c10d1c036d2374e0450065d32942d91c",
+      "sha256": "110ec8333760de93642bf7b4fac2aff888f705a0a7636b8f0038ded24b9b2031",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -105,7 +105,7 @@
     {
       "path": "docs/screenshots/toast.png",
       "kind": "capture",
-      "sha256": "ab25988b52263f1adc78b4979e0d45b48ca270a589f1b20c6d57a3952965e46a",
+      "sha256": "9cbe6de34c836660b2a9cfb3c35d86b36b51ef5f83a5c4ecf20e9718bd91a29b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
