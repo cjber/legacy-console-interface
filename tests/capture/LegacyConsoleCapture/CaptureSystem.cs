@@ -6,6 +6,7 @@ using System.Reflection;
 using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.GameContent.UI;
@@ -583,7 +584,7 @@ public class CaptureSystem : ModSystem
         string path = Path.Combine(captureDir, pendingFile);
         try
         {
-            SaveScreenshot(path);
+            SaveScreenshot(path, Kind is InventoryShot or CraftingShot or AchievementsShot);
         }
         catch (Exception exception)
         {
@@ -604,7 +605,7 @@ public class CaptureSystem : ModSystem
         }
     }
 
-    private void SaveScreenshot(string path)
+    private static void SaveScreenshot(string path, bool wantsPanel)
     {
         GraphicsDevice graphics = Main.instance.GraphicsDevice;
         int width = graphics.PresentationParameters.BackBufferWidth;
@@ -615,7 +616,31 @@ public class CaptureSystem : ModSystem
         texture.SetData(data);
         using FileStream stream = File.Create(path);
         texture.SaveAsPng(stream, width, height);
+        if (wantsPanel)
+            CheckInventoryPanel(data, width, height);
     }
+
+    // Samples the back buffer down the left margin, which only the mod's panel draws on: its frame at the
+    // edge, matched against the frame sprite, and its navy fill just inside.
+    private static void CheckInventoryPanel(Color[] data, int width, int height)
+    {
+        Texture2D sprite = ModContent.Request<Texture2D>("LegacyConsoleInterface/Common/LegacyPanel", AssetRequestMode.ImmediateLoad).Value;
+        Color[] source = new Color[sprite.Width * sprite.Height];
+        sprite.GetData(source);
+        Color frame = source[sprite.Width * (sprite.Height / 2) + 2];
+        Color fill = new(20, 35, 63);
+        for (int row = 3; row <= 7; row++)
+        {
+            int y = height * row / 10;
+            Color edge = data[y * width + (int)(2 * InterfaceScale)];
+            Color inside = data[y * width + (int)(12 * InterfaceScale)];
+            if (!Near(edge, frame) || !Near(inside, fill))
+                throw new InvalidOperationException($"the inventory panel is not drawn: at y {y} the edge is {edge} (frame {frame}) and inside it is {inside} (fill {fill})");
+        }
+    }
+
+    private static bool Near(Color a, Color b) =>
+        Math.Abs(a.R - b.R) <= 20 && Math.Abs(a.G - b.G) <= 20 && Math.Abs(a.B - b.B) <= 20;
 
     private void Fail(string message)
     {

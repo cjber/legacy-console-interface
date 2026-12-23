@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "64962a2d98626bb307c8ba2588897e96116ce94cb7d98928d3949bc6bbbae1f0",
-  "source_commit": "9cbe8f901352c1b6e1cc34897e498ae93400eee4",
+  "input_digest": "a74118586dffbe21c262b88410afee958ab0a0bfc1956f4d3679340e2770659f",
+  "source_commit": "83ba224211ae10f26d13a070af2a4e9b180e323b",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-22T19:37:41Z"
+    "finished_at": "2026-12-23T04:47:43Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-22T19:37:48Z",
+    "reviewed_at": "2026-12-23T04:48:01Z",
     "coverage": {
       "verdict": "pass",
       "note": "Hotbar, hearts and mana, inventory, recipes, achievements, unlock banner and radial selection each have a distinct view."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/achievements.png",
       "kind": "capture",
-      "sha256": "ba089e38dd34cbd1cde1cef044fb3099b8022c00d2ac8801fd61acfbaaa9aff5",
+      "sha256": "4863f985276b86dfafca05184ee990630dec54ee228c9abf20ed4bba9b752cf6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "List, progress bar and detail panel align; title sits left in the footer."
+      "note": "Panel drawn; list, progress bar and detail panel align; title and hints once in the footer."
     },
     {
       "path": "docs/screenshots/crafting.png",
       "kind": "capture",
-      "sha256": "a026a36f120f6e80d6e0f57b93861dceefc57b63c73e1c59bc59e9ef80b3e2ac",
+      "sha256": "ee062a972f16c4d7f4d91e289a78ef45d50e5b7b8ea36156c7b3858d652b7572",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -49,12 +49,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Tabs, category row, grid and detail pane are separate; title sits left in the footer."
+      "note": "Panel drawn; grid and detail panel align; title and hints once in the footer."
     },
     {
       "path": "docs/screenshots/hud.png",
       "kind": "capture",
-      "sha256": "bc53d18aede8b48215fbc17d8bfe97c38f2ed7866b5dd47547ad018ad45201a5",
+      "sha256": "be6eb14775a4c05a39122a9ccc5b4329d0af2a70ffa58c27b9f4fadc6c61d936",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -71,7 +71,7 @@
     {
       "path": "docs/screenshots/inventory.png",
       "kind": "capture",
-      "sha256": "7b747bd91475b7051d1395e00f22fc5eae0834a934166b9d092aab81299e3ed9",
+      "sha256": "dc0231c6b5a8415b96861c41e2b8595579cb5aaaa0bfec42f8dd8e1d13809149",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -83,12 +83,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Tabs at the top, title in the footer, no tab or title over a slot. Vanilla recipe list still runs over the footer edge, as before."
+      "note": "Panel dim, fill, trim and frame drawn; tabs above the map buttons; title and hint once in the footer. The faded last recipe slot crosses the footer trim, as before."
     },
     {
       "path": "docs/screenshots/radial.png",
       "kind": "capture",
-      "sha256": "110ec8333760de93642bf7b4fac2aff888f705a0a7636b8f0038ded24b9b2031",
+      "sha256": "b7b8704d3dbc667b0d47aa619687e84be9c33acbdf9e3c80f11d5db18b4d0c96",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -105,7 +105,7 @@
     {
       "path": "docs/screenshots/toast.png",
       "kind": "capture",
-      "sha256": "9cbe6de34c836660b2a9cfb3c35d86b36b51ef5f83a5c4ecf20e9718bd91a29b",
+      "sha256": "c967fdeae4b9e90f147e6bf7bf919b760ae26f690786c0edb94b5d5e2ff5e586",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
