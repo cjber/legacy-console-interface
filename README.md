@@ -112,6 +112,10 @@ All options are in **Settings > Mod Configuration > Legacy Console Interface**.
 
 The health style is also listed as **Legacy Console** in the vanilla health style cycle. While Legacy health and mana is on, the mod selects it automatically. Turning the option off restores the style you had selected before.
 
+## Languages
+
+The mod is available in English, French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish. All languages except English are machine translated. Corrections are welcome.
+
 ## Compatibility
 
 Client-side only. The mod changes the interface, not items, recipes or world data, and it works in single player and on multiplayer clients without the server or other players installing it. Removing it leaves worlds loadable.

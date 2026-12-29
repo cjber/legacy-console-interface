@@ -1,0 +1,164 @@
+{
+	"Configs": {
+		"LegacyUiConfig": {
+			"DisplayName": "Configurações da interface",
+			"Headers": {
+				"Hotbar": "Barra de atalhos",
+				"HealthMana": "Vida e mana",
+				"Menus": "Menus"
+			},
+			"Enabled": {
+				"Label": "Ativar interface clássica",
+				"Tooltip": "Ativa ou desativa toda a interface clássica de console"
+			},
+			"LegacyHotbar": {
+				"Label": "Barra de atalhos clássica",
+				"Tooltip": "Substitui a barra padrão por dez espaços no canto superior esquerdo"
+			},
+			"CenterHotbar": {
+				"Label": "Centralizar barra de atalhos",
+				"Tooltip": "Move a barra do canto superior esquerdo para o centro no topo"
+			},
+			"LegacyHealthMana": {
+				"Label": "Vida e mana clássicos",
+				"Tooltip": "Mostra no canto superior direito duas fileiras de corações e estrelas de mana na vertical"
+			},
+			"HealthManaScalePercent": {
+				"Label": "Escala de vida e mana (%)",
+				"Tooltip": "Redimensiona corações e estrelas de mana de 75 a 125%"
+			},
+			"LegacyInventoryPanel": {
+				"Label": "Painel de inventário clássico",
+				"Tooltip": "Emoldura o inventário em azul e dourado como no console clássico"
+			},
+			"SelectedItemBanner": {
+				"Label": "Faixa do item selecionado",
+				"Tooltip": "Ao trocar de espaço, mostra o nome do item sob a barra"
+			},
+			"AlwaysShowSelectedItemName": {
+				"Label": "Sempre mostrar o nome do item",
+				"Tooltip": "Mantém o nome do item selecionado visível"
+			},
+			"BannerSeconds": {
+				"Label": "Duração da faixa (segundos)",
+				"Tooltip": "Mostra o nome do item selecionado por 1 a 6 segundos"
+			},
+			"ShowHealthNumbers": {
+				"Label": "Mostrar vida em números",
+				"Tooltip": "Mostra a vida atual e máxima sob os corações"
+			},
+			"HotbarScalePercent": {
+				"Label": "Escala da barra (%)",
+				"Tooltip": "Ajusta a barra de atalhos de 75 a 125%"
+			},
+			"HotbarOpacityPercent": {
+				"Label": "Opacidade da barra (%)",
+				"Tooltip": "Ajusta a opacidade da barra de 50 a 100%"
+			},
+			"RadialHotbar": {
+				"Label": "Roda de atalhos",
+				"Tooltip": "Segure a tecla da roda de atalhos (defina em Controles) para ver os dez espaços em círculo.\nAponte com o mouse ou o analógico esquerdo e solte para escolher."
+			},
+			"ConsoleCraftingMenu": {
+				"Label": "Menu de criação de console",
+				"Tooltip": "Adiciona as abas Inventário, Criação e Conquistas ao painel clássico.\nCriação lista por categoria o que você pode criar e aceita controle, teclas de movimento ou mouse.\nConquistas lista todas as conquistas e seus pontos.\nRequer o painel de inventário clássico."
+			},
+			"CraftIntoInventory": {
+				"Label": "Criar no inventário",
+				"Tooltip": "Envia os itens da aba Criação ao inventário em vez de deixá-los no cursor"
+			},
+			"AchievementToast": {
+				"Label": "Aviso de conquista",
+				"Tooltip": "Ao desbloquear uma conquista, mostra uma faixa de console com nome e pontos"
+			},
+			"RememberMenuTab": {
+				"Label": "Lembrar aba",
+				"Tooltip": "Abre a última aba usada em vez da aba Inventário"
+			}
+		}
+	},
+	"UI": {
+		"InventoryTitle": "CONSOLE CLÁSSICO",
+		"TabInventory": "Inventário",
+		"TabCrafting": "Criação",
+		"TabAchievements": "Conquistas",
+		"Achievements": {
+			"Score": "{0} / {1} pontos",
+			"Count": "{0} de {1} desbloqueadas",
+			"ToastTitle": "Conquista desbloqueada",
+			"Category": "Categoria",
+			"Worth": "Valor",
+			"Points": "{0} pontos",
+			"Status": "Status",
+			"StatusUnlocked": "Desbloqueado",
+			"StatusLocked": "Bloqueado",
+			"Kinds": {
+				"None": "Geral",
+				"Slayer": "Assassino",
+				"Collector": "Colecionador",
+				"Explorer": "Explorador",
+				"Challenger": "Desafiante"
+			}
+		},
+		"Ingredients": "Ingredientes",
+		"Stations": "Estação de criação",
+		"ByHand": "Dispensável",
+		"Stats": "Atributos",
+		"PickPower": "{0}% de força da picareta",
+		"AxePower": "{0}% de força do machado",
+		"HammerPower": "{0}% de força do martelo",
+		"Defense": "{0} defesa",
+		"Speed": {
+			"Insane": "Velocidade incrivelmente alta",
+			"VeryFast": "Velocidade muito alta",
+			"Fast": "Velocidade alta",
+			"Average": "Velocidade média",
+			"Slow": "Velocidade baixa",
+			"VerySlow": "Velocidade muito baixa",
+			"ExtremelySlow": "Velocidade extremamente baixa",
+			"Snail": "Velocidade de lesma"
+		},
+		"Knockback": {
+			"None": "Sem recuos",
+			"ExtremelyWeak": "Recuo extremamente fraco",
+			"VeryWeak": "Recuo muito fraco",
+			"Weak": "Recuo fraco",
+			"Average": "Recuo normal",
+			"Strong": "Recuo forte",
+			"VeryStrong": "Recuo muito forte",
+			"ExtremelyStrong": "Recuo extremamente forte",
+			"Insane": "Recuo inacreditável"
+		},
+		"Conditions": "Também requer",
+		"NoRecipes": "Nenhum item disponível nesta categoria. Junte materiais ou se aproxime de uma estação de criação.",
+		"GuideSlotHint": "Retire o item do espaço do Guia para criar.",
+		"HoldingItemHint": "Solte o item do cursor para criar.",
+		"Categories": {
+			"All": "Tudo",
+			"Tools": "Ferramentas",
+			"Weapons": "Armas",
+			"Armor": "Armadura",
+			"Accessories": "Acessórios",
+			"Consumables": "Poções e comida",
+			"Building": "Construção e móveis",
+			"Materials": "Materiais"
+		},
+		"Hints": {
+			"Move": "Mover",
+			"Craft": "Criar",
+			"SwitchTab": "Trocar aba",
+			"Back": "Voltar"
+		}
+	},
+	"ResourceDisplaySets.LegacyConsoleResourceSet.DisplayName": "Console clássico",
+	"Keybinds": {
+		"PreviousMenuTab.DisplayName": "Aba anterior",
+		"NextMenuTab.DisplayName": "Próxima aba",
+		"RadialHotbar.DisplayName": "Roda de atalhos"
+	},
+	"UI.Buttons.DPad": "Direcional",
+	"UI.Buttons.LeftStick": "Analógico esquerdo",
+	"UI.Buttons.RightStick": "Analógico direito",
+	"UI.Buttons.Click": "Clique",
+	"UI.Buttons.RightClick": "Clique direito"
+}

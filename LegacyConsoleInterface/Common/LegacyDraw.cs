@@ -131,7 +131,7 @@ internal static class LegacyDraw
         DrawText(spriteBatch, text, box.X + (box.Width - size.X) * 0.5f, box.Y + (box.Height - size.Y) * 0.5f + 2f, textColor * alpha, textScale);
     }
 
-    public static void DrawNineSliceFrame(SpriteBatch spriteBatch, Texture2D texture, HudRect bounds, int border, Color color)
+    public static void DrawNineSliceFrame(SpriteBatch spriteBatch, Texture2D texture, HudRect bounds, int border, Color color, int topInset = 0)
     {
         int x = (int)MathF.Round(bounds.X);
         int y = (int)MathF.Round(bounds.Y);
@@ -159,11 +159,13 @@ internal static class LegacyDraw
         for (int offset = 0; offset < horizontalSpan; offset += segmentWidth)
         {
             int part = Math.Min(segmentWidth, horizontalSpan - offset);
-            spriteBatch.Draw(
-                texture,
-                new Rectangle(x + border + offset, y, part, border),
-                new Rectangle(border, 0, part, border),
-                color);
+            int skip = Math.Max(0, topInset - border - offset);
+            if (skip < part)
+                spriteBatch.Draw(
+                    texture,
+                    new Rectangle(x + border + offset + skip, y, part - skip, border),
+                    new Rectangle(border + skip, 0, part - skip, border),
+                    color);
             spriteBatch.Draw(
                 texture,
                 new Rectangle(x + border + offset, y + height - border, part, border),

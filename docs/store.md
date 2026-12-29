@@ -56,6 +56,10 @@ The radial hotbar while its key is held. The slot you point at is framed and its
 
 Hold the Radial hotbar key to open a ring of your ten hotbar slots around the middle of the screen. Point at a slot with the mouse or the left stick and let go to select it. tModLoader leaves mod keys unbound, so set it first under Settings > Controls > Mod controls; V is suggested, and a controller button works too.
 
+## Languages
+
+The mod is available in English, French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish. All languages except English are machine translated. Corrections are welcome.
+
 ## Settings and compatibility
 
 Every part can be switched off separately under **Settings > Mod Configuration > Legacy Console Interface**: the legacy hotbar, the selected item banner, the radial hotbar, the health and mana display, the inventory panel and the crafting tab. You can also choose whether crafted items land on the cursor and whether the inventory reopens on the last tab. Changes apply straight away.

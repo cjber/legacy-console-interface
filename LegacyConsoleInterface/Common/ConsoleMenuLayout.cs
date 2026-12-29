@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace LegacyConsoleInterface.Common;
@@ -42,6 +43,41 @@ public readonly record struct ItemTraits(
 /// </summary>
 public static class ConsoleMenuLayout
 {
+    public static IEnumerable<string> Wrap(string text, float width, Func<string, float> measure)
+    {
+        string line = "";
+        foreach (string word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string next = line.Length == 0 ? word : line + " " + word;
+            if (measure(next) <= width)
+            {
+                line = next;
+                continue;
+            }
+            if (line.Length > 0)
+                yield return line;
+            line = word;
+            if (measure(word) <= width)
+                continue;
+
+            // Unspaced translations can span the whole paragraph. Never split a grapheme.
+            line = "";
+            var elements = StringInfo.GetTextElementEnumerator(word);
+            while (elements.MoveNext())
+            {
+                string element = elements.GetTextElement();
+                if (line.Length > 0 && measure(line + element) > width)
+                {
+                    yield return line;
+                    line = "";
+                }
+                line += element;
+            }
+        }
+        if (line.Length > 0)
+            yield return line;
+    }
+
     public const int TabCount = 3;
     public const float TabWidth = 150f;
     public const float TabHeight = 28f;
@@ -52,6 +88,17 @@ public static class ConsoleMenuLayout
     public const float ContentTop = 80f;
     // The title sits in the footer, right of vanilla's recipe column.
     public const float TitleLeft = 80f;
+
+    private const int VanillaSlotPitch = 52;
+
+    // Vanilla draws the inventory label above the first few slots and the equipment stack at the right.
+    public static int HeaderInset(bool menuContentShown) => menuContentShown ? 0 : VanillaSlotPitch * 4;
+    public static float FooterRightInset(bool menuContentShown) =>
+        menuContentShown ? LegacyHudLayout.PanelBorder : VanillaSlotPitch * 4 + LegacyHudLayout.InventoryResourceInset;
+
+    // Only the vanilla inventory draws the recipe column through the footer.
+    public static float FooterInset(bool menuContentShown) =>
+        menuContentShown ? LegacyHudLayout.PanelBorder : TitleLeft;
 
     // The vanilla inventory grid ends about x 490 at UI scale; the tabs start right of it so a
     // click on a tab never lands on an inventory slot.
@@ -104,23 +151,23 @@ public static class ConsoleMenuLayout
     }
 
     /// <summary>A short on-screen name for a key or gamepad button as tModLoader stores it.</summary>
-    public static string KeyLabel(string key)
+    public static string KeyLabel(string key, Func<string, string> translate)
     {
         if (string.IsNullOrEmpty(key))
             return "";
         if (key.Length == 2 && key[0] == 'D' && char.IsDigit(key[1]))
             return key.Substring(1);
         if (key.StartsWith("DPad", StringComparison.Ordinal))
-            return "D-pad";
+            return translate("DPad");
         if (key.StartsWith("LeftThumbstick", StringComparison.Ordinal))
-            return "Left stick";
+            return translate("LeftStick");
         if (key.StartsWith("RightThumbstick", StringComparison.Ordinal))
-            return "Right stick";
+            return translate("RightStick");
         return key switch
         {
             "Escape" => "Esc",
-            "Mouse1" => "Click",
-            "Mouse2" => "Right click",
+            "Mouse1" => translate("Click"),
+            "Mouse2" => translate("RightClick"),
             "LeftTrigger" => "LT",
             "RightTrigger" => "RT",
             "LeftShoulder" => "LB",
@@ -134,8 +181,8 @@ public static class ConsoleMenuLayout
     }
 
     /// <summary>Joins the distinct labels of a set of keys, such as "W/A/S/D" or "D-pad/Left stick".</summary>
-    public static string KeysLabel(IEnumerable<string> keys, int max = 4) =>
-        string.Join("/", keys.Where(key => !string.IsNullOrEmpty(key)).Select(KeyLabel).Distinct().Take(max));
+    public static string KeysLabel(IEnumerable<string> keys, Func<string, string> translate, int max = 4) =>
+        string.Join("/", keys.Where(key => !string.IsNullOrEmpty(key)).Select(key => KeyLabel(key, translate)).Distinct().Take(max));
 
     /// <summary>Localisation key for how fast an item swings, using the same bands as the vanilla tooltip.</summary>
     public static string SpeedKey(int useAnimation) => useAnimation switch

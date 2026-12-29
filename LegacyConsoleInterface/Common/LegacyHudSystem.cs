@@ -363,18 +363,21 @@ public class LegacyHudSystem : ModSystem
         float border = LegacyHudLayout.PanelBorder;
         float footerHeight = ConsoleMenuLayout.FooterHeight;
         float footerTop = panel.Bottom - border - footerHeight;
+        bool customTab = ConsoleMenuSystem.MenuContentShown;
+        float inset = ConsoleMenuLayout.FooterInset(customTab);
+        float footerWidth = panel.Width - inset - ConsoleMenuLayout.FooterRightInset(customTab);
 
         LegacyDraw.FillRect(spriteBatch, 0f, 0f, Main.screenWidth, Main.screenHeight, new Color(4, 8, 18) * 0.55f);
         LegacyDraw.FillRect(spriteBatch, panel, LegacyDraw.PanelFill * 0.95f);
         LegacyDraw.FillRect(
             spriteBatch,
-            panel.X + border,
+            panel.X + inset,
             footerTop + 4f,
-            panel.Width - border * 2f,
+            footerWidth,
             footerHeight - 4f,
             LegacyDraw.FooterFill * 0.95f);
-        LegacyDraw.DrawTiledStrip(spriteBatch, trimTexture, panel.X + border, footerTop, panel.Width - border * 2f, Color.White);
-        LegacyDraw.DrawNineSliceFrame(spriteBatch, panelTexture, panel, LegacyHudLayout.PanelBorder, Color.White);
+        LegacyDraw.DrawTiledStrip(spriteBatch, trimTexture, panel.X + inset, footerTop, footerWidth, Color.White);
+        LegacyDraw.DrawNineSliceFrame(spriteBatch, panelTexture, panel, LegacyHudLayout.PanelBorder, Color.White, ConsoleMenuLayout.HeaderInset(customTab));
         return true;
     }
 
@@ -406,10 +409,15 @@ public class LegacyHudSystem : ModSystem
         LegacyDraw.DrawText(spriteBatch, title, titleLeft, TextTop(titleSize.Y), LegacyDraw.Gold, titleScale);
 
         string footer = ConsoleMenuSystem.FooterText();
-        const float footerScale = 0.68f;
+        float left = titleLeft + titleSize.X + 24f;
+        float right = panel.Right - ConsoleMenuLayout.FooterRightInset(ConsoleMenuSystem.MenuContentShown) - 8f;
+        if (right <= left)
+            return true;
+
+        float width = LegacyDraw.MeasureText(footer, 1f).X;
+        float footerScale = Math.Min(0.68f, (right - left) / Math.Max(1f, width));
         Vector2 footerSize = LegacyDraw.MeasureText(footer, footerScale);
-        // Centred, unless a long line of hints on a narrow UI would run into the title.
-        float footerLeft = Math.Max(panel.X + (panel.Width - footerSize.X) * 0.5f, titleLeft + titleSize.X + 24f);
+        float footerLeft = Math.Clamp(panel.X + (panel.Width - footerSize.X) * 0.5f, left, Math.Max(left, right - footerSize.X));
         LegacyDraw.DrawText(spriteBatch, footer, footerLeft, TextTop(footerSize.Y), LegacyDraw.PaleBlue, footerScale);
         return true;
     }

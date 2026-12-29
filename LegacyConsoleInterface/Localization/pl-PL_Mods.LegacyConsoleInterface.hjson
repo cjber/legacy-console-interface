@@ -1,0 +1,164 @@
+{
+	"Configs": {
+		"LegacyUiConfig": {
+			"DisplayName": "Ustawienia interfejsu",
+			"Headers": {
+				"Hotbar": "Pasek skrótów",
+				"HealthMana": "Zdrowie i mana",
+				"Menus": "Menu"
+			},
+			"Enabled": {
+				"Label": "Włącz klasyczny interfejs",
+				"Tooltip": "Włącza lub wyłącza cały klasyczny interfejs konsolowy"
+			},
+			"LegacyHotbar": {
+				"Label": "Klasyczny pasek skrótów",
+				"Tooltip": "Zastępuje zwykły pasek dziesięcioma polami u góry po lewej"
+			},
+			"CenterHotbar": {
+				"Label": "Wyśrodkuj pasek skrótów",
+				"Tooltip": "Przenosi pasek z lewego górnego rogu na środek górnej krawędzi"
+			},
+			"LegacyHealthMana": {
+				"Label": "Klasyczne zdrowie i mana",
+				"Tooltip": "Pokazuje w prawym górnym rogu dwa rzędy serc i pionowy pasek gwiazd many"
+			},
+			"HealthManaScalePercent": {
+				"Label": "Skala zdrowia i many (%)",
+				"Tooltip": "Skaluje serca i gwiazdy many od 75 do 125%"
+			},
+			"LegacyInventoryPanel": {
+				"Label": "Klasyczny panel ekwipunku",
+				"Tooltip": "Otacza ekwipunek niebiesko-złotą ramką z klasycznej konsoli"
+			},
+			"SelectedItemBanner": {
+				"Label": "Baner wybranego przedmiotu",
+				"Tooltip": "Po zmianie pola pokazuje nazwę przedmiotu pod paskiem skrótów"
+			},
+			"AlwaysShowSelectedItemName": {
+				"Label": "Zawsze pokazuj nazwę przedmiotu",
+				"Tooltip": "Nazwa wybranego przedmiotu nie znika"
+			},
+			"BannerSeconds": {
+				"Label": "Czas wyświetlania banera (sekundy)",
+				"Tooltip": "Pokazuje nazwę wybranego przedmiotu przez 1 do 6 sekund"
+			},
+			"ShowHealthNumbers": {
+				"Label": "Pokaż wartości zdrowia",
+				"Tooltip": "Pokazuje bieżące i maksymalne zdrowie pod sercami"
+			},
+			"HotbarScalePercent": {
+				"Label": "Skala paska skrótów (%)",
+				"Tooltip": "Skaluje pasek skrótów od 75 do 125%"
+			},
+			"HotbarOpacityPercent": {
+				"Label": "Krycie paska skrótów (%)",
+				"Tooltip": "Ustawia krycie paska skrótów od 50 do 100%"
+			},
+			"RadialHotbar": {
+				"Label": "Koło skrótów",
+				"Tooltip": "Przytrzymaj klawisz koła skrótów (ustaw w sterowaniu), by wyświetlić dziesięć pól w kole.\nWskaż pole myszą lub lewą gałką i puść, aby je wybrać."
+			},
+			"ConsoleCraftingMenu": {
+				"Label": "Konsolowe menu tworzenia",
+				"Tooltip": "Dodaje karty Ekwipunek, Tworzenie i Osiągnięcia do klasycznego panelu.\nTworzenie grupuje dostępne przedmioty według kategorii i obsługuje kontroler, klawisze ruchu i mysz.\nOsiągnięcia pokazują wszystkie osiągnięcia z punktami.\nWymaga klasycznego panelu ekwipunku."
+			},
+			"CraftIntoInventory": {
+				"Label": "Twórz do ekwipunku",
+				"Tooltip": "Przedmioty z karty Tworzenie trafiają do ekwipunku zamiast na kursor"
+			},
+			"AchievementToast": {
+				"Label": "Powiadomienie o osiągnięciu",
+				"Tooltip": "Po odblokowaniu osiągnięcia pokazuje konsolowy baner z nazwą i punktami"
+			},
+			"RememberMenuTab": {
+				"Label": "Zapamiętaj kartę",
+				"Tooltip": "Otwiera ostatnio używaną kartę zamiast karty Ekwipunek"
+			}
+		}
+	},
+	"UI": {
+		"InventoryTitle": "KLASYCZNA KONSOLA",
+		"TabInventory": "Ekwipunek",
+		"TabCrafting": "Tworzenie",
+		"TabAchievements": "Osiągnięcia",
+		"Achievements": {
+			"Score": "{0} / {1} pkt",
+			"Count": "Odblokowano {0} z {1}",
+			"ToastTitle": "Odblokowano osiągnięcie",
+			"Category": "Kategoria",
+			"Worth": "Wartość",
+			"Points": "{0} pkt",
+			"Status": "Status",
+			"StatusUnlocked": "Odblokowane",
+			"StatusLocked": "Zablokowane",
+			"Kinds": {
+				"None": "Ogólne",
+				"Slayer": "Pogromca",
+				"Collector": "Takie hobby - zbieractwo",
+				"Explorer": "Eksploracja",
+				"Challenger": "Challenger"
+			}
+		},
+		"Ingredients": "Składniki",
+		"Stations": "Stacja tworzenia",
+		"ByHand": "Niepotrzebna",
+		"Stats": "Statystyki",
+		"PickPower": "{0}% mocy kilofa",
+		"AxePower": "{0}% mocy topora",
+		"HammerPower": "{0}% mocy młota",
+		"Defense": "{0} pkt obrony",
+		"Speed": {
+			"Insane": "Szalenie wysoka szybkość",
+			"VeryFast": "Bardzo wysoka szybkość",
+			"Fast": "Wysoka szybkość",
+			"Average": "Przeciętna szybkość",
+			"Slow": "Niska szybkość",
+			"VerySlow": "Bardzo niska szybkość",
+			"ExtremelySlow": "Ogromnie niska szybkość",
+			"Snail": "Ślimak"
+		},
+		"Knockback": {
+			"None": "Brak odrzutu",
+			"ExtremelyWeak": "Niezwykle słaby odrzut",
+			"VeryWeak": "Bardzo słaby odrzut",
+			"Weak": "Słaby odrzut",
+			"Average": "Przeciętny odrzut",
+			"Strong": "Mocny odrzut",
+			"VeryStrong": "Bardzo mocny odrzut",
+			"ExtremelyStrong": "Niezwykle mocny odrzut",
+			"Insane": "Niesamowity odrzut"
+		},
+		"Conditions": "Wymaga też",
+		"NoRecipes": "W tej kategorii nie da się teraz nic stworzyć. Zbierz materiały lub podejdź do stacji tworzenia.",
+		"GuideSlotHint": "Wyjmij przedmiot z pola Przewodnika, aby tworzyć.",
+		"HoldingItemHint": "Odłóż przedmiot z kursora, aby tworzyć.",
+		"Categories": {
+			"All": "Wszystko",
+			"Tools": "Narzędzia",
+			"Weapons": "Broń",
+			"Armor": "Pancerz",
+			"Accessories": "Akcesoria",
+			"Consumables": "Mikstury i jedzenie",
+			"Building": "Budowa i meble",
+			"Materials": "Materiały"
+		},
+		"Hints": {
+			"Move": "Przesuń",
+			"Craft": "Stwórz",
+			"SwitchTab": "Zmień kartę",
+			"Back": "Wróć"
+		}
+	},
+	"ResourceDisplaySets.LegacyConsoleResourceSet.DisplayName": "Klasyczna konsola",
+	"Keybinds": {
+		"PreviousMenuTab.DisplayName": "Poprzednia karta",
+		"NextMenuTab.DisplayName": "Następna karta",
+		"RadialHotbar.DisplayName": "Koło skrótów"
+	},
+	"UI.Buttons.DPad": "Krzyżak",
+	"UI.Buttons.LeftStick": "Lewa gałka",
+	"UI.Buttons.RightStick": "Prawa gałka",
+	"UI.Buttons.Click": "Kliknięcie",
+	"UI.Buttons.RightClick": "Prawy przycisk myszy"
+}

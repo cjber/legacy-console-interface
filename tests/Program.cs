@@ -282,12 +282,14 @@ Check("All holds every category", ConsoleMenuLayout.InCategory(CraftCategory.All
 Check("a filter holds only its category", !ConsoleMenuLayout.InCategory(CraftCategory.Tools, CraftCategory.Armor));
 
 // Key labels.
-Check("Escape shows as Esc", ConsoleMenuLayout.KeyLabel("Escape") == "Esc");
-Check("number keys drop the D", ConsoleMenuLayout.KeyLabel("D7") == "7");
-Check("D-pad buttons share one label", ConsoleMenuLayout.KeysLabel(new[] { "DPadUp", "DPadDown", "LeftThumbstickUp" }) == "D-pad/Left stick");
-Check("movement keys join in order", ConsoleMenuLayout.KeysLabel(new[] { "W", "A", "S", "D" }) == "W/A/S/D");
-Check("key labels skip empty entries", ConsoleMenuLayout.KeysLabel(new[] { "", "Z", null!, "X" }) == "Z/X");
-Check("triggers use short names", ConsoleMenuLayout.KeysLabel(new[] { "LeftTrigger", "RightTrigger" }) == "LT/RT");
+static string ButtonText(string key) => $"<{key}>";
+Check("mouse hints use translated labels", ConsoleMenuLayout.KeysLabel(new[] { "Mouse1", "Mouse2" }, ButtonText) == "<Click>/<RightClick>");
+Check("Escape shows as Esc", ConsoleMenuLayout.KeyLabel("Escape", ButtonText) == "Esc");
+Check("number keys drop the D", ConsoleMenuLayout.KeyLabel("D7", ButtonText) == "7");
+Check("D-pad buttons share one label", ConsoleMenuLayout.KeysLabel(new[] { "DPadUp", "DPadDown", "LeftThumbstickUp" }, ButtonText) == "<DPad>/<LeftStick>");
+Check("movement keys join in order", ConsoleMenuLayout.KeysLabel(new[] { "W", "A", "S", "D" }, ButtonText) == "W/A/S/D");
+Check("key labels skip empty entries", ConsoleMenuLayout.KeysLabel(new[] { "", "Z", null!, "X" }, ButtonText) == "Z/X");
+Check("triggers use short names", ConsoleMenuLayout.KeysLabel(new[] { "LeftTrigger", "RightTrigger" }, ButtonText) == "LT/RT");
 
 // Recipe grid.
 HudRect grid = new(100f, 200f, 210f, 126f);
@@ -420,6 +422,14 @@ listFocus.Set(40, 5);
 Check("list focus stops at the end", listFocus.Focus == 4);
 listFocus.Clamp(2);
 Check("list focus clamps when the list shrinks", listFocus.Focus == 1);
+
+Check("inventory frame clears vanilla title", ConsoleMenuLayout.HeaderInset(false) > 150 && ConsoleMenuLayout.HeaderInset(true) == 0);
+Check("inventory trim clears equipment", ConsoleMenuLayout.FooterRightInset(false) > 220 && ConsoleMenuLayout.FooterRightInset(true) == LegacyHudLayout.PanelBorder);
+Check("inventory trim clears recipes", ConsoleMenuLayout.FooterInset(false) == ConsoleMenuLayout.TitleLeft);
+Check("console tabs use full trim", ConsoleMenuLayout.FooterInset(true) == LegacyHudLayout.PanelBorder);
+Check("wrap keeps words together", ConsoleMenuLayout.Wrap("No recipes yet", 8, s => s.Length).SequenceEqual(new[] { "No", "recipes", "yet" }));
+Check("wrap splits unspaced text", ConsoleMenuLayout.Wrap("没有可用配方", 3, s => s.Length).SequenceEqual(new[] { "没有可", "用配方" }));
+Check("wrap keeps combining marks attached", ConsoleMenuLayout.Wrap("e\u0301x", 1, s => s.Length).SequenceEqual(new[] { "e\u0301", "x" }));
 
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
 return failures == 0 ? 0 : 1;

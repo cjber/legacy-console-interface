@@ -194,3 +194,9 @@ Keybinds: {
 	NextMenuTab.DisplayName: Next menu tab
 	RadialHotbar.DisplayName: Radial hotbar
 }
+
+UI.Buttons.DPad: D-pad
+UI.Buttons.LeftStick: Left stick
+UI.Buttons.RightStick: Right stick
+UI.Buttons.Click: Click
+UI.Buttons.RightClick: Right click

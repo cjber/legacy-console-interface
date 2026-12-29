@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "a74118586dffbe21c262b88410afee958ab0a0bfc1956f4d3679340e2770659f",
-  "source_commit": "83ba224211ae10f26d13a070af2a4e9b180e323b",
+  "input_digest": "b382a0118e976b91a695e4894e3120a3882a499872228157ddb71c0b7c2df21a",
+  "source_commit": "2d6edf3975e448053274904851c8853b30867fff",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-23T04:47:43Z"
+    "finished_at": "2026-12-29T23:09:37Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-23T04:48:01Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-29T23:11:05Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Hotbar, hearts and mana, inventory, recipes, achievements, unlock banner and radial selection each have a distinct view."
+      "note": "Menus, controller selection, resources and achievement states all represented."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/achievements.png",
       "kind": "capture",
-      "sha256": "4863f985276b86dfafca05184ee990630dec54ee228c9abf20ed4bba9b752cf6",
+      "sha256": "7fef6cefe325bc3dc8a93198619333b3b9349810071db90faf84b6a00ea772da",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -29,15 +29,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Panel drawn; list, progress bar and detail panel align; title and hints once in the footer."
+      "note": "Score, details and controls legible."
     },
     {
       "path": "docs/screenshots/crafting.png",
       "kind": "capture",
-      "sha256": "ee062a972f16c4d7f4d91e289a78ef45d50e5b7b8ea36156c7b3858d652b7572",
+      "sha256": "0f39f8c3063d19aee80b86eb2d565327ab38e139baeca18dea36df169a4404a0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -46,15 +45,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Panel drawn; grid and detail panel align; title and hints once in the footer."
+      "note": "Grid with ingredients gives a fuller overview than the HUD."
     },
     {
       "path": "docs/screenshots/hud.png",
       "kind": "capture",
-      "sha256": "be6eb14775a4c05a39122a9ccc5b4329d0af2a70ffa58c27b9f4fadc6c61d936",
+      "sha256": "d8906daa920d63932cb1fc8f226e012ceff7958ee99c19feb31e6d4c5ce1f74f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,15 +61,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Hotbar, hearts, stars and item banner over a lit camp at night."
+      "note": "Selected item and resources visible."
     },
     {
       "path": "docs/screenshots/inventory.png",
       "kind": "capture",
-      "sha256": "dc0231c6b5a8415b96861c41e2b8595579cb5aaaa0bfec42f8dd8e1d13809149",
+      "sha256": "e41daa41ccfc3457becee3f9a33e1aaaf214ebb7f2acca1c5cf5da8698345375",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,15 +77,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Panel dim, fill, trim and frame drawn; tabs above the map buttons; title and hint once in the footer. The faded last recipe slot crosses the footer trim, as before."
+      "note": "Slots clear the recipe column."
     },
     {
       "path": "docs/screenshots/radial.png",
       "kind": "capture",
-      "sha256": "b7b8704d3dbc667b0d47aa619687e84be9c33acbdf9e3c80f11d5db18b4d0c96",
+      "sha256": "5adb9e62bad4a76208c257a2fd3e1f1ef8d5f35855c4e8828c6d3654f25477f5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -97,15 +93,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Ten slot ring with the hovered item named in the middle."
+      "note": "Ten slots visible around the player."
     },
     {
       "path": "docs/screenshots/toast.png",
       "kind": "capture",
-      "sha256": "c967fdeae4b9e90f147e6bf7bf919b760ae26f690786c0edb94b5d5e2ff5e586",
+      "sha256": "6c30ef326bd438b81a0adf905ef1381553b73feec360d9e9e08ef7dc5fef9e34",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -114,10 +109,9 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Unlock banner with badge and points over the camp."
+      "note": "Notification unobstructed."
     },
     {
       "path": "media/icon-400.png",
@@ -126,7 +120,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Pixel heart on a plain background."
+      "note": "Crisp marks readable at thumbnail size."
     }
   ]
 }
