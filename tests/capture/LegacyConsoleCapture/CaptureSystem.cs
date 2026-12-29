@@ -624,8 +624,8 @@ public class CaptureSystem : ModSystem
         for (int row = 3; row <= 7; row++)
         {
             int y = height * row / 10;
-            Color edge = data[y * width + (int)(2 * Main.UIScale)];
-            Color inside = data[y * width + (int)(12 * Main.UIScale)];
+            Color edge = data[y * width + (int)(2.5f * Main.UIScale)];
+            Color inside = data[y * width + (int)(12.5f * Main.UIScale)];
             if (!Near(edge, frame) || !Near(inside, fill))
                 throw new InvalidOperationException($"the inventory panel is not drawn: at y {y} the edge is {edge} (frame {frame}) and inside it is {inside} (fill {fill})");
         }

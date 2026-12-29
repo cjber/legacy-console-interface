@@ -409,10 +409,15 @@ public class LegacyHudSystem : ModSystem
         LegacyDraw.DrawText(spriteBatch, title, titleLeft, TextTop(titleSize.Y), LegacyDraw.Gold, titleScale);
 
         string footer = ConsoleMenuSystem.FooterText();
-        const float footerScale = 0.68f;
+        float left = titleLeft + titleSize.X + 24f;
+        float right = panel.Right - ConsoleMenuLayout.FooterRightInset(ConsoleMenuSystem.MenuContentShown) - 8f;
+        if (right <= left)
+            return true;
+
+        float width = LegacyDraw.MeasureText(footer, 1f).X;
+        float footerScale = Math.Min(0.68f, (right - left) / Math.Max(1f, width));
         Vector2 footerSize = LegacyDraw.MeasureText(footer, footerScale);
-        // Centred, unless a long line of hints on a narrow UI would run into the title.
-        float footerLeft = Math.Max(panel.X + (panel.Width - footerSize.X) * 0.5f, titleLeft + titleSize.X + 24f);
+        float footerLeft = Math.Clamp(panel.X + (panel.Width - footerSize.X) * 0.5f, left, Math.Max(left, right - footerSize.X));
         LegacyDraw.DrawText(spriteBatch, footer, footerLeft, TextTop(footerSize.Y), LegacyDraw.PaleBlue, footerScale);
         return true;
     }
