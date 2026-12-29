@@ -363,8 +363,9 @@ public class LegacyHudSystem : ModSystem
         float border = LegacyHudLayout.PanelBorder;
         float footerHeight = ConsoleMenuLayout.FooterHeight;
         float footerTop = panel.Bottom - border - footerHeight;
-        float inset = ConsoleMenuLayout.FooterInset(ConsoleMenuSystem.MenuContentShown);
-        float footerWidth = panel.Width - inset - border;
+        bool customTab = ConsoleMenuSystem.MenuContentShown;
+        float inset = ConsoleMenuLayout.FooterInset(customTab);
+        float footerWidth = panel.Width - inset - ConsoleMenuLayout.FooterRightInset(customTab);
 
         LegacyDraw.FillRect(spriteBatch, 0f, 0f, Main.screenWidth, Main.screenHeight, new Color(4, 8, 18) * 0.55f);
         LegacyDraw.FillRect(spriteBatch, panel, LegacyDraw.PanelFill * 0.95f);
@@ -376,7 +377,7 @@ public class LegacyHudSystem : ModSystem
             footerHeight - 4f,
             LegacyDraw.FooterFill * 0.95f);
         LegacyDraw.DrawTiledStrip(spriteBatch, trimTexture, panel.X + inset, footerTop, footerWidth, Color.White);
-        LegacyDraw.DrawNineSliceFrame(spriteBatch, panelTexture, panel, LegacyHudLayout.PanelBorder, Color.White);
+        LegacyDraw.DrawNineSliceFrame(spriteBatch, panelTexture, panel, LegacyHudLayout.PanelBorder, Color.White, ConsoleMenuLayout.HeaderInset(customTab));
         return true;
     }
 

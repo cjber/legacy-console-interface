@@ -423,6 +423,8 @@ Check("list focus stops at the end", listFocus.Focus == 4);
 listFocus.Clamp(2);
 Check("list focus clamps when the list shrinks", listFocus.Focus == 1);
 
+Check("inventory frame clears vanilla title", ConsoleMenuLayout.HeaderInset(false) > 150 && ConsoleMenuLayout.HeaderInset(true) == 0);
+Check("inventory trim clears equipment", ConsoleMenuLayout.FooterRightInset(false) > 220 && ConsoleMenuLayout.FooterRightInset(true) == LegacyHudLayout.PanelBorder);
 Check("inventory trim clears recipes", ConsoleMenuLayout.FooterInset(false) == ConsoleMenuLayout.TitleLeft);
 Check("console tabs use full trim", ConsoleMenuLayout.FooterInset(true) == LegacyHudLayout.PanelBorder);
 Check("wrap keeps words together", ConsoleMenuLayout.Wrap("No recipes yet", 8, s => s.Length).SequenceEqual(new[] { "No", "recipes", "yet" }));

@@ -89,6 +89,13 @@ public static class ConsoleMenuLayout
     // The title sits in the footer, right of vanilla's recipe column.
     public const float TitleLeft = 80f;
 
+    private const int VanillaSlotPitch = 52;
+
+    // Vanilla draws the inventory label above the first few slots and the equipment stack at the right.
+    public static int HeaderInset(bool menuContentShown) => menuContentShown ? 0 : VanillaSlotPitch * 4;
+    public static float FooterRightInset(bool menuContentShown) =>
+        menuContentShown ? LegacyHudLayout.PanelBorder : VanillaSlotPitch * 4 + LegacyHudLayout.InventoryResourceInset;
+
     // Only the vanilla inventory draws the recipe column through the footer.
     public static float FooterInset(bool menuContentShown) =>
         menuContentShown ? LegacyHudLayout.PanelBorder : TitleLeft;
