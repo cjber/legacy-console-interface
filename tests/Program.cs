@@ -282,12 +282,14 @@ Check("All holds every category", ConsoleMenuLayout.InCategory(CraftCategory.All
 Check("a filter holds only its category", !ConsoleMenuLayout.InCategory(CraftCategory.Tools, CraftCategory.Armor));
 
 // Key labels.
-Check("Escape shows as Esc", ConsoleMenuLayout.KeyLabel("Escape") == "Esc");
-Check("number keys drop the D", ConsoleMenuLayout.KeyLabel("D7") == "7");
-Check("D-pad buttons share one label", ConsoleMenuLayout.KeysLabel(new[] { "DPadUp", "DPadDown", "LeftThumbstickUp" }) == "D-pad/Left stick");
-Check("movement keys join in order", ConsoleMenuLayout.KeysLabel(new[] { "W", "A", "S", "D" }) == "W/A/S/D");
-Check("key labels skip empty entries", ConsoleMenuLayout.KeysLabel(new[] { "", "Z", null!, "X" }) == "Z/X");
-Check("triggers use short names", ConsoleMenuLayout.KeysLabel(new[] { "LeftTrigger", "RightTrigger" }) == "LT/RT");
+static string ButtonText(string key) => $"<{key}>";
+Check("mouse hints use translated labels", ConsoleMenuLayout.KeysLabel(new[] { "Mouse1", "Mouse2" }, ButtonText) == "<Click>/<RightClick>");
+Check("Escape shows as Esc", ConsoleMenuLayout.KeyLabel("Escape", ButtonText) == "Esc");
+Check("number keys drop the D", ConsoleMenuLayout.KeyLabel("D7", ButtonText) == "7");
+Check("D-pad buttons share one label", ConsoleMenuLayout.KeysLabel(new[] { "DPadUp", "DPadDown", "LeftThumbstickUp" }, ButtonText) == "<DPad>/<LeftStick>");
+Check("movement keys join in order", ConsoleMenuLayout.KeysLabel(new[] { "W", "A", "S", "D" }, ButtonText) == "W/A/S/D");
+Check("key labels skip empty entries", ConsoleMenuLayout.KeysLabel(new[] { "", "Z", null!, "X" }, ButtonText) == "Z/X");
+Check("triggers use short names", ConsoleMenuLayout.KeysLabel(new[] { "LeftTrigger", "RightTrigger" }, ButtonText) == "LT/RT");
 
 // Recipe grid.
 HudRect grid = new(100f, 200f, 210f, 126f);

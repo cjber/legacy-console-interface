@@ -1,0 +1,164 @@
+{
+	"Configs": {
+		"LegacyUiConfig": {
+			"DisplayName": "界面设置",
+			"Headers": {
+				"Hotbar": "快捷栏",
+				"HealthMana": "生命值与魔力",
+				"Menus": "菜单"
+			},
+			"Enabled": {
+				"Label": "启用经典界面",
+				"Tooltip": "开关经典主机版界面的所有组件"
+			},
+			"LegacyHotbar": {
+				"Label": "经典快捷栏",
+				"Tooltip": "用左上角的十格栏替换原版快捷栏"
+			},
+			"CenterHotbar": {
+				"Label": "快捷栏居中",
+				"Tooltip": "将快捷栏从左上角移到顶部中央"
+			},
+			"LegacyHealthMana": {
+				"Label": "经典生命值与魔力",
+				"Tooltip": "在右上角显示两排心和一列魔力星"
+			},
+			"HealthManaScalePercent": {
+				"Label": "生命值与魔力缩放（%）",
+				"Tooltip": "将心与魔力星缩放至75%到125%"
+			},
+			"LegacyInventoryPanel": {
+				"Label": "经典物品栏面板",
+				"Tooltip": "为物品栏加上经典主机版的蓝金色边框"
+			},
+			"SelectedItemBanner": {
+				"Label": "所选物品横幅",
+				"Tooltip": "切换栏位后在快捷栏下方显示所选物品名称"
+			},
+			"AlwaysShowSelectedItemName": {
+				"Label": "始终显示所选物品名称",
+				"Tooltip": "让所选物品名称保持可见，不再淡出"
+			},
+			"BannerSeconds": {
+				"Label": "所选物品横幅时长（秒）",
+				"Tooltip": "所选物品名称显示1到6秒"
+			},
+			"ShowHealthNumbers": {
+				"Label": "显示生命值数字",
+				"Tooltip": "在心下方显示当前及最大生命值"
+			},
+			"HotbarScalePercent": {
+				"Label": "快捷栏缩放（%）",
+				"Tooltip": "将快捷栏缩放至75%到125%"
+			},
+			"HotbarOpacityPercent": {
+				"Label": "快捷栏不透明度（%）",
+				"Tooltip": "将快捷栏不透明度设为50%到100%"
+			},
+			"RadialHotbar": {
+				"Label": "环形快捷栏",
+				"Tooltip": "按住环形快捷栏键（在控制设置中绑定），将十个快捷栏位排成一圈。\n用鼠标或左摇杆指向栏位，松开即可选择。"
+			},
+			"ConsoleCraftingMenu": {
+				"Label": "主机版制作菜单",
+				"Tooltip": "在经典面板中添加物品栏、制作和成就选项卡。\n制作页按类别列出可制作的物品，支持手柄、移动键和鼠标。\n成就页列出所有成就及其点数。\n需要启用经典物品栏面板。"
+			},
+			"CraftIntoInventory": {
+				"Label": "制作后放入物品栏",
+				"Tooltip": "制作页做出的物品直接放入物品栏，不再挂在光标上"
+			},
+			"AchievementToast": {
+				"Label": "成就通知",
+				"Tooltip": "解锁成就时以主机版横幅显示名称和点数"
+			},
+			"RememberMenuTab": {
+				"Label": "记住菜单选项卡",
+				"Tooltip": "打开物品栏时回到上次使用的选项卡，而非物品栏页"
+			}
+		}
+	},
+	"UI": {
+		"InventoryTitle": "经典主机版",
+		"TabInventory": "物品栏",
+		"TabCrafting": "制作",
+		"TabAchievements": "成就",
+		"Achievements": {
+			"Score": "{0} / {1}点",
+			"Count": "已解锁{0}/{1}",
+			"ToastTitle": "成就已解锁",
+			"Category": "类别",
+			"Worth": "分值",
+			"Points": "{0}点",
+			"Status": "状态",
+			"StatusUnlocked": "已解锁",
+			"StatusLocked": "未解锁",
+			"Kinds": {
+				"None": "常规",
+				"Slayer": "杀手",
+				"Collector": "收藏家",
+				"Explorer": "探险家",
+				"Challenger": "挑战者"
+			}
+		},
+		"Ingredients": "材料",
+		"Stations": "制作站",
+		"ByHand": "无需",
+		"Stats": "属性",
+		"PickPower": "{0}%镐力",
+		"AxePower": "{0}%斧力",
+		"HammerPower": "{0}%锤力",
+		"Defense": "{0} 防御力",
+		"Speed": {
+			"Insane": "超快速度",
+			"VeryFast": "很快速度",
+			"Fast": "快速度",
+			"Average": "普通速度",
+			"Slow": "慢速度",
+			"VerySlow": "很慢速度",
+			"ExtremelySlow": "极慢速度",
+			"Snail": "蜗牛速度"
+		},
+		"Knockback": {
+			"None": "无击退力",
+			"ExtremelyWeak": "极弱击退力",
+			"VeryWeak": "很弱击退力",
+			"Weak": "较弱击退力",
+			"Average": "普通击退力",
+			"Strong": "较强击退力",
+			"VeryStrong": "很强击退力",
+			"ExtremelyStrong": "极强击退力",
+			"Insane": "疯狂击退力"
+		},
+		"Conditions": "还需要",
+		"NoRecipes": "此类别暂时没有可制作的物品。请收集更多材料或靠近制作站。",
+		"GuideSlotHint": "请先取出向导栏位中的物品再制作。",
+		"HoldingItemHint": "请先放下光标上的物品再制作。",
+		"Categories": {
+			"All": "全部",
+			"Tools": "工具",
+			"Weapons": "武器",
+			"Armor": "盔甲",
+			"Accessories": "配饰",
+			"Consumables": "药水与食物",
+			"Building": "建筑与家具",
+			"Materials": "材料"
+		},
+		"Hints": {
+			"Move": "移动",
+			"Craft": "制作",
+			"SwitchTab": "切换选项卡",
+			"Back": "返回"
+		}
+	},
+	"ResourceDisplaySets.LegacyConsoleResourceSet.DisplayName": "经典主机版",
+	"Keybinds": {
+		"PreviousMenuTab.DisplayName": "上一个选项卡",
+		"NextMenuTab.DisplayName": "下一个选项卡",
+		"RadialHotbar.DisplayName": "环形快捷栏"
+	},
+	"UI.Buttons.DPad": "方向键",
+	"UI.Buttons.LeftStick": "左摇杆",
+	"UI.Buttons.RightStick": "右摇杆",
+	"UI.Buttons.Click": "单击",
+	"UI.Buttons.RightClick": "右键单击"
+}

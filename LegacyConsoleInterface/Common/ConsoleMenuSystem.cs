@@ -329,6 +329,8 @@ public class ConsoleMenuSystem : ModSystem
         Dictionary<string, List<string>> keys = PlayerInput.CurrentProfile.InputModes[mode].KeyStatus;
         IEnumerable<string> Bound(params string[] triggers) =>
             triggers.SelectMany(trigger => keys.TryGetValue(trigger, out List<string> list) ? list : Enumerable.Empty<string>());
+        string KeysLabel(IEnumerable<string> bound, int max = 4) =>
+            ConsoleMenuLayout.KeysLabel(bound, key => Language.GetTextValue(Ui + "Buttons." + key), max);
         string Hint(string label, string action) =>
             string.IsNullOrEmpty(label) ? "" : label + " " + Language.GetTextValue(Ui + "Hints." + action);
 
@@ -336,24 +338,24 @@ public class ConsoleMenuSystem : ModSystem
         if (CraftingShown)
         {
             parts.Add(Hint(gamepad
-                ? ConsoleMenuLayout.KeysLabel(Bound("MenuUp", "Up"), 2)
-                : ConsoleMenuLayout.KeysLabel(Bound("Up", "Left", "Down", "Right")), "Move"));
-            parts.Add(Hint(ConsoleMenuLayout.KeysLabel(Bound(gamepad ? "MouseLeft" : "Jump"), 1), "Craft"));
+                ? KeysLabel(Bound("MenuUp", "Up"), 2)
+                : KeysLabel(Bound("Up", "Left", "Down", "Right")), "Move"));
+            parts.Add(Hint(KeysLabel(Bound(gamepad ? "MouseLeft" : "Jump"), 1), "Craft"));
         }
         if (Tab == MenuTab.Achievements)
             parts.Add(Hint(gamepad
-                ? ConsoleMenuLayout.KeysLabel(Bound("MenuUp", "Up"), 2)
-                : ConsoleMenuLayout.KeysLabel(Bound("Up", "Down")), "Move"));
+                ? KeysLabel(Bound("MenuUp", "Up"), 2)
+                : KeysLabel(Bound("Up", "Down")), "Move"));
         if (TabsEnabled)
         {
             string tabs = gamepad
-                ? ConsoleMenuLayout.KeysLabel(Bound("HotbarMinus", "HotbarPlus"))
-                : ConsoleMenuLayout.KeysLabel(new[] { PreviousTabKey, NextTabKey }
+                ? KeysLabel(Bound("HotbarMinus", "HotbarPlus"))
+                : KeysLabel(new[] { PreviousTabKey, NextTabKey }
                     .Where(key => key != null)
                     .Select(key => key.GetAssignedKeys(InputMode.Keyboard).FirstOrDefault()));
             parts.Add(Hint(tabs, "SwitchTab"));
         }
-        parts.Add(Hint(ConsoleMenuLayout.KeysLabel(Bound("Inventory"), 1), "Back"));
+        parts.Add(Hint(KeysLabel(Bound("Inventory"), 1), "Back"));
         return string.Join("      ", parts.Where(part => part.Length > 0));
     }
 

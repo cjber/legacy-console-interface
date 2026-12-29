@@ -104,23 +104,23 @@ public static class ConsoleMenuLayout
     }
 
     /// <summary>A short on-screen name for a key or gamepad button as tModLoader stores it.</summary>
-    public static string KeyLabel(string key)
+    public static string KeyLabel(string key, Func<string, string> translate)
     {
         if (string.IsNullOrEmpty(key))
             return "";
         if (key.Length == 2 && key[0] == 'D' && char.IsDigit(key[1]))
             return key.Substring(1);
         if (key.StartsWith("DPad", StringComparison.Ordinal))
-            return "D-pad";
+            return translate("DPad");
         if (key.StartsWith("LeftThumbstick", StringComparison.Ordinal))
-            return "Left stick";
+            return translate("LeftStick");
         if (key.StartsWith("RightThumbstick", StringComparison.Ordinal))
-            return "Right stick";
+            return translate("RightStick");
         return key switch
         {
             "Escape" => "Esc",
-            "Mouse1" => "Click",
-            "Mouse2" => "Right click",
+            "Mouse1" => translate("Click"),
+            "Mouse2" => translate("RightClick"),
             "LeftTrigger" => "LT",
             "RightTrigger" => "RT",
             "LeftShoulder" => "LB",
@@ -134,8 +134,8 @@ public static class ConsoleMenuLayout
     }
 
     /// <summary>Joins the distinct labels of a set of keys, such as "W/A/S/D" or "D-pad/Left stick".</summary>
-    public static string KeysLabel(IEnumerable<string> keys, int max = 4) =>
-        string.Join("/", keys.Where(key => !string.IsNullOrEmpty(key)).Select(KeyLabel).Distinct().Take(max));
+    public static string KeysLabel(IEnumerable<string> keys, Func<string, string> translate, int max = 4) =>
+        string.Join("/", keys.Where(key => !string.IsNullOrEmpty(key)).Select(key => KeyLabel(key, translate)).Distinct().Take(max));
 
     /// <summary>Localisation key for how fast an item swings, using the same bands as the vanilla tooltip.</summary>
     public static string SpeedKey(int useAnimation) => useAnimation switch

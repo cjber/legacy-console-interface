@@ -1,0 +1,164 @@
+{
+	"Configs": {
+		"LegacyUiConfig": {
+			"DisplayName": "Paramètres d’interface",
+			"Headers": {
+				"Hotbar": "Barre de raccourcis",
+				"HealthMana": "Vie et mana",
+				"Menus": "Menus"
+			},
+			"Enabled": {
+				"Label": "Activer l’interface classique",
+				"Tooltip": "Active ou désactive toute l’interface de console classique"
+			},
+			"LegacyHotbar": {
+				"Label": "Barre de raccourcis classique",
+				"Tooltip": "Remplace la barre standard par dix cases en haut à gauche"
+			},
+			"CenterHotbar": {
+				"Label": "Centrer la barre de raccourcis",
+				"Tooltip": "Déplace la barre du coin supérieur gauche vers le haut au centre"
+			},
+			"LegacyHealthMana": {
+				"Label": "Vie et mana classiques",
+				"Tooltip": "Affiche en haut à droite deux rangées de cœurs et une colonne d’étoiles de mana"
+			},
+			"HealthManaScalePercent": {
+				"Label": "Échelle de vie et de mana (%)",
+				"Tooltip": "Ajuste les cœurs et étoiles de mana de 75 à 125 %"
+			},
+			"LegacyInventoryPanel": {
+				"Label": "Panneau d’inventaire classique",
+				"Tooltip": "Encadre l’inventaire de bleu et d’or comme sur la console classique"
+			},
+			"SelectedItemBanner": {
+				"Label": "Bandeau de sélection",
+				"Tooltip": "Affiche le nom de l’objet sous la barre après un changement de case"
+			},
+			"AlwaysShowSelectedItemName": {
+				"Label": "Toujours afficher le nom de l’objet",
+				"Tooltip": "Garde visible le nom de l’objet sélectionné"
+			},
+			"BannerSeconds": {
+				"Label": "Durée du bandeau (secondes)",
+				"Tooltip": "Affiche le nom de l’objet sélectionné de 1 à 6 secondes"
+			},
+			"ShowHealthNumbers": {
+				"Label": "Afficher la vie en chiffres",
+				"Tooltip": "Affiche la vie actuelle et maximale sous les cœurs"
+			},
+			"HotbarScalePercent": {
+				"Label": "Échelle de la barre (%)",
+				"Tooltip": "Ajuste la barre de raccourcis de 75 à 125 %"
+			},
+			"HotbarOpacityPercent": {
+				"Label": "Opacité de la barre (%)",
+				"Tooltip": "Ajuste l’opacité de la barre de 50 à 100 %"
+			},
+			"RadialHotbar": {
+				"Label": "Roue de raccourcis",
+				"Tooltip": "Maintenez la touche de roue de raccourcis (à définir dans Commandes) pour afficher les dix cases en cercle.\nPointez une case avec la souris ou le stick gauche et relâchez pour la sélectionner."
+			},
+			"ConsoleCraftingMenu": {
+				"Label": "Menu d’artisanat de console",
+				"Tooltip": "Ajoute les onglets Inventaire, Artisanat et Succès au panneau classique.\nArtisanat classe les objets réalisables par catégorie et accepte la manette, les touches de déplacement et la souris.\nSuccès indique les points de chaque succès.\nNécessite le panneau d’inventaire classique."
+			},
+			"CraftIntoInventory": {
+				"Label": "Fabriquer dans l’inventaire",
+				"Tooltip": "Place les objets de l’onglet Artisanat dans l’inventaire plutôt que sur le curseur"
+			},
+			"AchievementToast": {
+				"Label": "Notification de succès",
+				"Tooltip": "Affiche un bandeau de console avec le nom et les points de chaque succès débloqué"
+			},
+			"RememberMenuTab": {
+				"Label": "Mémoriser l’onglet",
+				"Tooltip": "Rouvre le dernier onglet utilisé au lieu de l’onglet Inventaire"
+			}
+		}
+	},
+	"UI": {
+		"InventoryTitle": "CONSOLE CLASSIQUE",
+		"TabInventory": "Inventaire",
+		"TabCrafting": "Artisanat",
+		"TabAchievements": "Succès",
+		"Achievements": {
+			"Score": "{0} / {1} points",
+			"Count": "{0} sur {1} débloqués",
+			"ToastTitle": "Succès débloqué",
+			"Category": "Catégorie",
+			"Worth": "Valeur",
+			"Points": "{0} points",
+			"Status": "État",
+			"StatusUnlocked": "Débloqué",
+			"StatusLocked": "Verrouillé",
+			"Kinds": {
+				"None": "Général",
+				"Slayer": "Tueur",
+				"Collector": "Collection",
+				"Explorer": "Exploration",
+				"Challenger": "Défi"
+			}
+		},
+		"Ingredients": "Ingrédients",
+		"Stations": "Atelier",
+		"ByHand": "Aucun requis",
+		"Stats": "Stats",
+		"PickPower": "{0}% de puissance de pioche",
+		"AxePower": "{0}% de puissance de hache",
+		"HammerPower": "{0}% de puissance de marteau",
+		"Defense": "{0} de défense",
+		"Speed": {
+			"Insane": "Vitesse rapide incroyable",
+			"VeryFast": "Vitesse très rapide",
+			"Fast": "Vitesse rapide",
+			"Average": "Vitesse moyenne",
+			"Slow": "Vitesse lente",
+			"VerySlow": "Vitesse très lente",
+			"ExtremelySlow": "Vitesse extrêmement lente",
+			"Snail": "Vitesse d'escargot"
+		},
+		"Knockback": {
+			"None": "Aucun recul",
+			"ExtremelyWeak": "Recul extrêmement faible",
+			"VeryWeak": "Recul très faible",
+			"Weak": "Recul faible",
+			"Average": "Recul moyen",
+			"Strong": "Recul fort",
+			"VeryStrong": "Recul très fort",
+			"ExtremelyStrong": "Recul extrêmement fort",
+			"Insane": "Recul de folie"
+		},
+		"Conditions": "Nécessite aussi",
+		"NoRecipes": "Aucun objet réalisable dans cette catégorie. Trouvez des matériaux ou approchez-vous d’un atelier.",
+		"GuideSlotHint": "Retirez l’objet de la case du Guide pour fabriquer.",
+		"HoldingItemHint": "Posez l’objet du curseur pour fabriquer.",
+		"Categories": {
+			"All": "Tout",
+			"Tools": "Outils",
+			"Weapons": "Armes",
+			"Armor": "Armure",
+			"Accessories": "Accessoires",
+			"Consumables": "Potions et nourriture",
+			"Building": "Construction et mobilier",
+			"Materials": "Matériaux"
+		},
+		"Hints": {
+			"Move": "Déplacer",
+			"Craft": "Fabriquer",
+			"SwitchTab": "Changer d’onglet",
+			"Back": "Retour"
+		}
+	},
+	"ResourceDisplaySets.LegacyConsoleResourceSet.DisplayName": "Console classique",
+	"Keybinds": {
+		"PreviousMenuTab.DisplayName": "Onglet précédent",
+		"NextMenuTab.DisplayName": "Onglet suivant",
+		"RadialHotbar.DisplayName": "Roue de raccourcis"
+	},
+	"UI.Buttons.DPad": "Croix directionnelle",
+	"UI.Buttons.LeftStick": "Stick gauche",
+	"UI.Buttons.RightStick": "Stick droit",
+	"UI.Buttons.Click": "Clic",
+	"UI.Buttons.RightClick": "Clic droit"
+}

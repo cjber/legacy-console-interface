@@ -1,0 +1,164 @@
+{
+	"Configs": {
+		"LegacyUiConfig": {
+			"DisplayName": "Oberflächeneinstellungen",
+			"Headers": {
+				"Hotbar": "Schnellleiste",
+				"HealthMana": "Leben und Mana",
+				"Menus": "Menüs"
+			},
+			"Enabled": {
+				"Label": "Klassische Oberfläche aktivieren",
+				"Tooltip": "Schaltet die gesamte klassische Konsolenoberfläche ein oder aus"
+			},
+			"LegacyHotbar": {
+				"Label": "Klassische Schnellleiste",
+				"Tooltip": "Ersetzt die normale Leiste durch zehn Plätze oben links"
+			},
+			"CenterHotbar": {
+				"Label": "Schnellleiste zentrieren",
+				"Tooltip": "Verschiebt die Leiste von links oben in die obere Mitte"
+			},
+			"LegacyHealthMana": {
+				"Label": "Klassische Lebens- und Manaanzeige",
+				"Tooltip": "Zeigt oben rechts zwei Herzreihen und eine Spalte Manasterne"
+			},
+			"HealthManaScalePercent": {
+				"Label": "Größe von Leben und Mana (%)",
+				"Tooltip": "Skaliert Herzen und Manasterne von 75 bis 125 Prozent"
+			},
+			"LegacyInventoryPanel": {
+				"Label": "Klassisches Inventarfenster",
+				"Tooltip": "Umrahmt das Inventar in Blau und Gold wie auf der klassischen Konsole"
+			},
+			"SelectedItemBanner": {
+				"Label": "Namensbanner",
+				"Tooltip": "Zeigt nach einem Platzwechsel den Namen unter der Schnellleiste"
+			},
+			"AlwaysShowSelectedItemName": {
+				"Label": "Gegenstandsnamen immer anzeigen",
+				"Tooltip": "Blendet den Namen des gewählten Gegenstands nicht aus"
+			},
+			"BannerSeconds": {
+				"Label": "Anzeigedauer des Namens (Sekunden)",
+				"Tooltip": "Zeigt den gewählten Namen 1 bis 6 Sekunden lang"
+			},
+			"ShowHealthNumbers": {
+				"Label": "Lebenspunkte anzeigen",
+				"Tooltip": "Zeigt aktuelle und maximale LP unter den Herzen"
+			},
+			"HotbarScalePercent": {
+				"Label": "Schnellleistengröße (%)",
+				"Tooltip": "Skaliert die Schnellleiste von 75 bis 125 Prozent"
+			},
+			"HotbarOpacityPercent": {
+				"Label": "Deckkraft der Schnellleiste (%)",
+				"Tooltip": "Legt die Deckkraft der Schnellleiste von 50 bis 100 Prozent fest"
+			},
+			"RadialHotbar": {
+				"Label": "Radiale Schnellleiste",
+				"Tooltip": "Halte die Taste für die radiale Schnellleiste (unter Steuerung belegen), um alle zehn Plätze im Kreis zu sehen.\nZeige mit Maus oder linkem Stick auf einen Platz und lasse die Taste los."
+			},
+			"ConsoleCraftingMenu": {
+				"Label": "Konsolen-Herstellungsmenü",
+				"Tooltip": "Fügt dem klassischen Inventar die Reiter Inventar, Herstellen und Erfolge hinzu.\nHerstellen zeigt verfügbare Rezepte nach Kategorie und lässt sich mit Controller, Bewegungstasten oder Maus bedienen.\nErfolge zeigt alle Erfolge mit Punkten.\nErfordert das klassische Inventarfenster."
+			},
+			"CraftIntoInventory": {
+				"Label": "Ins Inventar herstellen",
+				"Tooltip": "Legt hergestellte Gegenstände direkt ins Inventar statt an den Cursor"
+			},
+			"AchievementToast": {
+				"Label": "Erfolgsmeldung",
+				"Tooltip": "Zeigt bei Freischaltung ein Konsolenbanner mit Name und Punkten des Erfolgs"
+			},
+			"RememberMenuTab": {
+				"Label": "Letzten Reiter merken",
+				"Tooltip": "Öffnet das Inventar im letzten Reiter statt im Inventarreiter"
+			}
+		}
+	},
+	"UI": {
+		"InventoryTitle": "KLASSISCHE KONSOLE",
+		"TabInventory": "Inventar",
+		"TabCrafting": "Herstellen",
+		"TabAchievements": "Erfolge",
+		"Achievements": {
+			"Score": "{0} / {1} Punkte",
+			"Count": "{0} von {1} freigeschaltet",
+			"ToastTitle": "Erfolg freigeschaltet",
+			"Category": "Kategorie",
+			"Worth": "Wert",
+			"Points": "{0} Punkte",
+			"Status": "Status",
+			"StatusUnlocked": "Freigeschaltet",
+			"StatusLocked": "Gesperrt",
+			"Kinds": {
+				"None": "Allgemein",
+				"Slayer": "Schlächter",
+				"Collector": "Sammler",
+				"Explorer": "Entdecker",
+				"Challenger": "Herausforderer"
+			}
+		},
+		"Ingredients": "Zutaten",
+		"Stations": "Werkstation",
+		"ByHand": "Nicht nötig",
+		"Stats": "Werte",
+		"PickPower": "{0}% Spitzhackenkraft",
+		"AxePower": "{0}% Axtkraft",
+		"HammerPower": "{0}% Hammerkraft",
+		"Defense": "{0} Abwehr",
+		"Speed": {
+			"Insane": "Wahnsinnig schnell",
+			"VeryFast": "Sehr schnell",
+			"Fast": "Schnell",
+			"Average": "Durchschnittliches Tempo",
+			"Slow": "Langsam",
+			"VerySlow": "Sehr langsam",
+			"ExtremelySlow": "Extrem langsam",
+			"Snail": "Schneckentempo"
+		},
+		"Knockback": {
+			"None": "Kein Rückstoß",
+			"ExtremelyWeak": "Extrem schwacher Rückstoß",
+			"VeryWeak": "Sehr schwacher Rückstoß",
+			"Weak": "Schwacher Rückstoß",
+			"Average": "Mittlerer Rückstoß",
+			"Strong": "Starker Rückstoß",
+			"VeryStrong": "Sehr starker Rückstoß",
+			"ExtremelyStrong": "Extrem starker Rückstoß",
+			"Insane": "Wahnsinniger Rückstoß"
+		},
+		"Conditions": "Außerdem nötig",
+		"NoRecipes": "Hier kannst du gerade nichts herstellen. Sammle mehr Material oder geh zu einer Werkstation.",
+		"GuideSlotHint": "Nimm zum Herstellen den Gegenstand aus dem Feld des Fremdenführers.",
+		"HoldingItemHint": "Lege zum Herstellen den Gegenstand am Cursor ab.",
+		"Categories": {
+			"All": "Alle",
+			"Tools": "Werkzeug",
+			"Weapons": "Waffen",
+			"Armor": "Rüstung",
+			"Accessories": "Zubehör",
+			"Consumables": "Tränke und Essen",
+			"Building": "Bauen und Möbel",
+			"Materials": "Materialien"
+		},
+		"Hints": {
+			"Move": "Bewegen",
+			"Craft": "Herstellen",
+			"SwitchTab": "Reiter wechseln",
+			"Back": "Zurück"
+		}
+	},
+	"ResourceDisplaySets.LegacyConsoleResourceSet.DisplayName": "Klassische Konsole",
+	"Keybinds": {
+		"PreviousMenuTab.DisplayName": "Voriger Reiter",
+		"NextMenuTab.DisplayName": "Nächster Reiter",
+		"RadialHotbar.DisplayName": "Radiale Schnellleiste"
+	},
+	"UI.Buttons.DPad": "Steuerkreuz",
+	"UI.Buttons.LeftStick": "Linker Stick",
+	"UI.Buttons.RightStick": "Rechter Stick",
+	"UI.Buttons.Click": "Klicken",
+	"UI.Buttons.RightClick": "Rechtsklick"
+}
