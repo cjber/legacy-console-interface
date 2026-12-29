@@ -423,5 +423,9 @@ Check("list focus stops at the end", listFocus.Focus == 4);
 listFocus.Clamp(2);
 Check("list focus clamps when the list shrinks", listFocus.Focus == 1);
 
+Check("wrap keeps words together", ConsoleMenuLayout.Wrap("No recipes yet", 8, s => s.Length).SequenceEqual(new[] { "No", "recipes", "yet" }));
+Check("wrap splits unspaced text", ConsoleMenuLayout.Wrap("没有可用配方", 3, s => s.Length).SequenceEqual(new[] { "没有可", "用配方" }));
+Check("wrap keeps combining marks attached", ConsoleMenuLayout.Wrap("e\u0301x", 1, s => s.Length).SequenceEqual(new[] { "e\u0301", "x" }));
+
 Console.WriteLine(failures == 0 ? "All checks passed." : $"{failures} check(s) failed.");
 return failures == 0 ? 0 : 1;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace LegacyConsoleInterface.Common;
@@ -42,6 +43,41 @@ public readonly record struct ItemTraits(
 /// </summary>
 public static class ConsoleMenuLayout
 {
+    public static IEnumerable<string> Wrap(string text, float width, Func<string, float> measure)
+    {
+        string line = "";
+        foreach (string word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string next = line.Length == 0 ? word : line + " " + word;
+            if (measure(next) <= width)
+            {
+                line = next;
+                continue;
+            }
+            if (line.Length > 0)
+                yield return line;
+            line = word;
+            if (measure(word) <= width)
+                continue;
+
+            // Unspaced translations can span the whole paragraph. Never split a grapheme.
+            line = "";
+            var elements = StringInfo.GetTextElementEnumerator(word);
+            while (elements.MoveNext())
+            {
+                string element = elements.GetTextElement();
+                if (line.Length > 0 && measure(line + element) > width)
+                {
+                    yield return line;
+                    line = "";
+                }
+                line += element;
+            }
+        }
+        if (line.Length > 0)
+            yield return line;
+    }
+
     public const int TabCount = 3;
     public const float TabWidth = 150f;
     public const float TabHeight = 28f;

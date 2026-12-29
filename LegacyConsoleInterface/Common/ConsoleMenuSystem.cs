@@ -555,22 +555,7 @@ public class ConsoleMenuSystem : ModSystem
 
     internal static float DrawWrapped(SpriteBatch spriteBatch, string text, float x, float y, float width, Color color, float scale)
     {
-        string line = "";
-        foreach (string word in text.Split(' '))
-        {
-            string next = line.Length == 0 ? word : line + " " + word;
-            if (line.Length > 0 && LegacyDraw.MeasureText(next, scale).X > width)
-            {
-                LegacyDraw.DrawText(spriteBatch, line, x, y, color, scale);
-                y += 22f;
-                line = word;
-            }
-            else
-            {
-                line = next;
-            }
-        }
-        if (line.Length > 0)
+        foreach (string line in ConsoleMenuLayout.Wrap(text, width, value => LegacyDraw.MeasureText(value, scale).X))
         {
             LegacyDraw.DrawText(spriteBatch, line, x, y, color, scale);
             y += 22f;
