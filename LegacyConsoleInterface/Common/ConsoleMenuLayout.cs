@@ -89,6 +89,10 @@ public static class ConsoleMenuLayout
     // The title sits in the footer, right of vanilla's recipe column.
     public const float TitleLeft = 80f;
 
+    // Only the vanilla inventory draws the recipe column through the footer.
+    public static float FooterInset(bool menuContentShown) =>
+        menuContentShown ? LegacyHudLayout.PanelBorder : TitleLeft;
+
     // The vanilla inventory grid ends about x 490 at UI scale; the tabs start right of it so a
     // click on a tab never lands on an inventory slot.
     public const float TabMinLeft = 500f;

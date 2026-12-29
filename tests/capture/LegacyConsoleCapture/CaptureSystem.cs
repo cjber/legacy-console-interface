@@ -141,7 +141,7 @@ public class CaptureSystem : ModSystem
             return;
         }
 
-        SetUiScale(InterfaceScale);
+        Main.UIScale = InterfaceScale;
         ApplyAmbientState();
         ClearClutter();
         KeepPlayerStill();
@@ -219,7 +219,7 @@ public class CaptureSystem : ModSystem
         timer = 0;
         waitingForSave = false;
         // On a fresh profile the game picks its own interface scale and ignores the one in config.json.
-        SetUiScale(InterfaceScale);
+        Main.UIScale = InterfaceScale;
         Main.HoverItem = new Item();
         Main.hoverItemName = "";
         Main.mouseText = false;
@@ -269,14 +269,6 @@ public class CaptureSystem : ModSystem
         Main.mapStyle = 0;
     }
 
-    /// <summary>Sets the interface scale past the cap that Main.UIScale derives from the window size.</summary>
-    private static void SetUiScale(float scale)
-    {
-        Main.UIScale = scale;
-        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
-        typeof(Main).GetField("_uiScaleUsed", flags).SetValue(null, scale);
-        typeof(Main).GetField("_uiScaleMatrix", flags).SetValue(null, Matrix.CreateScale(scale, scale, 1f));
-    }
 
     private void SetPlayerGear(Player player)
     {
@@ -632,8 +624,8 @@ public class CaptureSystem : ModSystem
         for (int row = 3; row <= 7; row++)
         {
             int y = height * row / 10;
-            Color edge = data[y * width + (int)(2 * InterfaceScale)];
-            Color inside = data[y * width + (int)(12 * InterfaceScale)];
+            Color edge = data[y * width + (int)(2 * Main.UIScale)];
+            Color inside = data[y * width + (int)(12 * Main.UIScale)];
             if (!Near(edge, frame) || !Near(inside, fill))
                 throw new InvalidOperationException($"the inventory panel is not drawn: at y {y} the edge is {edge} (frame {frame}) and inside it is {inside} (fill {fill})");
         }
